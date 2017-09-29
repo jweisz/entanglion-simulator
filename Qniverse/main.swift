@@ -168,8 +168,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     return game.stats
 }
 
-func runGameWithRandomMoves() -> QniverseStatistics {
-    let game = Qniverse()
+func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> QniverseStatistics {
+    let game = Qniverse(loggingWith: logger)
     
     var gameOver = false
     while !gameOver {
