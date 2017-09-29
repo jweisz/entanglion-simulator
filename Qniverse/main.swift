@@ -246,4 +246,4 @@ guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDo
     fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
 }
 let simulationDir = desktop.appendingPathComponent("qniverse_ai", isDirectory: true)
-simulateAIGames(n: 1, loggingInDirectory: simulationDir)
+simulateAIGames(n: 3, loggingInDirectory: simulationDir)
