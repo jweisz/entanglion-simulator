@@ -25,13 +25,17 @@ struct QniverseStatistics {
     var isWin: Bool = false
     var gameStartTime: DispatchTime = DispatchTime.now()
     var gameEndTime: DispatchTime = DispatchTime.now()
+    var gameDurationSec: TimeInterval {
+        let nanoTime = self.gameEndTime.uptimeNanoseconds - self.gameStartTime.uptimeNanoseconds
+        return Double(nanoTime) / 1_000_000_000
+    }
 }
 
 extension QniverseStatistics: CustomStringConvertible {
     public var description: String {
         let emoji = self.isWin ? "😝" : "😢"
         let winLoss = self.isWin ? "WIN" : "LOSS"
-        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, avoided \(self.orbitalDefensesAvoided) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. The final detection rate was \(self.finalDetectionRate)."
+        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, avoided \(self.orbitalDefensesAvoided) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. The final detection rate was \(self.finalDetectionRate). This game ran for \(self.gameDurationSec) seconds."
     }
 }
 
@@ -43,8 +47,6 @@ extension QniverseStatistics {
     }
     
     public var csvDescription: String {
-        let nanoTime = self.gameEndTime.uptimeNanoseconds - self.gameStartTime.uptimeNanoseconds
-        let gameDurationSec = Double(nanoTime) / 1_000_000_000
         return "\(turnCounter),\(engineCardsPlayed),\(eventCardsPlayed),\(orbitalDefensesEncountered),\(orbitalDefensesAvoided),\(groundDefensesEncountered),\(quantumEventCounter),\(componentsCollected),\(finalDetectionRate),\(isWin),\(gameDurationSec)"
     }
 }
@@ -570,9 +572,6 @@ extension Qniverse {
     func nextTurn() {
         // keep stats
         self.stats.turnCounter = self.stats.turnCounter + 1
-        self.stats.finalDetectionRate = self.detectionRate.rate
-        self.stats.componentsCollected = self.activeSpaceship.quantumComponents.count + self.otherSpaceship.quantumComponents.count
-        self.stats.gameEndTime = DispatchTime.now()
         
         switch self.activePlayerColor {
         case .blue:
@@ -785,6 +784,11 @@ extension Qniverse: GKGameModel {
                 self.stats.isWin = true
             }
         }
+        
+        // save some stats
+        self.stats.finalDetectionRate = self.detectionRate.rate
+        self.stats.componentsCollected = self.activeSpaceship.quantumComponents.count + self.otherSpaceship.quantumComponents.count
+        self.stats.gameEndTime = DispatchTime.now()
     }
     
     func isWin(for player: GKGameModelPlayer) -> Bool {
