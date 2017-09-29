@@ -1,0 +1,54 @@
+//
+//  QuantumComponent.swift
+//  Qniverse
+//
+//  Created by Justin Weisz on 9/26/17.
+//  Copyright © 2017 IBM. All rights reserved.
+//
+
+import Foundation
+
+struct QuantumComponent {
+    enum ComponentType {
+        case physicalQubits
+        case qubitInterconnect
+        case coolingSystem
+        case quantumGates
+        case quantumProgramming
+        case quantumErrorCorrection
+        case controlInfrastructure
+        case magneticShielding
+    }
+    
+    let uuid = UUID()
+    let componentType: ComponentType
+    
+    init(_ componentType: ComponentType) {
+        self.componentType = componentType
+    }
+}
+
+extension QuantumComponent: Hashable {
+    var hashValue: Int {
+        return self.uuid.hashValue
+    }
+    
+    static func ==(lhs: QuantumComponent, rhs: QuantumComponent) -> Bool {
+        return lhs.uuid == rhs.uuid
+    }
+}
+
+extension QuantumComponent: CustomStringConvertible {
+    public var description: String {
+        switch self.componentType {
+        case .physicalQubits: return "Physical Qubits"
+        case .qubitInterconnect: return "Qubit Interconnect"
+        case .coolingSystem: return "Cooling System"
+        case .quantumGates: return "Quantum Gates"
+        case .quantumProgramming: return "Quantum Programming"
+        case .quantumErrorCorrection: return "Quantum Error Correction"
+        case .controlInfrastructure: return "Control Infrastructure"
+        case .magneticShielding: return "Magnetic Shielding"
+        }
+    }
+}
