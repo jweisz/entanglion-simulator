@@ -32,7 +32,7 @@ func simulateAIGames(n: Int, loggingInDirectory dir: URL) {
     do {
         try "".write(to: statsURL, atomically: true, encoding: .utf8)
         let statsFile = try FileHandle(forWritingTo: statsURL)
-        let header = "\(QniverseStatistics.csvHeader)\n"
+        let header = "gameId,\(QniverseStatistics.csvHeader)\n"
         guard let data = header.data(using: .utf8) else {
             fatalError("☠️ unable to write CSV header for stats file")
         }
@@ -43,16 +43,30 @@ func simulateAIGames(n: Int, loggingInDirectory dir: URL) {
     }
     
     // simulate the games
+    let nProc = ProcessInfo.processInfo.activeProcessorCount
+    let queue = OperationQueue()
+    queue.maxConcurrentOperationCount = nProc
+    print("🖥 using \(nProc) CPU cores")
+    
     for i in 0..<n {
         let gameId = String(format: "%04d", i)
         let logURL = runDir.appendingPathComponent("game_\(gameId).txt")
-        print("🤔 simulating game \(gameId)…")
-        simulateOneAIGame(appendingStatsTo: statsURL, storingGameLogTo: logURL)
+        
+        queue.addOperation({
+            print("🤔 simulating game \(gameId)…")
+            simulateOneAIGame(withGameId: gameId, appendingStatsTo: statsURL, storingGameLogTo: logURL)
+            print("😇 simulation of game \(gameId) is complete")
+        })
     }
+    
+    while queue.operationCount > 0 {
+        Thread.sleep(forTimeInterval: 10)
+    }
+    
     print("🤖 the robot uprising has completed")
 }
 
-func simulateOneAIGame(appendingStatsTo statsURL: URL, storingGameLogTo logURL: URL) {
+func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL, storingGameLogTo logURL: URL) {
     do {
         let statsFile = try FileHandle(forUpdating: statsURL)
         
@@ -65,7 +79,7 @@ func simulateOneAIGame(appendingStatsTo statsURL: URL, storingGameLogTo logURL: 
         let stats = runGameWithAIStrategist(loggingWith: fileLogger)
         
         // write the stats
-        guard let statsLine = "\(stats.csvDescription)\n".data(using: .utf8) else {
+        guard let statsLine = "\(gameId),\(stats.csvDescription)\n".data(using: .utf8) else {
             fatalError("☠️ could not encode stats as unicode")
         }
         statsFile.seekToEndOfFile()
@@ -242,8 +256,22 @@ func testDetectionRate() {
 //testEventCardStack()
 //testDetectionRate()
 
+var n: Int = 3
+
+for i in 0..<CommandLine.arguments.count {
+    if CommandLine.arguments[i] == "-n" {
+        if i+1 < CommandLine.arguments.count {
+            if let num = Int(CommandLine.arguments[i+1]) {
+                n = num
+            }
+        }
+    }
+}
+
+print("🤖 running \(n) AI simulations…")
+
 guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
     fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
 }
 let simulationDir = desktop.appendingPathComponent("qniverse_ai", isDirectory: true)
-simulateAIGames(n: 3, loggingInDirectory: simulationDir)
+simulateAIGames(n: n, loggingInDirectory: simulationDir)

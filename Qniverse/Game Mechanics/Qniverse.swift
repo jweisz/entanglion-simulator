@@ -829,11 +829,15 @@ extension Qniverse: GKGameModel {
         ]
         
         var sumQC: Double = 0
-        var collectedComponents: Set<QuantumComponent> = []
-        _ = self.rubicon.quantumComponents.map { collectedComponents.insert($0) }
-        _ = self.mercurial.quantumComponents.map { collectedComponents.insert($0) }
         
-        for component in collectedComponents {
+        for component in self.rubicon.quantumComponents {
+            guard let w_i = componentWeights[component.componentType] else {
+                fatalError("☠️ could not find weight for quantum component \(component)")
+            }
+            sumQC = sumQC + w_i
+        }
+        
+        for component in self.mercurial.quantumComponents {
             guard let w_i = componentWeights[component.componentType] else {
                 fatalError("☠️ could not find weight for quantum component \(component)")
             }
