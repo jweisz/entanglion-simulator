@@ -17,7 +17,7 @@ struct QniverseStatistics {
     var engineCardsPlayed: Int = 0
     var eventCardsPlayed: Int = 0
     var orbitalDefensesEncountered: Int = 0
-    var orbitalDefensesAvoided: Int = 0
+    var orbitalDefensesEvaded: Int = 0
     var groundDefensesEncountered: Int = 0
     var quantumEventCounter: Int = 0
     var componentsCollected: Int = 0
@@ -38,19 +38,19 @@ extension QniverseStatistics: CustomStringConvertible {
     public var description: String {
         let emoji = self.isWin ? "😝" : "😢"
         let winLoss = self.isWin ? "WIN" : "LOSS"
-        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, avoided \(self.orbitalDefensesAvoided) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. The final detection rate was \(self.finalDetectionRate). This game ran for \(self.gameDurationMin) minutes."
+        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, evaded \(self.orbitalDefensesEvaded) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. The final detection rate was \(self.finalDetectionRate). This game ran for \(self.gameDurationMin) minutes."
     }
 }
 
 extension QniverseStatistics {
-    public static let csvFields: [String] = ["turnCounter", "engineCardsPlayed", "eventCardsPlayed", "orbitalDefensesEncountered", "orbitalDefensesAvoided", "groundDefensesEncountered", "quantumEventCounter", "componentsCollected", "finalDetectionRate", "isWin", "gameDurationSec", "gameDurationMin"]
+    public static let csvFields: [String] = ["turnCounter", "engineCardsPlayed", "eventCardsPlayed", "orbitalDefensesEncountered", "orbitalDefensesEvaded", "groundDefensesEncountered", "quantumEventCounter", "componentsCollected", "finalDetectionRate", "isWin", "gameDurationSec", "gameDurationMin"]
     
     public static var csvHeader: String {
         return QniverseStatistics.csvFields.joined(separator: ",")
     }
     
     public var csvDescription: String {
-        return "\(turnCounter),\(engineCardsPlayed),\(eventCardsPlayed),\(orbitalDefensesEncountered),\(orbitalDefensesAvoided),\(groundDefensesEncountered),\(quantumEventCounter),\(componentsCollected),\(finalDetectionRate),\(isWin),\(gameDurationSec),\(gameDurationMin)"
+        return "\(turnCounter),\(engineCardsPlayed),\(eventCardsPlayed),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(quantumEventCounter),\(componentsCollected),\(finalDetectionRate),\(isWin),\(gameDurationSec),\(gameDurationMin)"
     }
 }
 
@@ -472,7 +472,9 @@ extension Qniverse {
     }
     
     func performOrbitalDefenses() {
-        self.gameLog?.log("🛰 orbital defenses encountered in entanglion")
+        self.gameLog?.log("🛰 orbital defenses encountered in entanglion!")
+        self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
+        
         let roll = self.orbitalDefenseDie.roll()
         if roll <= self.detectionRate.value {
             // retreat!
@@ -487,13 +489,14 @@ extension Qniverse {
             self.gameLog?.log("🔭 detection rate increased to \(self.detectionRate)")
         } else {
             self.gameLog?.log("🚀 orbital defenses evaded")
+            self.stats.orbitalDefensesEvaded = self.stats.orbitalDefensesEvaded + 1
         }
     }
     
     func performQuantumEvent() {
         // keep stats
-        self.stats.quantumEventCounter = self.stats.quantumEventCounter + 1
         self.gameLog?.log("⚡️ quantum event occurred!")
+        self.stats.quantumEventCounter = self.stats.quantumEventCounter + 1
         
         // move the played engine cards into the discard pile of the engine card stack
         _ = self.playedEngineCards.map { self.engineCardStack.discard(card: $0) }

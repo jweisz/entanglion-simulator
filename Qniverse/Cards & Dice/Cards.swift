@@ -223,8 +223,8 @@ struct EventCardStack: CardStack {
         // shuffle the deck
         self.cards.shuffle()
         
-        // insert the quantum shuffle 3 from the end
-        self.cards.insert(self.shuffleCard, at: self.cards.count - 3)
+        // insert the quantum shuffle 2 from the end
+        self.cards.insert(self.shuffleCard, at: self.cards.count - 2)
     }
 }
 
