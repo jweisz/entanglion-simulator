@@ -789,9 +789,10 @@ extension Qniverse: GKGameModel {
         // let DR = detection rate (weighted such that DR.first == 0.0 and DR.last == 1.0)
         // let CP_s = # of components present on ship s planet
         // let E_s = # of event cards held by spaceship s
+        // let En = 1 if ships are in Entanglion; 0 otherwise
         // let S = the score of the current state
         //
-        // S = a_0 * \sum_i QC_i + a_1 * DR + a_2 * \sum_s CP_s + a_3 * \sum_s E_s
+        // S = a_0 * \sum_i QC_i + a_1 * DR + a_2 * \sum_s CP_s + a_3 * \sum_s E_s + a_4 * En
         
         // \sum_i QC_i
         // not all components are as good as other components; while all of them are
@@ -837,17 +838,25 @@ extension Qniverse: GKGameModel {
         let mercurialE = self.mercurial.eventCards.count
         let sumE: Double = Double(rubiconE + mercurialE)
         
+        // En
+        var en: Double = 0
+        if self.rubicon.currentGalaxy == .entanglion {
+            en = 1.0
+        }
+        
         // alphas
         // a_0 = weight of collected quantum components
         // a_1 = weight of detection rate
         // a_2 = weight of being on a planet with a component
         // a_3 = weight of held event cards
+        // a_4 = weight of being in entanglion
         let alpha0: Double = 1.5
         let alpha1: Double = -1.0
         let alpha2: Double = 4.0
         let alpha3: Double = 0.5
+        let alpha4: Double = 0.7
         
-        let score: Double = alpha0 * sumQC + alpha1 * dr + alpha2 * sumCP + alpha3 * sumE
+        let score: Double = alpha0 * sumQC + alpha1 * dr + alpha2 * sumCP + alpha3 * sumE + alpha4 * en
         
         // ouch, i hope this rounding doesn't affect the heuristic too much
         // so, multiply by 1000 to capture some additional decimal places
