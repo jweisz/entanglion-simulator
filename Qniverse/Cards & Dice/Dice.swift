@@ -81,7 +81,7 @@ struct GroundDefenseDie: Die {
 // MARK: - PlanetaryDie
 
 /// The `PlanetaryDie` is used to select random planets in Entanglion.
-struct PlanetaryDie: Die {
+struct EnganglionDie: Die {
     let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
     var outcomes: [Int] { return [4,5,6,7,8,9,10,11] }
     var name: String = "planetary"

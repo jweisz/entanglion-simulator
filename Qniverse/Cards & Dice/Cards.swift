@@ -141,14 +141,15 @@ struct EngineCardStack: CardStack {
 
 struct EventCard: Card {
     enum CardType {
-        case quantumTunnel
-        case waveFunctionCollapse
         case bitFlipError
-        case quantumExchange
         case heisenberg
+        case quantumExchange
+        case quantumShuffle
+        case quantumTunnel
+        case schrödinger
         case spookyAction
         case theMechanic
-        case quantumShuffle
+        case waveFunctionCollapse
     }
     
     let uuid = UUID()
@@ -177,6 +178,7 @@ extension EventCard: CustomStringConvertible {
         case .quantumExchange: return "Quantum Exchange"
         case .quantumShuffle: return "Quantum Shuffle"
         case .quantumTunnel: return "Quantum Tunnel"
+        case .schrödinger: return "Schrödinger"
         case .spookyAction: return "Spooky Action"
         case .theMechanic: return "The Mechanic"
         case .waveFunctionCollapse: return "Wave Function Collapse"
@@ -192,13 +194,14 @@ struct EventCardStack: CardStack {
     let shuffleCard = EventCard(.quantumShuffle)
     
     init() {
-        self.cards.append(EventCard(.quantumTunnel))
-        self.cards.append(EventCard(.waveFunctionCollapse))
         self.cards.append(EventCard(.bitFlipError))
-        self.cards.append(EventCard(.quantumExchange))
         self.cards.append(EventCard(.heisenberg))
+        self.cards.append(EventCard(.quantumExchange))
+        self.cards.append(EventCard(.quantumTunnel))
+        self.cards.append(EventCard(.schrödinger))
         self.cards.append(EventCard(.spookyAction))
         self.cards.append(EventCard(.theMechanic))
+        self.cards.append(EventCard(.waveFunctionCollapse))
         
         // shuffle will both add the cards and shuffle the deck
         self.shuffle()

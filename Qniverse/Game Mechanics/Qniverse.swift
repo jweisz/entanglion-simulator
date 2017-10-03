@@ -72,7 +72,7 @@ class Qniverse: NSObject {
     var firstTurnDie = FirstTurnDie()
     var orbitalDefenseDie = OrbitalDefenseDie()
     var groundDefenseDie = GroundDefenseDie()
-    var planetaryDie = PlanetaryDie()
+    var entanglionDie = EnganglionDie()
     
     var stats: QniverseStatistics = QniverseStatistics()
     var gameLog: EventLogger?
@@ -94,7 +94,7 @@ class Qniverse: NSObject {
         self.centariousDie.logger = gameLog
         self.orbitalDefenseDie.logger = gameLog
         self.groundDefenseDie.logger = gameLog
-        self.planetaryDie.logger = gameLog
+        self.entanglionDie.logger = gameLog
         
         self.quantumComponentMap = QuantumComponentMap(withLogger: gameLog)
         self.engineCardStack = EngineCardStack(withLogger: gameLog)
@@ -144,7 +144,7 @@ class Qniverse: NSObject {
         self.firstTurnDie = FirstTurnDie()
         self.orbitalDefenseDie = OrbitalDefenseDie()
         self.groundDefenseDie = GroundDefenseDie()
-        self.planetaryDie = PlanetaryDie()
+        self.entanglionDie = EnganglionDie()
         
         self.quantumComponentMap = model.quantumComponentMap
         self.detectionRate = model.detectionRate
@@ -349,7 +349,7 @@ extension Qniverse {
         let card = self.eventCardStack.draw()
         
         // if this is meant to be kept in hand, add it to the hand
-        if card.cardType == .bitFlipError || card.cardType == .heisenberg || card.cardType == .theMechanic {
+        if card.cardType == .bitFlipError || card.cardType == .schrödinger || card.cardType == .theMechanic {
             self.gameLog?.log("🃏 adding \(card.cardType) to my hand")
             self.activeSpaceship.eventCards.insert(card)
         } else {
@@ -364,7 +364,7 @@ extension Qniverse {
     func performEventCard(_ card: EventCard) {
         // remove card from hand if it is one of the ones played from the hand
         switch card.cardType {
-        case .bitFlipError, .heisenberg, .theMechanic:
+        case .bitFlipError, .schrödinger, .theMechanic:
             self.gameLog?.log("🃏 playing event card \(card)")
             self.activeSpaceship.eventCards.remove(card)
             self.eventCardStack.discard(card: card)
@@ -377,14 +377,6 @@ extension Qniverse {
         
         // do the card's action
         switch card.cardType {
-        case .quantumTunnel:
-            // Move your ship to the same planet as the other ship in your squad.
-            self.activeSpaceship.currentPlanet = self.otherSpaceship.currentPlanet
-            self.gameLog?.log("🕳 quantum tunnel: moving my ship to \(self.otherSpaceship.currentPlanet) where my squadmate is")
-        case .waveFunctionCollapse:
-            // Reduce the detection rate by 1.
-            self.detectionRate = self.detectionRate.previous
-            self.gameLog?.log("⚛️ wave function collapse: reducing detection rate by 1")
         case .bitFlipError:
             // Keep this card in your hand until you wish to play it. Play this card during the Retrieval phase of your turn. When you play this card, you may skip drawing a Defense card and assume the Retrieval mission was successful.
             let components = self.quantumComponentMap.components(on: self.activeSpaceship.currentPlanet)
@@ -396,6 +388,12 @@ extension Qniverse {
             self.activeSpaceship.quantumComponents.insert(component)
             _ = self.quantumComponentMap.removeComponent(from: self.activeSpaceship.currentPlanet)
             self.gameLog?.log("⚡️ bit flip error: bypassing defenses and retrieved \(component)")
+            
+        case .heisenberg:
+            // Increase the detection rate by 1.
+            self.detectionRate = self.detectionRate.next
+            self.gameLog?.log("🎓 heisenberg: increased detection rate to \(self.detectionRate)")
+            
         case .quantumExchange:
             // Exchange one Engine card with the other player. You must exchange one card. If a player does not possess any Engine cards, that player must draw one Engine card first.
             let myCard = self.activeSpaceship.engineCards.removeFirst()
@@ -403,16 +401,30 @@ extension Qniverse {
             self.activeSpaceship.engineCards.insert(theirCard)
             self.otherSpaceship.engineCards.insert(myCard)
             self.gameLog?.log("🔀 quantum exchange: exchanged \(myCard) for \(theirCard)")
-        case .heisenberg:
-            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn, when your ships are in the Entanglion galaxy. When you play this card, roll the Defense die. Add 3 to that value and move both ships to the planet with that number.
-            if self.activeSpaceship.currentGalaxy != .entanglion {
-                fatalError("☠️ attempted to play heisenberg when not in entanglion!")
+            
+        case .quantumShuffle:
+            self.gameLog?.log("🔀 quantum shuffle, shuffling event card stack and drawing another card")
+            
+            // Reshuffle the Event card stack and draw another Event card.
+            self.eventCardStack.shuffle()
+            self.drawAndPlayEventCard()
+            
+        case .quantumTunnel:
+            // Move your ship to the same planet as the other ship in your squad.
+            self.activeSpaceship.currentPlanet = self.otherSpaceship.currentPlanet
+            self.gameLog?.log("🕳 quantum tunnel: moving my ship to \(self.otherSpaceship.currentPlanet) where my squadmate is")
+        
+        case .schrödinger:
+            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn, when your ships are outside the Entanglion galaxy. When you play this card, roll the Entanglion die and move both ships to the Entanglion planet with that number.
+            if self.activeSpaceship.currentGalaxy == .entanglion {
+                fatalError("☠️ attempted to play schrödinger when in entanglion!")
             }
             
-            let randomPlanet = self.planetaryDie.randomPlanet()
+            let randomPlanet = self.entanglionDie.randomPlanet()
             self.activeSpaceship.currentPlanet = randomPlanet
             self.otherSpaceship.currentPlanet = randomPlanet
-            self.gameLog?.log("🎓 heisenberg: teleported both ships to \(randomPlanet)")
+            self.gameLog?.log("🐈 schrödinger: teleported both ships to \(randomPlanet)")
+            
         case .spookyAction:
             // Collect the quantum components from your ship, place them face down, and shuffle them. Select one component. Roll the Centerious and Defense dice, add their values together, and then add 3. Place the quantum component on the planet with that number. Return the rest of the components to your ship.
             if self.activeSpaceship.quantumComponents.count > 0 {
@@ -429,6 +441,7 @@ extension Qniverse {
             } else {
                 self.gameLog?.log("👻 spooky action: no quantum components to lose!")
             }
+
         case .theMechanic:
             // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn. When you play this card, you may draw three Engine cards and play up to two of them. Discard the remaining Engine cards.
             let first = self.engineCardStack.draw()
@@ -438,12 +451,11 @@ extension Qniverse {
             self.activeSpaceship.mechanicCards.insert(second)
             self.activeSpaceship.mechanicCards.insert(third)
             self.gameLog?.log("👩‍🔧 the mechanic: drew \(first), \(second), and \(third), will consider playing 2 of them")
-        case .quantumShuffle:
-            self.gameLog?.log("🔀 quantum shuffle, shuffling event card stack and drawing another card")
-            
-            // Reshuffle the Event card stack and draw another Event card.
-            self.eventCardStack.shuffle()
-            self.drawAndPlayEventCard()
+
+        case .waveFunctionCollapse:
+            // Reduce the detection rate by 1.
+            self.detectionRate = self.detectionRate.previous
+            self.gameLog?.log("⚛️ wave function collapse: reducing detection rate by 1")
         }
     }
     
@@ -661,9 +673,9 @@ extension Qniverse: GKGameModel {
             // may PLAY EVENT CARD
             for card in self.activeSpaceship.eventCards {
                 switch card.cardType {
-                case .heisenberg:
-                    // must be in entanglion to play the heisenberg
-                    if self.activeSpaceship.currentGalaxy == .entanglion {
+                case .schrödinger:
+                    // must not be in entanglion to play the schrödinger
+                    if self.activeSpaceship.currentGalaxy != .entanglion {
                         allTurns.append(Turn(.event(card)))
                     }
                 case .theMechanic:
@@ -704,9 +716,9 @@ extension Qniverse: GKGameModel {
             
             for card in self.activeSpaceship.eventCards {
                 switch card.cardType {
-                case .heisenberg:
-                    // must be in entanglion to play the heisenberg
-                    if self.activeSpaceship.currentGalaxy == .entanglion {
+                case .schrödinger:
+                    // must not be in entanglion to play the schrödinger
+                    if self.activeSpaceship.currentGalaxy != .entanglion {
                         allTurns.append(Turn(.event(card)))
                     }
                 case .theMechanic:
