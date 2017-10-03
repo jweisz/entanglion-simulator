@@ -303,7 +303,7 @@ extension Qniverse {
         
         // perform orbital defense check if in Entanglion
         if self.activeSpaceship.currentGalaxy == .entanglion {
-            self.performOrbitalDefenses()
+            self.performOrbitalDefenseCheck()
         }
         
         // figure out if a quantum event occurred
@@ -336,7 +336,7 @@ extension Qniverse {
         
         // perform orbital defense check if in Entanglion
         if self.activeSpaceship.currentGalaxy == .entanglion {
-            self.performOrbitalDefenses()
+            self.performOrbitalDefenseCheck()
         }
         
         // figure out if a quantum event occurred
@@ -484,22 +484,62 @@ extension Qniverse {
         }
     }
     
-    func performOrbitalDefenses() {
+    func performOrbitalDefenseCheck() {
         self.gameLog?.log("🛰 orbital defenses encountered in entanglion!")
         self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
         
         let roll = self.orbitalDefenseDie.roll()
         if roll <= self.detectionRate.value {
-            // retreat!
             self.gameLog?.log("⚠️ orbital defenses detected us, retreat!")
-            let retreatPlanet = self.centariousDie.randomPlanet()
+            var retreatPlanet: Planet? = nil
             
-            self.activeSpaceship.currentPlanet = retreatPlanet
-            self.otherSpaceship.currentPlanet = retreatPlanet
+            // physical qubits: When detected in an Orbital Defense, choose which planet your ships jump to in Centarious instead of rolling the Centarious die.
+            if self.activeSpaceship.quantumComponents.containsComponent(ofType: .physicalQubits) {
+                // choose the planet with the better score
+                let retreatToCentariousZero = Qniverse(self)
+                retreatToCentariousZero.activeSpaceship.currentPlanet = .centariousZero
+                retreatToCentariousZero.otherSpaceship.currentPlanet = .centariousZero
+                
+                let retreatToCentariousOne = Qniverse(self)
+                retreatToCentariousOne.activeSpaceship.currentPlanet = .centariousOne
+                retreatToCentariousOne.otherSpaceship.currentPlanet = .centariousOne
+                
+                guard let retreatToCentariousZeroActivePlayer = retreatToCentariousZero.activePlayer else {
+                    fatalError("☠️ unknown active player in Qniverse clone instance")
+                }
+                guard let retreatToCentariousOneActivePlayer = retreatToCentariousOne.activePlayer else {
+                    fatalError("☠️ unknown active player in Qniverse clone instance")
+                }
+                
+                let retreatToCentariousZeroScore = retreatToCentariousZero.score(for: retreatToCentariousZeroActivePlayer)
+                let retreatToCentariousOneScore = retreatToCentariousOne.score(for: retreatToCentariousOneActivePlayer)
+                
+                // always go to centarious zero, unless centarious one is better
+                if retreatToCentariousOneScore > retreatToCentariousZeroScore {
+                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious one (score: \(retreatToCentariousOneScore) over centarious zero (score: \(retreatToCentariousZeroScore)")
+                    retreatPlanet = Planet.centariousOne
+                } else {
+                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious zero (score: \(retreatToCentariousZeroScore) over centarious one (score: \(retreatToCentariousOneScore)")
+                    retreatPlanet = Planet.centariousZero
+                }
+            } else {
+                // chose a random planet
+                retreatPlanet = self.centariousDie.randomPlanet()
+            }
+            
+            if let retreatPlanet = retreatPlanet {
+                // retreat!
+                self.activeSpaceship.currentPlanet = retreatPlanet
+                self.otherSpaceship.currentPlanet = retreatPlanet
+            } else {
+                fatalError("☠️ didn't find a valid planet to retreat to")
+            }
             
             // increase detection rate
             self.detectionRate = self.detectionRate.next
             self.gameLog?.log("🔭 detection rate increased to \(self.detectionRate)")
+            
+            
         } else {
             self.gameLog?.log("🚀 orbital defenses evaded")
             self.stats.orbitalDefensesEvaded = self.stats.orbitalDefensesEvaded + 1
@@ -852,7 +892,7 @@ extension Qniverse: GKGameModel {
         
         // En
         var en: Double = 0
-        if self.rubicon.currentGalaxy == .entanglion {
+        if self.rubicon.currentGalaxy == .entanglion || self.mercurial.currentGalaxy == .entanglion {
             en = 1.0
         }
         
@@ -866,7 +906,7 @@ extension Qniverse: GKGameModel {
         let alpha1: Double = -1.0
         let alpha2: Double = 4.0
         let alpha3: Double = 0.5
-        let alpha4: Double = 0.7
+        let alpha4: Double = 1.2
         
         let score: Double = alpha0 * sumQC + alpha1 * dr + alpha2 * sumCP + alpha3 * sumE + alpha4 * en
         
