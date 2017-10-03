@@ -456,6 +456,7 @@ extension Qniverse {
         }
         
         self.gameLog?.log("🔫 preparing away team to retrieve \(component)")
+        self.stats.groundDefensesEncountered = self.stats.groundDefensesEncountered + 1
         
         // Roll the Defense die. If the number is greater than the current Detection Rate, collect the component and add it to your ship. If the number is less than or equal to the Detection Rate, your team was captured; increase the Detection Rate by 1
         let roll = self.groundDefenseDie.roll()
