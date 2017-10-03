@@ -59,7 +59,6 @@ extension QniverseStatistics {
 class Qniverse: NSObject {
     var quantumComponentMap: QuantumComponentMap
     var detectionRate: DetectionRate = DetectionRate()
-    var planetaryDefenseStack: PlanetaryDefenseStack
     var engineCardStack: EngineCardStack
     var eventCardStack: EventCardStack
     var playedEngineCards: [EngineCard] = []
@@ -69,8 +68,10 @@ class Qniverse: NSObject {
     var activePlayerColor: Spaceship.Color
     var turnPhase: TurnPhase = .start
     
-    var binaryDie = BinaryDie()
-    var defenseDie = DefenseDie()
+    var centariousDie = CentariousDie()
+    var firstTurnDie = FirstTurnDie()
+    var orbitalDefenseDie = OrbitalDefenseDie()
+    var groundDefenseDie = GroundDefenseDie()
     var planetaryDie = PlanetaryDie()
     
     var stats: QniverseStatistics = QniverseStatistics()
@@ -90,24 +91,27 @@ class Qniverse: NSObject {
         self.gameLog?.log("🚀 initializing new qniverse game")
         
         // initial setup
-        self.binaryDie.logger = gameLog
-        self.defenseDie.logger = gameLog
+        self.centariousDie.logger = gameLog
+        self.orbitalDefenseDie.logger = gameLog
+        self.groundDefenseDie.logger = gameLog
         self.planetaryDie.logger = gameLog
         
         self.quantumComponentMap = QuantumComponentMap(withLogger: gameLog)
-        self.planetaryDefenseStack = PlanetaryDefenseStack(withLogger: gameLog)
         self.engineCardStack = EngineCardStack(withLogger: gameLog)
         self.eventCardStack = EventCardStack(withLogger: gameLog)
-        self.rubicon = Spaceship(color: .red, withDie: self.binaryDie)
-        self.mercurial = Spaceship(color: .blue, withDie: self.binaryDie)
+        
+        let rubiconPlanet = self.centariousDie.randomPlanet()
+        let mercurialPlanet = self.centariousDie.randomPlanet()
+        self.rubicon = Spaceship(color: .red, onPlanet: rubiconPlanet)
+        self.mercurial = Spaceship(color: .blue, onPlanet: mercurialPlanet)
         
         // roll dice to determine current player
-        var rubiconRoll = self.defenseDie.roll()
-        var mercurialRoll = self.defenseDie.roll()
+        var rubiconRoll = self.firstTurnDie.roll()
+        var mercurialRoll = self.firstTurnDie.roll()
         
         while rubiconRoll == mercurialRoll {
-            rubiconRoll = self.defenseDie.roll()
-            mercurialRoll = self.defenseDie.roll()
+            rubiconRoll = self.firstTurnDie.roll()
+            mercurialRoll = self.firstTurnDie.roll()
         }
         
         if rubiconRoll > mercurialRoll {
@@ -136,13 +140,14 @@ class Qniverse: NSObject {
     
     required init(_ model: Qniverse) {
         // make new dice so they don't show up as part of the game log
-        self.binaryDie = BinaryDie()
-        self.defenseDie = DefenseDie()
+        self.centariousDie = CentariousDie()
+        self.firstTurnDie = FirstTurnDie()
+        self.orbitalDefenseDie = OrbitalDefenseDie()
+        self.groundDefenseDie = GroundDefenseDie()
         self.planetaryDie = PlanetaryDie()
         
         self.quantumComponentMap = model.quantumComponentMap
         self.detectionRate = model.detectionRate
-        self.planetaryDefenseStack = model.planetaryDefenseStack
         self.engineCardStack = model.engineCardStack
         self.eventCardStack = model.eventCardStack
         self.playedEngineCards = model.playedEngineCards
@@ -284,18 +289,6 @@ extension Qniverse {
         let newCard = self.engineCardStack.draw()
         self.activeSpaceship.engineCards.insert(newCard)
         
-        // if this is a CNOT, make ourselves the lead
-        if card.cardType == .cnot {
-            self.activeSpaceship.isLead = true
-            self.otherSpaceship.isLead = false
-        }
-        
-        // if this is a SWAP and we are in entanglion, switch the lead/support ships
-        if card.cardType == .swap && self.activeSpaceship.currentGalaxy == .entanglion {
-            self.activeSpaceship.isLead = !self.activeSpaceship.isLead
-            self.otherSpaceship.isLead = !self.otherSpaceship.isLead
-        }
-        
         // figure out which planets to transition to
         let (newOurPlanet, newTheirPlanet) = self.activeSpaceship.transition(via: card, otherShipPlanet: self.otherSpaceship.currentPlanet)
         
@@ -307,6 +300,11 @@ extension Qniverse {
         
         // log the action
         self.gameLog?.log("🚀 used \(card) to navigate ships from [\(oldOurPlanet), \(oldTheirPlanet)] to [\(newOurPlanet), \(newTheirPlanet)], and drew \(newCard) as a replacement")
+        
+        // perform orbital defense check if in Entanglion
+        if self.activeSpaceship.currentGalaxy == .entanglion {
+            self.performOrbitalDefenses()
+        }
         
         // figure out if a quantum event occurred
         if self.playedEngineCards.count == 6 {
@@ -324,18 +322,6 @@ extension Qniverse {
         // add it to the engine card circuit
         self.playedEngineCards.append(card)
         
-        // if this is a CNOT, make ourselves the lead
-        if card.cardType == .cnot {
-            self.activeSpaceship.isLead = true
-            self.otherSpaceship.isLead = false
-        }
-        
-        // if this is a SWAP and we are in entanglion, switch the lead/support ships
-        if card.cardType == .swap && self.activeSpaceship.currentGalaxy == .entanglion {
-            self.activeSpaceship.isLead = !self.activeSpaceship.isLead
-            self.otherSpaceship.isLead = !self.otherSpaceship.isLead
-        }
-        
         // figure out which planets to transition to
         let (newOurPlanet, newTheirPlanet) = self.activeSpaceship.transition(via: card, otherShipPlanet: self.otherSpaceship.currentPlanet)
         
@@ -347,6 +333,11 @@ extension Qniverse {
         
         // log the action
         self.gameLog?.log("👩‍🔧 used \(card) to navigate ships from [\(oldOurPlanet), \(oldTheirPlanet)] to [\(newOurPlanet), \(newTheirPlanet)]")
+        
+        // perform orbital defense check if in Entanglion
+        if self.activeSpaceship.currentGalaxy == .entanglion {
+            self.performOrbitalDefenses()
+        }
         
         // figure out if a quantum event occurred
         if self.playedEngineCards.count == 6 {
@@ -418,12 +409,12 @@ extension Qniverse {
                 fatalError("☠️ attempted to play heisenberg when not in entanglion!")
             }
             
-            let randomPlanet = self.planetaryDie.randomEntanglionPlanet()
+            let randomPlanet = self.planetaryDie.randomPlanet()
             self.activeSpaceship.currentPlanet = randomPlanet
             self.otherSpaceship.currentPlanet = randomPlanet
-            self.gameLog?.log("🎓 heizenberg: teleported both ships to \(randomPlanet)")
+            self.gameLog?.log("🎓 heisenberg: teleported both ships to \(randomPlanet)")
         case .spookyAction:
-            // Collect the quantum components from your ship, place them face down, and shuffle them. Select one component. Roll the Binary and Retrieval dice, add their values together, and then add 1. Place the quantum component on the planet with that number. Return the rest of the components to your ship.
+            // Collect the quantum components from your ship, place them face down, and shuffle them. Select one component. Roll the Centerious and Defense dice, add their values together, and then add 3. Place the quantum component on the planet with that number. Return the rest of the components to your ship.
             if self.activeSpaceship.quantumComponents.count > 0 {
                 let component = self.activeSpaceship.quantumComponents.removeFirst()
                 var emptyPlanets: Set<Planet> = []
@@ -464,53 +455,38 @@ extension Qniverse {
             fatalError("☠️ attempt to retrieve a quantum component on a planet that has none")
         }
         
-        self.gameLog?.log("🚀 performing retrieval mission")
+        self.gameLog?.log("🔫 preparing away team to retrieve \(component)")
         
-        // figure out what kind of defenses we encountered
-        let defenseCard: PlanetaryDefenseCard = self.planetaryDefenseStack.draw()
-        
-        switch defenseCard.cardType {
-        case .orbital:
-            // Roll the Defense die. If the value is 6, you have avoided the orbital defenses. Otherwise, roll the Binary die to determine to which planet your ship jumps in Centarious and increase the Detection rate by 1. If in Entanglion, both ships jump to Centarious together.
-            self.gameLog?.log("🛰 orbital defenses encountered")
-            self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
+        // Roll the Defense die. If the number is greater than the current Detection Rate, collect the component and add it to your ship. If the number is less than or equal to the Detection Rate, your team was captured; increase the Detection Rate by 1
+        let roll = self.groundDefenseDie.roll()
+        if roll > self.detectionRate.value {
+            // yay!
+            self.gameLog?.log("👍 successfully retrieved \(component)")
+            self.activeSpaceship.quantumComponents.insert(component)
+            self.quantumComponentMap.componentLocations[component] = nil
+        } else {
+            // oy
+            self.gameLog?.log("👎 failed to retrieve \(component)")
+            self.detectionRate = self.detectionRate.next
+        }
+    }
+    
+    func performOrbitalDefenses() {
+        self.gameLog?.log("🛰 orbital defenses encountered in entanglion")
+        let roll = self.orbitalDefenseDie.roll()
+        if roll <= self.detectionRate.value {
+            // retreat!
+            self.gameLog?.log("⚠️ orbital defenses detected us, retreat!")
+            let retreatPlanet = self.centariousDie.randomPlanet()
             
-            let roll = self.defenseDie.roll()
-            if roll == 6 {
-                self.gameLog?.log("🚀 orbital defenses avoided!")
-                self.stats.orbitalDefensesAvoided = self.stats.orbitalDefensesAvoided + 1
-            } else {
-                // retreat!
-                let retreatPlanet = self.binaryDie.randomPlanet()
-                
-                // both ships move if in entanglion, otherwise just the active ship moves
-                if self.activeSpaceship.currentGalaxy == .entanglion {
-                    self.activeSpaceship.currentPlanet = retreatPlanet
-                    self.otherSpaceship.currentPlanet = retreatPlanet
-                } else {
-                    self.activeSpaceship.currentPlanet = retreatPlanet
-                }
-                
-                // increase detection rate
-                self.detectionRate = self.detectionRate.next
-            }
-        case .ground:
-            // Roll the Defense die. If the number is greater than the current Detection Rate, collect the component and add it to your ship. If the number is less than or equal to the Detection Rate, your team was captured; increase the Detection Rate by 1
-            self.gameLog?.log("🔫 ground defenses encountered")
-            self.stats.groundDefensesEncountered = self.stats.groundDefensesEncountered + 1
+            self.activeSpaceship.currentPlanet = retreatPlanet
+            self.otherSpaceship.currentPlanet = retreatPlanet
             
-            // see if we are successful
-            let roll = self.defenseDie.roll()
-            if roll > self.detectionRate.value {
-                // yay!
-                self.gameLog?.log("👍 successfully retrieved \(component)")
-                self.activeSpaceship.quantumComponents.insert(component)
-                self.quantumComponentMap.componentLocations[component] = nil
-            } else {
-                // oy
-                self.gameLog?.log("👎 failed to retrieve \(component)")
-                self.detectionRate = self.detectionRate.next
-            }
+            // increase detection rate
+            self.detectionRate = self.detectionRate.next
+            self.gameLog?.log("🔭 detection rate increased to \(self.detectionRate)")
+        } else {
+            self.gameLog?.log("🚀 orbital defenses evaded")
         }
     }
     
@@ -636,7 +612,6 @@ extension Qniverse: GKGameModel {
         
         self.quantumComponentMap = gameModel.quantumComponentMap
         self.detectionRate = gameModel.detectionRate
-        self.planetaryDefenseStack = gameModel.planetaryDefenseStack
         self.engineCardStack = gameModel.engineCardStack
         self.eventCardStack = gameModel.eventCardStack
         self.playedEngineCards = gameModel.playedEngineCards
@@ -644,16 +619,16 @@ extension Qniverse: GKGameModel {
         self.rubicon.color = gameModel.rubicon.color
         self.rubicon.currentPlanet = gameModel.rubicon.currentPlanet
         self.rubicon.engineCards = gameModel.rubicon.engineCards
+        self.rubicon.mechanicCards = gameModel.rubicon.mechanicCards
         self.rubicon.eventCards = gameModel.rubicon.eventCards
         self.rubicon.quantumComponents = gameModel.rubicon.quantumComponents
-        self.rubicon.isLead = gameModel.rubicon.isLead
         
         self.mercurial.color = gameModel.mercurial.color
         self.mercurial.currentPlanet = gameModel.mercurial.currentPlanet
         self.mercurial.engineCards = gameModel.mercurial.engineCards
+        self.mercurial.mechanicCards = gameModel.mercurial.mechanicCards
         self.mercurial.eventCards = gameModel.mercurial.eventCards
         self.mercurial.quantumComponents = gameModel.mercurial.quantumComponents
-        self.mercurial.isLead = gameModel.mercurial.isLead
         
         self.activePlayerColor = gameModel.activePlayerColor
         self.turnPhase = gameModel.turnPhase

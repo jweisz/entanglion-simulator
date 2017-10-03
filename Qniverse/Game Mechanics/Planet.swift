@@ -25,6 +25,8 @@ enum Planet: Int {
     case entanglionSeven
     case entanglionEight
     case entanglionNine
+    case entanglionTen
+    case entanglionEleven
 }
 
 extension Planet {
@@ -39,20 +41,22 @@ extension Planet {
             .entanglionSix,
             .entanglionSeven,
             .entanglionEight,
-            .entanglionNine
+            .entanglionNine,
+            .entanglionTen,
+            .entanglionEleven
         ]
     }
     
     static var planetsWithComponents: [Planet] {
         return [
-            .superiousTwo,
-            .superiousThree,
             .entanglionFour,
             .entanglionFive,
             .entanglionSix,
             .entanglionSeven,
             .entanglionEight,
-            .entanglionNine
+            .entanglionNine,
+            .entanglionTen,
+            .entanglionEleven
         ]
     }
     
@@ -62,7 +66,10 @@ extension Planet {
             return .centarious
         case .superiousTwo, .superiousThree:
             return .superious
-        case .entanglionFour, .entanglionFive, .entanglionSix, .entanglionSeven, .entanglionEight, .entanglionNine:
+        case .entanglionFour, .entanglionFive,
+             .entanglionSix, .entanglionSeven,
+             .entanglionEight, .entanglionNine,
+             .entanglionTen, .entanglionEleven:
             return .entanglion
         }
     }
@@ -81,6 +88,8 @@ extension Planet: CustomStringConvertible {
         case .entanglionSeven: return "Entanglion Seven"
         case .entanglionEight: return "Entanglion Eight"
         case .entanglionNine: return "Entanglion Nine"
+        case .entanglionTen: return "Entanglion Ten"
+        case .entanglionEleven: return "Entanglion Eleven"
         }
     }
 }

@@ -33,20 +33,16 @@ class Spaceship: NSObject {
         }
     }
     
-    /// True if this spaceship is the lead spaceship in the entanglion galaxy; false if this
-    /// spaceship is the support spaceship.
-    var isLead: Bool = false
-    
     /// Returns the galaxy the spaceship is currently in
     var currentGalaxy: Galaxy {
         return self.currentPlanet.galaxy
     }
     
-    init(color: Color, withDie die: BinaryDie) {
+    init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
         // choose a random planet in Centarious
-        self.currentPlanet = die.randomPlanet()
+        self.currentPlanet = planet
     }
     
     required init(_ model: Spaceship) {
@@ -57,8 +53,6 @@ class Spaceship: NSObject {
         self.eventCards = model.eventCards
         self.quantumComponents = model.quantumComponents
         
-        self.isLead = model.isLead
-        
         super.init()
     }
     
@@ -67,12 +61,6 @@ class Spaceship: NSObject {
         
         if self.mechanicCards.count > 0 {
             description = description + "\n\tI have mechanic cards: \(self.mechanicCards)"
-        }
-        
-        if self.isLead {
-            description = description + "\n\tI am the lead ship"
-        } else {
-            description = description + "\n\tI am a support ship"
         }
         
         return description
@@ -153,9 +141,9 @@ extension Spaceship {
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionFour, .entanglionFour)
                 } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionSix, .entanglionSix)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -170,11 +158,11 @@ extension Spaceship {
                 // nothing happens
                 return (self.currentPlanet, otherShipPlanet)
             case .h:
-                return (.centariousZero, otherShipPlanet)
+                return (.centariousOne, otherShipPlanet)
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionFive, .entanglionFive)
                 } else if otherShipPlanet == .centariousOne {
                     return (.entanglionSeven, .entanglionSeven)
                 } else {
@@ -188,120 +176,145 @@ extension Spaceship {
         case .entanglionFour:
             switch card.cardType {
             case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                return (.entanglionSix, .entanglionSix)
             case .h:
-                if self.isLead {
-                    return (.centariousZero, .superiousTwo)
-                } else {
-                    return (.entanglionFive, .entanglionFive)
-                }
+                return (.entanglionTen, .entanglionTen)
             case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                // collapse
+                return (.centariousZero, .superiousTwo)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                // nothing happens
+                return (.entanglionFour, .entanglionFour)
             }
         case .entanglionFive:
             switch card.cardType {
             case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                return (.entanglionSeven, .entanglionSeven)
             case .h:
-                if self.isLead {
-                    return (.centariousZero, .centariousZero)
-                } else {
-                    return (.entanglionFour, .entanglionFour)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionSix:
-            switch card.cardType {
-            case .x:
-                if self.isLead {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                } else {
-                    return (.entanglionFive, .entanglionFive)
-                }
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousZero)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionSeven:
-            switch card.cardType {
-            case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousZero)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionEight:
-            switch card.cardType {
-            case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousOne)
+                if self.color == .blue {
+                    return (.entanglionEight, .entanglionEight)
                 } else {
                     return (.entanglionNine, .entanglionNine)
                 }
             case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                // collapse
+                return (.centariousZero, .superiousThree)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                // nothing happens
+                return (.entanglionFive, .entanglionFive)
             }
-        case .entanglionNine:
+        case .entanglionSix:
             switch card.cardType {
             case .x:
-                if self.isLead {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                } else {
-                    return (.entanglionSeven, .entanglionSeven)
-                }
+                return (.entanglionFour, .entanglionFour)
             case .h:
-                if self.isLead {
-                    return (.centariousOne, .superiousThree)
+                if self.color == .blue {
+                    return (.entanglionNine, .entanglionNine)
                 } else {
                     return (.entanglionEight, .entanglionEight)
                 }
             case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                // collapse
+                return (.centariousOne, .superiousTwo)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                // nothing happens
+                return (.entanglionSix, .entanglionSix)
+            }
+        case .entanglionSeven:
+            switch card.cardType {
+            case .x:
+                return (.entanglionFive, .entanglionFive)
+            case .h:
+                return (.entanglionEleven, .entanglionEleven)
+            case .cnot:
+                // collapse
+                return (.centariousOne, .superiousThree)
+            case .swap:
+                // nothing happens
+                return (.entanglionSeven, .entanglionSeven)
+            }
+        case .entanglionEight:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionTen, .entanglionTen)
+                } else {
+                    return (.entanglionEleven, .entanglionEleven)
+                }
+            case .h:
+                if self.color == .blue {
+                    return (.entanglionFive, .entanglionFive)
+                } else {
+                    return (.entanglionSix, .entanglionSix)
+                }
+            case .cnot:
+                if self.color == .blue {
+                    return (.entanglionTen, .entanglionTen)
+                } else {
+                    return (.entanglionEight, .entanglionEight)
+                }
+            case .swap:
+                return (.entanglionNine, .entanglionNine)
+            }
+        case .entanglionNine:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionEleven, .entanglionEleven)
+                } else {
+                    return (.entanglionTen, .entanglionTen)
+                }
+            case .h:
+                if self.color == .blue {
+                    return (.entanglionSix, .entanglionSix)
+                } else {
+                    return (.entanglionFive, .entanglionFive)
+                }
+            case .cnot:
+                if self.color == .red {
+                    return (.entanglionTen, .entanglionTen)
+                } else {
+                    return (.entanglionNine, .entanglionNine)
+                }
+            case .swap:
+                return (.entanglionEight, .entanglionEight)
+            }
+        case .entanglionTen:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionEight, .entanglionEight)
+                } else {
+                    return (.entanglionNine, .entanglionNine)
+                }
+            case .h:
+                return (.entanglionFour, .entanglionFour)
+            case .cnot:
+                if self.color == .blue {
+                    return (.entanglionEight, .entanglionEight)
+                } else {
+                    return (.entanglionNine, .entanglionNine)
+                }
+            case .swap:
+                // nothing happens
+                return (.entanglionTen, .entanglionTen)
+            }
+        case .entanglionEleven:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionNine, .entanglionNine)
+                } else {
+                    return (.entanglionEight, .entanglionEight)
+                }
+            case .h:
+                return (.entanglionSeven, .entanglionSeven)
+            case .cnot:
+                // nothing happens
+                return (.entanglionEleven, .entanglionEleven)
+            case .swap:
+                // nothing happens
+                return (.entanglionEleven, .entanglionEleven)
             }
         }
     }
