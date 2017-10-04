@@ -542,7 +542,14 @@ extension Qniverse {
         self.gameLog?.log("🛰 orbital defenses encountered in entanglion!")
         self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
         
-        let roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+        var roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+        
+        // magnetic shielding: You may re-roll the Planetary Defense die one time when you encounter orbital defenses.
+        if roll <= self.detectionRate.value && self.activeSpaceship.quantumComponents.containsComponent(ofType: .magneticShielding) {
+            self.gameLog?.log("🛡 magnetic shielding: re-rolling planetary defense die once more")
+            roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+        }
+        
         if roll <= self.detectionRate.value {
             self.gameLog?.log("⚠️ orbital defenses detected us, retreat!")
             var retreatPlanet: Planet? = nil
