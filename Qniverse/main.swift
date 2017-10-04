@@ -248,8 +248,6 @@ func testDetectionRate() {
     }
 }
 
-// MARK: -
-
 //let start = DispatchTime.now()
 //runGameWithAIStrategist()
 //let end = DispatchTime.now()

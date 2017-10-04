@@ -273,13 +273,48 @@ extension Qniverse {
         // discard it
         self.engineCardStack.discard(card: card)
         
-        // draw a new card
-        let newCard = self.engineCardStack.draw()
+        // quantum gates: When exchanging a card during the Navigate phase, draw two replacement cards, add one to your hand, and discard the other one.
+        if self.activeSpaceship.quantumComponents.containsComponent(ofType: .quantumGates) {
+            let first = self.engineCardStack.draw()
+            let second = self.engineCardStack.draw()
+            
+            // choose the card with the better score
+            let chooseFirst = Qniverse(self)
+            chooseFirst.activeSpaceship.engineCards.insert(first)
+            
+            let chooseSecond = Qniverse(self)
+            chooseSecond.activeSpaceship.engineCards.insert(second)
+            
+            guard let chooseFirstActivePlayer = chooseFirst.activePlayer else {
+                fatalError("☠️ unknown active player in Qniverse clone instance")
+            }
+            guard let chooseSecondActivePlayer = chooseSecond.activePlayer else {
+                fatalError("☠️ unknown active player in Qniverse clone instance")
+            }
+            
+            let chooseFirstScore = chooseFirst.score(for: chooseFirstActivePlayer)
+            let chooseSecondScore = chooseSecond.score(for: chooseSecondActivePlayer)
+            
+            // always choose the first card, unless the second one is better
+            if chooseFirstScore >= chooseSecondScore {
+                self.gameLog?.log("🔀 i have quantum gates and selected to exchange engine card \(card) for \(first) [score: \(chooseFirstScore)], discarding \(second) [score: \(chooseSecondScore)]")
+                self.activeSpaceship.engineCards.insert(first)
+                self.engineCardStack.discard(card: second)
+            } else {
+                self.gameLog?.log("🔀 i have quantum gates and selected to exchange engine card \(card) for \(second) [score: \(chooseSecondScore)], discarding \(first) [score: \(chooseFirstScore)]")
+                self.activeSpaceship.engineCards.insert(second)
+                self.engineCardStack.discard(card: first)
+            }
+            
+        } else {
+            // draw a new card
+            let newCard = self.engineCardStack.draw()
+            
+            // put it in hand
+            self.activeSpaceship.engineCards.insert(newCard)
         
-        // put it in hand
-        self.activeSpaceship.engineCards.insert(newCard)
-        
-        self.gameLog?.log("🔀 exchanged engine card \(card) for \(newCard)")
+            self.gameLog?.log("🔀 exchanged engine card \(card) for \(newCard)")
+        }
     }
     
     func performNavigate(_ card: EngineCard) {
@@ -753,6 +788,7 @@ extension Qniverse: GKGameModel {
         func generateInterconnectTurns() -> [Turn] {
             var turns: [Turn] = []
             
+            // qubit interconnect: At any point in your turn, you may exchange one Engine card with the other player if your spaceships are orbiting the same planet.
             if self.activeSpaceship.quantumComponents.containsComponent(ofType: .qubitInterconnect)
                 && !self.activeSpaceship.didInterconnectThisTurn
                 && self.activeSpaceship.currentPlanet == self.otherSpaceship.currentPlanet {
@@ -808,6 +844,7 @@ extension Qniverse: GKGameModel {
             // the navigateSecond phase. yes, it is viable that they do a PASS on navigateFirst
             // only to do something else during navigateSecond, but if they do that, they might
             // as well do that same action during navigateFirst.
+            // cooling system: The extra mass of the cooling systems puts a strain on your ship's engines, reducing the number of actions you may play during the Navigate phase of your turn by one.
             if self.activeSpaceship.quantumComponents.containsComponent(ofType: .coolingSystem)
                 && self.turnPhase == .navigateSecond {
                 // must PASS
