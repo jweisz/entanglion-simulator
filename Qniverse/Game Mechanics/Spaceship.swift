@@ -58,6 +58,20 @@ class Spaceship: NSObject {
         return numActions
     }
     
+    /// Returns the bias when rolling the Planetary Defense die. When in possession
+    /// of quantum error correction, the bias is 1, which increases the value of the
+    /// roll by 1.
+    var planetaryDefenseDieBias: Int {
+        var bias = 0
+        
+        // quantum error correction: Add 1 to your roll when rolling the Planetary Defense die.
+        if self.quantumComponents.containsComponent(ofType: .quantumErrorCorrection) {
+            bias = bias + 1
+        }
+        
+        return bias
+    }
+    
     init(color: Color, onPlanet planet: Planet) {
         self.color = color
         

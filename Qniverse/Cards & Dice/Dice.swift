@@ -29,6 +29,13 @@ extension Die {
         self.logger?.log("🎲 rolled the \(self.name) die: \(outcome)")
         return outcome
     }
+    
+    func roll(withBias bias: Int) -> Int {
+        let roll = self.roll()
+        let biasedRoll = roll + bias
+        self.logger?.log("🎲 biased the last roll to: \(biasedRoll)")
+        return biasedRoll
+    }
 }
 
 // MARK: - FirstTurnDie
@@ -60,21 +67,12 @@ struct CentariousDie: Die {
     }
 }
 
-// MARK: - OrbitalDefenseDie
+// MARK: - PlanetaryDefenseDie
 
-struct OrbitalDefenseDie: Die {
+struct PlanetaryDefenseDie: Die {
     let random: GKRandomDistribution = GKRandomDistribution.d6()
     var outcomes: [Int] { return [1,2,3,4,5,6] }
     var name: String = "orbital defense"
-    var logger: EventLogger?
-}
-
-// MARK: - GroundDefenseDie
-
-struct GroundDefenseDie: Die {
-    let random: GKRandomDistribution = GKRandomDistribution.d6()
-    var outcomes: [Int] { return [1,2,3,4,5,6] }
-    var name: String = "ground defense"
     var logger: EventLogger?
 }
 

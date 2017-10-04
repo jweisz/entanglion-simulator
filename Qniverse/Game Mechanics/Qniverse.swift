@@ -71,8 +71,7 @@ class Qniverse: NSObject {
     
     var centariousDie = CentariousDie()
     var firstTurnDie = FirstTurnDie()
-    var orbitalDefenseDie = OrbitalDefenseDie()
-    var groundDefenseDie = GroundDefenseDie()
+    var planetaryDefenseDie = PlanetaryDefenseDie()
     var entanglionDie = EnganglionDie()
     
     var stats: QniverseStatistics = QniverseStatistics()
@@ -93,8 +92,7 @@ class Qniverse: NSObject {
         
         // initial setup
         self.centariousDie.logger = gameLog
-        self.orbitalDefenseDie.logger = gameLog
-        self.groundDefenseDie.logger = gameLog
+        self.planetaryDefenseDie.logger = gameLog
         self.entanglionDie.logger = gameLog
         
         self.quantumComponentMap = QuantumComponentMap(withLogger: gameLog)
@@ -143,8 +141,7 @@ class Qniverse: NSObject {
         // make new dice so they don't show up as part of the game log
         self.centariousDie = CentariousDie()
         self.firstTurnDie = FirstTurnDie()
-        self.orbitalDefenseDie = OrbitalDefenseDie()
-        self.groundDefenseDie = GroundDefenseDie()
+        self.planetaryDefenseDie = PlanetaryDefenseDie()
         self.entanglionDie = EnganglionDie()
         
         self.quantumComponentMap = model.quantumComponentMap
@@ -528,7 +525,7 @@ extension Qniverse {
         self.stats.groundDefensesEncountered = self.stats.groundDefensesEncountered + 1
         
         // Roll the Defense die. If the number is greater than the current Detection Rate, collect the component and add it to your ship. If the number is less than or equal to the Detection Rate, your team was captured; increase the Detection Rate by 1
-        let roll = self.groundDefenseDie.roll()
+        let roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
         if roll > self.detectionRate.value {
             // yay!
             self.gameLog?.log("👍 successfully retrieved \(component)")
@@ -545,7 +542,7 @@ extension Qniverse {
         self.gameLog?.log("🛰 orbital defenses encountered in entanglion!")
         self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
         
-        let roll = self.orbitalDefenseDie.roll()
+        let roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
         if roll <= self.detectionRate.value {
             self.gameLog?.log("⚠️ orbital defenses detected us, retreat!")
             var retreatPlanet: Planet? = nil
@@ -868,7 +865,8 @@ extension Qniverse: GKGameModel {
             }
             
             // if the player is allowed only 2 actions, disallow any actions in the navigateThird phase
-            // other than PASS
+            // other than PASS. this might happen if the player possesses both quantum gates (enabling
+            // the navigateThird phase) and cooling system (reducing their actions back to 2).
             if self.activeSpaceship.navigateActionsAllowed < 3 && self.turnPhase == .navigateThird {
                 // must PASS
                 allTurns.append(Turn(.pass))
