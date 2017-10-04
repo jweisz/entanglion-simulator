@@ -295,11 +295,11 @@ extension Qniverse {
             
             // always choose the first card, unless the second one is better
             if chooseFirstScore >= chooseSecondScore {
-                self.gameLog?.log("🔀 i have quantum gates and selected to exchange engine card \(card) for \(first) [score: \(chooseFirstScore)], discarding \(second) [score: \(chooseSecondScore)]")
+                self.gameLog?.log("🔀 i have quantum gates and exchanged engine card \(card) for \(first) [score: \(chooseFirstScore)], discarding \(second) [score: \(chooseSecondScore)]")
                 self.activeSpaceship.engineCards.insert(first)
                 self.engineCardStack.discard(card: second)
             } else {
-                self.gameLog?.log("🔀 i have quantum gates and selected to exchange engine card \(card) for \(second) [score: \(chooseSecondScore)], discarding \(first) [score: \(chooseFirstScore)]")
+                self.gameLog?.log("🔀 i have quantum gates and exchanged engine card \(card) for \(second) [score: \(chooseSecondScore)], discarding \(first) [score: \(chooseFirstScore)]")
                 self.activeSpaceship.engineCards.insert(second)
                 self.engineCardStack.discard(card: first)
             }

@@ -113,6 +113,22 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
         game.gameLog?.log("🤔 strategist searching for the best move…")
         game.gameLog?.emitLog()
         
+        // if there is only one valid move, make it. this seems to save a lot of time
+        // with the AI.
+        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
+        let validMoves = game.gameModelUpdates(for: activePlayer)
+        if validMoves?.count == 1, let move = validMoves?.first {
+            game.gameLog?.log("😏 strategist only has one move: \(move)")
+            
+            // apply the move
+            game.apply(move)
+            
+            // print out the state of the game after the move
+            game.gameLog?.log("\(game)")
+            game.gameLog?.emitLog()
+            continue
+        }
+        
         // reduce look-ahead depth when a mechanic card is in play as it tends to
         // explode the state space a bit
         if game.activeSpaceship.eventCards.containsCard(ofType: .theMechanic) ||
@@ -123,7 +139,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             // the spaceships don't start passing their turns back and forth
             // when they get stuck in centarious with one or two components left
             // to retrieve
-            strategist.maxLookAheadDepth = 14
+            strategist.maxLookAheadDepth = 13
         }
         
         // try to find the top 3 moves
@@ -175,7 +191,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             game.gameLog?.log("\(game)")
         }
         
-        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
+//        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
     }
     
