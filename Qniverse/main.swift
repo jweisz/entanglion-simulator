@@ -101,7 +101,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     strategist.randomSource = randomSource
     
     // each full turn has a depth of 6: START (other) NAV 1 (other) NAV 2 (other) RETRIEVE
-    strategist.maxLookAheadDepth = 14
+    strategist.maxLookAheadDepth = 0 // this will be set for real below
     
     var gameOver = false
     
