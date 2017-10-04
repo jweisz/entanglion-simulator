@@ -804,6 +804,17 @@ extension Qniverse: GKGameModel {
             allTurns.append(Turn(.pass))
             
         case .navigateFirst, .navigateSecond:
+            // if Cooling System is present, player may not perform any actions during
+            // the navigateSecond phase. yes, it is viable that they do a PASS on navigateFirst
+            // only to do something else during navigateSecond, but if they do that, they might
+            // as well do that same action during navigateFirst.
+            if self.activeSpaceship.quantumComponents.containsComponent(ofType: .coolingSystem)
+                && self.turnPhase == .navigateSecond {
+                // must PASS
+                allTurns.append(Turn(.pass))
+                return allTurns
+            }
+            
             // may MECHANIC [if the player has mechanic cards, consider only those]
             if !self.activeSpaceship.mechanicCards.isEmpty {
                 // how many did they play?
