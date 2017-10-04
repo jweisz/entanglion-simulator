@@ -33,7 +33,9 @@ extension Die {
     func roll(withBias bias: Int) -> Int {
         let roll = self.roll()
         let biasedRoll = roll + bias
-        self.logger?.log("🎲 biased the last roll to: \(biasedRoll)")
+        if biasedRoll != roll {
+            self.logger?.log("🎲 biased the last roll to: \(biasedRoll)")
+        }
         return biasedRoll
     }
 }
