@@ -906,7 +906,7 @@ extension Qniverse: GKGameModel {
         let alpha1: Double = -1.0
         let alpha2: Double = 4.0
         let alpha3: Double = 0.5
-        let alpha4: Double = 1.2
+        let alpha4: Double = 0.4
         
         let score: Double = alpha0 * sumQC + alpha1 * dr + alpha2 * sumCP + alpha3 * sumE + alpha4 * en
         
