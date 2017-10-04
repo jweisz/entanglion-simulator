@@ -144,7 +144,7 @@ extension Spaceship {
             case .x:
                 return (.centariousOne, otherShipPlanet)
             case .h:
-                return (.superiousTwo, otherShipPlanet)
+                return (.superiousPlus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
                 // when control is 1, flip the target
@@ -163,7 +163,7 @@ extension Spaceship {
             case .x:
                 return (.centariousZero, otherShipPlanet)
             case .h:
-                return (.superiousThree, otherShipPlanet)
+                return (.superiousMinus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
                 // when control is 1, flip the target
@@ -177,7 +177,7 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .superiousTwo:
+        case .superiousPlus:
             switch card.cardType {
             case .x:
                 // nothing happens
@@ -187,9 +187,9 @@ extension Spaceship {
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionFour, .entanglionFour)
+                    return (.entanglionPhiPlus, .entanglionPhiPlus)
                 } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionSix, .entanglionSix)
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -198,7 +198,7 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .superiousThree:
+        case .superiousMinus:
             switch card.cardType {
             case .x:
                 // nothing happens
@@ -208,9 +208,9 @@ extension Spaceship {
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
                 } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionSeven, .entanglionSeven)
+                    return (.entanglionPsiMinus, .entanglionPsiMinus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -219,148 +219,149 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .entanglionFour:
+        case .entanglionPhiPlus:
             switch card.cardType {
             case .x:
-                return (.entanglionSix, .entanglionSix)
+                return (.entanglionPsiPlus, .entanglionPsiPlus)
             case .h:
-                return (.entanglionTen, .entanglionTen)
+                return (.entanglionOmegaTwo, .entanglionOmegaTwo)
             case .cnot:
                 // collapse
-                return (.centariousZero, .superiousTwo)
+                return (.centariousZero, .superiousPlus)
             case .swap:
                 // nothing happens
-                return (.entanglionFour, .entanglionFour)
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
             }
-        case .entanglionFive:
+        case .entanglionPhiMinus:
             switch card.cardType {
             case .x:
-                return (.entanglionSeven, .entanglionSeven)
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
             case .h:
                 if self.color == .blue {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
                 } else {
-                    return (.entanglionNine, .entanglionNine)
-                }
-            case .cnot:
-                // collapse
-                return (.centariousZero, .superiousThree)
-            case .swap:
-                // nothing happens
-                return (.entanglionFive, .entanglionFive)
-            }
-        case .entanglionSix:
-            switch card.cardType {
-            case .x:
-                return (.entanglionFour, .entanglionFour)
-            case .h:
-                if self.color == .blue {
-                    return (.entanglionNine, .entanglionNine)
-                } else {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 }
             case .cnot:
                 // collapse
-                return (.centariousOne, .superiousTwo)
+                return (.centariousZero, .superiousMinus)
             case .swap:
                 // nothing happens
-                return (.entanglionSix, .entanglionSix)
+                return (.entanglionPhiMinus, .entanglionPhiMinus)
             }
-        case .entanglionSeven:
+        case .entanglionPsiPlus:
             switch card.cardType {
             case .x:
-                return (.entanglionFive, .entanglionFive)
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
             case .h:
-                return (.entanglionEleven, .entanglionEleven)
+                if self.color == .blue {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                } else {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                }
             case .cnot:
                 // collapse
-                return (.centariousOne, .superiousThree)
+                return (.centariousOne, .superiousPlus)
             case .swap:
                 // nothing happens
-                return (.entanglionSeven, .entanglionSeven)
+                return (.entanglionPsiPlus, .entanglionPsiPlus)
             }
-        case .entanglionEight:
+        case .entanglionPsiMinus:
+            switch card.cardType {
+            case .x:
+                return (.entanglionPhiMinus, .entanglionPhiMinus)
+            case .h:
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            case .cnot:
+                // collapse
+                return (.centariousOne, .superiousMinus)
+            case .swap:
+                // nothing happens
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
+            }
+        case .entanglionOmegaZero:
             switch card.cardType {
             case .x:
                 if self.color == .blue {
-                    return (.entanglionTen, .entanglionTen)
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
-                    return (.entanglionEleven, .entanglionEleven)
+                    return (.entanglionOmegaOne, .entanglionOmegaOne)
                 }
             case .h:
                 if self.color == .blue {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
                 } else {
-                    return (.entanglionSix, .entanglionSix)
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
                 }
             case .cnot:
                 if self.color == .blue {
-                    return (.entanglionTen, .entanglionTen)
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
                 }
             case .swap:
-                return (.entanglionNine, .entanglionNine)
+                return (.entanglionOmegaThree, .entanglionOmegaThree)
             }
-        case .entanglionNine:
+        case .entanglionOmegaOne:
             switch card.cardType {
             case .x:
                 if self.color == .blue {
-                    return (.entanglionEleven, .entanglionEleven)
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 } else {
-                    return (.entanglionTen, .entanglionTen)
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                }
+            case .h:
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
+            case .cnot:
+                // nothing happens
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            case .swap:
+                // nothing happens
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            }
+        case .entanglionOmegaTwo:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                } else {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                }
+            case .h:
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
+            case .cnot:
+                if self.color == .blue {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                } else {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                }
+            case .swap:
+                // nothing happens
+                return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+            }
+        case .entanglionOmegaThree:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaOne, .entanglionOmegaOne)
+                } else {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 }
             case .h:
                 if self.color == .blue {
-                    return (.entanglionSix, .entanglionSix)
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
                 } else {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
                 }
             case .cnot:
                 if self.color == .red {
-                    return (.entanglionTen, .entanglionTen)
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
-                    return (.entanglionNine, .entanglionNine)
+                    // nothing happens
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 }
             case .swap:
-                return (.entanglionEight, .entanglionEight)
-            }
-        case .entanglionTen:
-            switch card.cardType {
-            case .x:
-                if self.color == .blue {
-                    return (.entanglionEight, .entanglionEight)
-                } else {
-                    return (.entanglionNine, .entanglionNine)
-                }
-            case .h:
-                return (.entanglionFour, .entanglionFour)
-            case .cnot:
-                if self.color == .blue {
-                    return (.entanglionEight, .entanglionEight)
-                } else {
-                    return (.entanglionNine, .entanglionNine)
-                }
-            case .swap:
-                // nothing happens
-                return (.entanglionTen, .entanglionTen)
-            }
-        case .entanglionEleven:
-            switch card.cardType {
-            case .x:
-                if self.color == .blue {
-                    return (.entanglionNine, .entanglionNine)
-                } else {
-                    return (.entanglionEight, .entanglionEight)
-                }
-            case .h:
-                return (.entanglionSeven, .entanglionSeven)
-            case .cnot:
-                // nothing happens
-                return (.entanglionEleven, .entanglionEleven)
-            case .swap:
-                // nothing happens
-                return (.entanglionEleven, .entanglionEleven)
+                return (.entanglionOmegaZero, .entanglionOmegaZero)
             }
         }
     }

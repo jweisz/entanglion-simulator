@@ -17,16 +17,16 @@ enum Galaxy: Int {
 enum Planet: Int {
     case centariousZero
     case centariousOne
-    case superiousTwo
-    case superiousThree
-    case entanglionFour
-    case entanglionFive
-    case entanglionSix
-    case entanglionSeven
-    case entanglionEight
-    case entanglionNine
-    case entanglionTen
-    case entanglionEleven
+    case superiousPlus
+    case superiousMinus
+    case entanglionPhiPlus
+    case entanglionPhiMinus
+    case entanglionPsiPlus
+    case entanglionPsiMinus
+    case entanglionOmegaZero
+    case entanglionOmegaOne
+    case entanglionOmegaTwo
+    case entanglionOmegaThree
 }
 
 extension Planet {
@@ -34,29 +34,29 @@ extension Planet {
         return [
             .centariousZero,
             .centariousOne,
-            .superiousTwo,
-            .superiousThree,
-            .entanglionFour,
-            .entanglionFive,
-            .entanglionSix,
-            .entanglionSeven,
-            .entanglionEight,
-            .entanglionNine,
-            .entanglionTen,
-            .entanglionEleven
+            .superiousPlus,
+            .superiousMinus,
+            .entanglionPhiPlus,
+            .entanglionPhiMinus,
+            .entanglionPsiPlus,
+            .entanglionPsiMinus,
+            .entanglionOmegaZero,
+            .entanglionOmegaOne,
+            .entanglionOmegaTwo,
+            .entanglionOmegaThree
         ]
     }
     
     static var planetsWithComponents: [Planet] {
         return [
-            .entanglionFour,
-            .entanglionFive,
-            .entanglionSix,
-            .entanglionSeven,
-            .entanglionEight,
-            .entanglionNine,
-            .entanglionTen,
-            .entanglionEleven
+            .entanglionPhiPlus,
+            .entanglionPhiMinus,
+            .entanglionPsiPlus,
+            .entanglionPsiMinus,
+            .entanglionOmegaZero,
+            .entanglionOmegaOne,
+            .entanglionOmegaTwo,
+            .entanglionOmegaThree
         ]
     }
     
@@ -64,12 +64,12 @@ extension Planet {
         switch self {
         case .centariousZero, .centariousOne:
             return .centarious
-        case .superiousTwo, .superiousThree:
+        case .superiousPlus, .superiousMinus:
             return .superious
-        case .entanglionFour, .entanglionFive,
-             .entanglionSix, .entanglionSeven,
-             .entanglionEight, .entanglionNine,
-             .entanglionTen, .entanglionEleven:
+        case .entanglionPhiPlus, .entanglionPhiMinus,
+             .entanglionPsiPlus, .entanglionPsiMinus,
+             .entanglionOmegaZero, .entanglionOmegaOne,
+             .entanglionOmegaTwo, .entanglionOmegaThree:
             return .entanglion
         }
     }
@@ -80,16 +80,16 @@ extension Planet: CustomStringConvertible {
         switch self {
         case .centariousZero: return "Centarious Zero"
         case .centariousOne: return "Centarious One"
-        case .superiousTwo: return "Superious Two"
-        case .superiousThree: return "Superious Three"
-        case .entanglionFour: return "Entanglion Four"
-        case .entanglionFive: return "Entanglion Five"
-        case .entanglionSix: return "Entanglion Six"
-        case .entanglionSeven: return "Entanglion Seven"
-        case .entanglionEight: return "Entanglion Eight"
-        case .entanglionNine: return "Entanglion Nine"
-        case .entanglionTen: return "Entanglion Ten"
-        case .entanglionEleven: return "Entanglion Eleven"
+        case .superiousPlus: return "Superious Plus"
+        case .superiousMinus: return "Superious Minus"
+        case .entanglionPhiPlus: return "Entanglion ɸ+"
+        case .entanglionPhiMinus: return "Entanglion ɸ-"
+        case .entanglionPsiPlus: return "Entanglion ψ+"
+        case .entanglionPsiMinus: return "Entanglion ψ-"
+        case .entanglionOmegaZero: return "Entanglion ω0"
+        case .entanglionOmegaOne: return "Entanglion ω1"
+        case .entanglionOmegaTwo: return "Entanglion ω2"
+        case .entanglionOmegaThree: return "Entanglion ω3"
         }
     }
 }
