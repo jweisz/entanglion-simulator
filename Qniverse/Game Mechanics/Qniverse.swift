@@ -92,6 +92,7 @@ class Qniverse: NSObject {
         
         // initial setup
         self.centariousDie.logger = gameLog
+        self.firstTurnDie.logger = gameLog
         self.planetaryDefenseDie.logger = gameLog
         self.entanglionDie.logger = gameLog
         

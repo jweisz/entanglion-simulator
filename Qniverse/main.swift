@@ -101,7 +101,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     strategist.randomSource = randomSource
     
     // each full turn has a depth of 6: START (other) NAV 1 (other) NAV 2 (other) RETRIEVE
-    strategist.maxLookAheadDepth = 12 // each full turn has a depth of 6, so this should consider 2 full turns
+    strategist.maxLookAheadDepth = 14
     
     var gameOver = false
     
@@ -119,7 +119,11 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
             strategist.maxLookAheadDepth = 6
         } else {
-            strategist.maxLookAheadDepth = 12
+            // this looks ahead 2 full turns plus a little extra, in hopes that
+            // the spaceships don't start passing their turns back and forth
+            // when they get stuck in centarious with one or two components left
+            // to retrieve
+            strategist.maxLookAheadDepth = 14
         }
         
         // try to find the top 3 moves
