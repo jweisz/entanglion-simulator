@@ -69,6 +69,11 @@ class Spaceship: NSObject {
             bias = bias + 1
         }
         
+        // control infrastructure: The microwave radiation emitted by the control infrastructure makes it easier for your ship to be detected during retrieval missions. Subtract 1 from your roll when rolling the Planetary Defense die.
+        if self.quantumComponents.containsComponent(ofType: .controlInfrastructure) {
+            bias = bias - 1
+        }
+        
         return bias
     }
     
