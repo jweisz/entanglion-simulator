@@ -217,7 +217,7 @@ extension Qniverse {
             } else if case .interconnect(_, _) = action {
                 valid = true
             }
-        case .navigateFirst, .navigateSecond:
+        case .navigateFirst, .navigateSecond, .navigateThird:
             if case .navigate(_) = action {
                 valid = true
             } else if case .exchange(_) = action {
@@ -639,17 +639,36 @@ extension Qniverse {
                 fatalError("☠️ invalid action \(action) taken in turn phase \(self.turnPhase)")
             }
         case .navigateSecond:
-            if case .navigate(_) = action {
-                self.turnPhase = .retrieve
-            } else if case .exchange(_) = action {
-                self.turnPhase = .retrieve
-            } else if case .event(_) = action {
-                self.turnPhase = .navigateSecond
-            } else if case .pass = action {
-                self.turnPhase = .retrieve
+            // only enable the navigateThird turn phase if the player has quantum programming
+            // quantum programming: Increase the number of actions taken during the Navigate phase of your turn by one.
+            if self.activeSpaceship.quantumComponents.containsComponent(ofType: .quantumProgramming) {
+                if case .navigate(_) = action {
+                    self.turnPhase = .navigateThird
+                } else if case .exchange(_) = action {
+                    self.turnPhase = .navigateThird
+                } else if case .event(_) = action {
+                    self.turnPhase = .navigateSecond
+                } else if case .pass = action {
+                    self.turnPhase = .navigateThird
+                } else {
+                    fatalError("☠️ invalid action \(action) taken in turn phase \(self.turnPhase)")
+                }
             } else {
-                fatalError("☠️ invalid action \(action) taken in turn phase \(self.turnPhase)")
+                if case .navigate(_) = action {
+                    self.turnPhase = .retrieve
+                } else if case .exchange(_) = action {
+                    self.turnPhase = .retrieve
+                } else if case .event(_) = action {
+                    self.turnPhase = .navigateSecond
+                } else if case .pass = action {
+                    self.turnPhase = .retrieve
+                } else {
+                    fatalError("☠️ invalid action \(action) taken in turn phase \(self.turnPhase)")
+                }
             }
+        case .navigateThird:
+            // next phase is always retrieve
+            self.turnPhase = .retrieve
         case .retrieve:
             if case .retrieve = action {
                 self.nextTurn()
@@ -839,10 +858,18 @@ extension Qniverse: GKGameModel {
             // may PASS
             allTurns.append(Turn(.pass))
             
-        case .navigateFirst, .navigateSecond:
+        case .navigateFirst, .navigateSecond, .navigateThird:
             // if the player is allowed only 1 action, disallow any actions in the navigateSecond phase
             // other than PASS.
-            if self.activeSpaceship.navigateActionsAlowed < 2 && self.turnPhase == .navigateSecond {
+            if self.activeSpaceship.navigateActionsAllowed < 2 && self.turnPhase == .navigateSecond {
+                // must PASS
+                allTurns.append(Turn(.pass))
+                return allTurns
+            }
+            
+            // if the player is allowed only 2 actions, disallow any actions in the navigateThird phase
+            // other than PASS
+            if self.activeSpaceship.navigateActionsAllowed < 3 && self.turnPhase == .navigateThird {
                 // must PASS
                 allTurns.append(Turn(.pass))
                 return allTurns

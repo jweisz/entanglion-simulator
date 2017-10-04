@@ -16,6 +16,7 @@ enum TurnPhase {
     case start
     case navigateFirst
     case navigateSecond
+    case navigateThird
     case retrieve
 }
 
@@ -25,6 +26,7 @@ extension TurnPhase: CustomStringConvertible {
         case .start: return "Start"
         case .navigateFirst: return "Navigate (1st card)"
         case .navigateSecond: return "Navigate (2nd card)"
+        case .navigateThird: return "Navigate (3rd card)"
         case .retrieve: return "Retrieve"
         }
     }
