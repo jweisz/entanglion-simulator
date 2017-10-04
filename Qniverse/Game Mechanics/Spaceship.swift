@@ -42,6 +42,22 @@ class Spaceship: NSObject {
         return self.currentPlanet.galaxy
     }
     
+    /// Returns the number of actions allowed during the NAVIGATE phase.
+    /// The default is 2. Cooling system will reduce this by 1, Quantum Programming
+    /// will increase this by 1.
+    var navigateActionsAlowed: Int {
+        var numActions: Int = 2
+        
+        if self.quantumComponents.containsComponent(ofType: .coolingSystem) {
+            numActions = numActions - 1
+        }
+        if self.quantumComponents.containsComponent(ofType: .quantumProgramming) {
+            numActions = numActions + 1
+        }
+        
+        return numActions
+    }
+    
     init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
