@@ -19,6 +19,7 @@ struct QniverseStatistics {
     var orbitalDefensesEncountered: Int = 0
     var orbitalDefensesEvaded: Int = 0
     var groundDefensesEncountered: Int = 0
+    var interconnectsPerformed: Int = 0
     var quantumEventCounter: Int = 0
     var componentsCollected: Int = 0
     var finalDetectionRate: Int = 0
@@ -38,19 +39,19 @@ extension QniverseStatistics: CustomStringConvertible {
     public var description: String {
         let emoji = self.isWin ? "😝" : "😢"
         let winLoss = self.isWin ? "WIN" : "LOSS"
-        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, evaded \(self.orbitalDefensesEvaded) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. The final detection rate was \(self.finalDetectionRate). This game ran for \(self.gameDurationMin) minutes."
+        return "\(emoji) Game ended in a \(winLoss) after \(self.turnCounter) turns. \(self.engineCardsPlayed) engine cards were played. \(self.eventCardsPlayed) event cards were played. \(self.quantumEventCounter) quantum events occurred. Orbital defenses were encountered \(self.orbitalDefensesEncountered) times, evaded \(self.orbitalDefensesEvaded) times, and ground defenses were encountered \(self.groundDefensesEncountered) times. \(self.componentsCollected) quantum components were collected. \(self.interconnectsPerformed) engine card swaps were performed with qubit interconnect. The final detection rate was \(self.finalDetectionRate). This game ran for \(self.gameDurationMin) minutes."
     }
 }
 
 extension QniverseStatistics {
-    public static let csvFields: [String] = ["turnCounter", "engineCardsPlayed", "eventCardsPlayed", "orbitalDefensesEncountered", "orbitalDefensesEvaded", "groundDefensesEncountered", "quantumEventCounter", "componentsCollected", "finalDetectionRate", "isWin", "gameDurationSec", "gameDurationMin"]
+    public static let csvFields: [String] = ["turnCounter", "engineCardsPlayed", "eventCardsPlayed", "orbitalDefensesEncountered", "orbitalDefensesEvaded", "groundDefensesEncountered", "interconnectsPerformed", "quantumEventCounter", "componentsCollected", "finalDetectionRate", "isWin", "gameDurationSec", "gameDurationMin"]
     
     public static var csvHeader: String {
         return QniverseStatistics.csvFields.joined(separator: ",")
     }
     
     public var csvDescription: String {
-        return "\(turnCounter),\(engineCardsPlayed),\(eventCardsPlayed),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(quantumEventCounter),\(componentsCollected),\(finalDetectionRate),\(isWin),\(gameDurationSec),\(gameDurationMin)"
+        return "\(turnCounter),\(engineCardsPlayed),\(eventCardsPlayed),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(interconnectsPerformed),\(quantumEventCounter),\(componentsCollected),\(finalDetectionRate),\(isWin),\(gameDurationSec),\(gameDurationMin)"
     }
 }
 
@@ -213,6 +214,8 @@ extension Qniverse {
                 valid = true
             } else if case .pass = action {
                 valid = true
+            } else if case .interconnect(_, _) = action {
+                valid = true
             }
         case .navigateFirst, .navigateSecond:
             if case .navigate(_) = action {
@@ -222,6 +225,8 @@ extension Qniverse {
             } else if case .event(_) = action {
                 valid = true
             } else if case .mechanic(_) = action {
+                valid = true
+            } else if case .interconnect(_, _) = action {
                 valid = true
             } else if case .pass = action {
                 valid = true
@@ -254,6 +259,8 @@ extension Qniverse {
             self.performEventCard(eventCard)
         case .mechanic(let engineCard):
             self.performMechanic(engineCard)
+        case .interconnect(let give, let receive):
+            self.performInterconnect(give: give, receive: receive)
         case .retrieve:
             self.performRetrieve()
         }
@@ -343,6 +350,21 @@ extension Qniverse {
         if self.playedEngineCards.count == 6 {
             self.performQuantumEvent()
         }
+    }
+    
+    func performInterconnect(give: EngineCard, receive: EngineCard) {
+        // keep stats
+        self.stats.interconnectsPerformed = self.stats.interconnectsPerformed + 1
+        
+        // swap cards
+        self.activeSpaceship.engineCards.insert(receive)
+        self.otherSpaceship.engineCards.remove(receive)
+        
+        self.activeSpaceship.engineCards.remove(give)
+        self.otherSpaceship.engineCards.insert(give)
+        
+        // log the action
+        self.gameLog?.log("🔀 qubit interconnect: swapped \(give) for \(receive)")
     }
     
     func drawAndPlayEventCard() {
@@ -608,6 +630,10 @@ extension Qniverse {
         // keep stats
         self.stats.turnCounter = self.stats.turnCounter + 1
         
+        // reset the INTERCONNECT
+        self.activeSpaceship.didInterconnectThisTurn = false
+        
+        // switch the active player
         switch self.activePlayerColor {
         case .blue:
             self.activePlayerColor = .red
@@ -617,6 +643,7 @@ extension Qniverse {
             self.gameLog?.log("🔵 player's turn")
         }
         
+        // move to the beginning of the next turn
         self.turnPhase = .start
     }
 }
@@ -678,6 +705,7 @@ extension Qniverse: GKGameModel {
         self.rubicon.mechanicCards = gameModel.rubicon.mechanicCards
         self.rubicon.eventCards = gameModel.rubicon.eventCards
         self.rubicon.quantumComponents = gameModel.rubicon.quantumComponents
+        self.rubicon.didInterconnectThisTurn = gameModel.rubicon.didInterconnectThisTurn
         
         self.mercurial.color = gameModel.mercurial.color
         self.mercurial.currentPlanet = gameModel.mercurial.currentPlanet
@@ -685,6 +713,7 @@ extension Qniverse: GKGameModel {
         self.mercurial.mechanicCards = gameModel.mercurial.mechanicCards
         self.mercurial.eventCards = gameModel.mercurial.eventCards
         self.mercurial.quantumComponents = gameModel.mercurial.quantumComponents
+        self.mercurial.didInterconnectThisTurn = gameModel.mercurial.didInterconnectThisTurn
         
         self.activePlayerColor = gameModel.activePlayerColor
         self.turnPhase = gameModel.turnPhase
@@ -694,6 +723,57 @@ extension Qniverse: GKGameModel {
     }
     
     func gameModelUpdates(for player: GKGameModelPlayer) -> [GKGameModelUpdate]? {
+        /// A spaceship may EVENT with Schrödinger or The Mechanic in the
+        /// START or NAVIGATE phases of the turn. Playing the Bit Flip Error
+        /// card is only valid during RETRIEVE and is handled separately.
+        func generateEventCardTurnsForStartOrNavigate() -> [Turn] {
+            var turns: [Turn] = []
+            
+            for card in self.activeSpaceship.eventCards {
+                switch card.cardType {
+                case .schrödinger:
+                    // must not be in entanglion to play the schrödinger
+                    if self.activeSpaceship.currentGalaxy != .entanglion {
+                        turns.append(Turn(.event(card)))
+                    }
+                case .theMechanic:
+                    turns.append(Turn(.event(card)))
+                default:
+                    // other event cards not valid during this phase
+                    break
+                }
+            }
+            
+            return turns
+        }
+        
+        /// A spaceship may INTERCONNECT if they have the Qubit Interconnect component, they
+        /// are on the same planet as the other ship, and they haven't done an INTERCONNECT
+        /// yet this turn.
+        func generateInterconnectTurns() -> [Turn] {
+            var turns: [Turn] = []
+            
+            if self.activeSpaceship.quantumComponents.containsComponent(ofType: .qubitInterconnect)
+                && !self.activeSpaceship.didInterconnectThisTurn
+                && self.activeSpaceship.currentPlanet == self.otherSpaceship.currentPlanet {
+                // exchange one card for another -- this set guards against having, e.g. multiple
+                // H cards and generating swaps for both of them
+                var validSwaps: Set<String> = []
+                for card in self.activeSpaceship.engineCards {
+                    for otherCard in self.otherSpaceship.engineCards {
+                        // no sense in exchanging an H for an H…
+                        let swap = "\(card):\(otherCard)"
+                        if card.cardType != otherCard.cardType && !validSwaps.contains(swap) {
+                            turns.append(Turn(.interconnect(card, otherCard)))
+                            validSwaps.insert(swap)
+                        }
+                    }
+                }
+            }
+            
+            return turns
+        }
+        
         // if the player in question is not the current player, return nil
         if self.activeSpaceship.playerId != player.playerId {
             return nil
@@ -711,26 +791,20 @@ extension Qniverse: GKGameModel {
         switch self.turnPhase {
         case .start:
             // may PLAY EVENT CARD
-            for card in self.activeSpaceship.eventCards {
-                switch card.cardType {
-                case .schrödinger:
-                    // must not be in entanglion to play the schrödinger
-                    if self.activeSpaceship.currentGalaxy != .entanglion {
-                        allTurns.append(Turn(.event(card)))
-                    }
-                case .theMechanic:
-                    allTurns.append(Turn(.event(card)))
-                default:
-                    // other event cards not valid during this phase
-                    break
-                }
+            for turn in generateEventCardTurnsForStartOrNavigate() {
+                allTurns.append(turn)
+            }
+            
+            // may INTERCONNECT
+            for turn in generateInterconnectTurns() {
+                allTurns.append(turn)
             }
             
             // may PASS
             allTurns.append(Turn(.pass))
             
         case .navigateFirst, .navigateSecond:
-            // if the player has mechanic cards, consider only those
+            // may MECHANIC [if the player has mechanic cards, consider only those]
             if !self.activeSpaceship.mechanicCards.isEmpty {
                 // how many did they play?
                 if self.activeSpaceship.mechanicCards.count == 1 {
@@ -748,31 +822,22 @@ extension Qniverse: GKGameModel {
                 }
             }
             
-            // may NAVIGATE, EXCHANGE, PLAY EVENT CARD, or PASS
+            // may NAVIGATE or EXCHANGE
             for card in self.activeSpaceship.engineCards {
                 allTurns.append(Turn(.navigate(card)))
                 allTurns.append(Turn(.exchange(card)))
             }
             
-            for card in self.activeSpaceship.eventCards {
-                switch card.cardType {
-                case .schrödinger:
-                    // must not be in entanglion to play the schrödinger
-                    if self.activeSpaceship.currentGalaxy != .entanglion {
-                        allTurns.append(Turn(.event(card)))
-                    }
-                case .theMechanic:
-                    allTurns.append(Turn(.event(card)))
-                default:
-                    // other event cards not valid during this phase
-                    break
-                }
+            // may PLAY EVENT CARD
+            for turn in generateEventCardTurnsForStartOrNavigate() {
+                allTurns.append(turn)
             }
             
+            // may PASS
             allTurns.append(Turn(.pass))
             
         case .retrieve:
-            // may RETRIEVE [if a component is present on the current planet], PASS [if no components present], or PLAY EVENT CARD
+            // may RETRIEVE [if a component is present on the current planet] or PASS [if no components present]
             // note: we don't allow a PASS if a RETRIEVE is possible
             let components = self.quantumComponentMap.components(on: self.activeSpaceship.currentPlanet)
             if components.count > 0 {
@@ -781,6 +846,7 @@ extension Qniverse: GKGameModel {
                 allTurns.append(Turn(.pass))
             }
             
+            // may PLAY EVENT CARD
             // only bit flip error is valid here, and only if the planet has a component
             for card in self.activeSpaceship.eventCards {
                 if card.cardType == .bitFlipError && self.quantumComponentMap.components(on: self.activeSpaceship.currentPlanet).count > 0 {
@@ -805,10 +871,14 @@ extension Qniverse: GKGameModel {
         // perform the action
         self.performTurnAction(turn.action)
         
-        // move to the next phase of the turn, unless the action was playing an event or mechanic card
+        // move to the next phase of the turn, unless the action was EVENT, MECHANIC, or INTERCONNECT
         switch turn.action {
         case .event(_): break
         case .mechanic(_): break
+        case .interconnect(_, _):
+            // make sure we don't INTERCONNECT again this turn
+            self.activeSpaceship.didInterconnectThisTurn = true
+            break
         default: self.transitionToNextTurnPhase(from: turn.action)
         }
         

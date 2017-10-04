@@ -39,6 +39,7 @@ enum TurnAction {
     case retrieve
     case event(EventCard)
     case mechanic(EngineCard)
+    case interconnect(EngineCard, EngineCard)
 }
 
 extension TurnAction: CustomStringConvertible {
@@ -50,6 +51,7 @@ extension TurnAction: CustomStringConvertible {
         case .retrieve: return "Retrieve"
         case .event(let card): return "Event [\(card)]"
         case .mechanic(let card): return "Mechanic [\(card)]"
+        case .interconnect(let give, let receive): return "Interconnect [give \(give), receive \(receive)]"
         }
     }
 }

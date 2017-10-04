@@ -23,6 +23,10 @@ class Spaceship: NSObject {
     var eventCards: Set<EventCard> = []
     var quantumComponents: Set<QuantumComponent> = []
     
+    /// True if this spaceship invoked Qubit Interconnect this turn;
+    /// a Spaceship can only do this once per turn
+    var didInterconnectThisTurn: Bool = false
+    
     /// Returns the name of this spaceship: Rubicon or Mercurial
     var name: String {
         switch self.color {
@@ -52,6 +56,7 @@ class Spaceship: NSObject {
         self.mechanicCards = model.mechanicCards
         self.eventCards = model.eventCards
         self.quantumComponents = model.quantumComponents
+        self.didInterconnectThisTurn = model.didInterconnectThisTurn
         
         super.init()
     }
@@ -61,6 +66,12 @@ class Spaceship: NSObject {
         
         if self.mechanicCards.count > 0 {
             description = description + "\n\tI have mechanic cards: \(self.mechanicCards)"
+        }
+        
+        if self.didInterconnectThisTurn {
+            description = description + "\n\tI did a Qubit Interconnect this turn."
+        } else if self.quantumComponents.containsComponent(ofType: .qubitInterconnect) {
+            description = description + "\n\tI did not do a Qubit Interconnect this turn."
         }
         
         return description
