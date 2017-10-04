@@ -109,7 +109,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     game.gameLog?.log("\(game)")
     game.gameLog?.emitLog()
     
-    while !gameOver {
+    while !gameOver && game.stats.turnCounter < 300 {
         game.gameLog?.log("🤔 strategist searching for the best move…")
         game.gameLog?.emitLog()
         
@@ -175,7 +175,11 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
     }
     
-    game.gameLog?.log("~~~ GAME OVER ~~~")
+    if game.stats.turnCounter >= 300 {
+        game.gameLog?.log("~~~ GAME OVER [ended at turn 300] ~~~")
+    } else {
+        game.gameLog?.log("~~~ GAME OVER [finished] ~~~")
+    }
     game.gameLog?.log("\(game.stats)")
     game.gameLog?.emitLog()
     
