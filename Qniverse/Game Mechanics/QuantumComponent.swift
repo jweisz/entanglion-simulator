@@ -52,3 +52,14 @@ extension QuantumComponent: CustomStringConvertible {
         }
     }
 }
+
+extension Set where Element == QuantumComponent {
+    func containsComponent(ofType componentType: QuantumComponent.ComponentType) -> Bool {
+        for component in self {
+            if component.componentType == componentType {
+                return true
+            }
+        }
+        return false
+    }
+}

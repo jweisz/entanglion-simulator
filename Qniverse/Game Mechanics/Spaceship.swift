@@ -23,6 +23,10 @@ class Spaceship: NSObject {
     var eventCards: Set<EventCard> = []
     var quantumComponents: Set<QuantumComponent> = []
     
+    /// True if this spaceship invoked Qubit Interconnect this turn;
+    /// a Spaceship can only do this once per turn
+    var didInterconnectThisTurn: Bool = false
+    
     /// Returns the name of this spaceship: Rubicon or Mercurial
     var name: String {
         switch self.color {
@@ -33,20 +37,51 @@ class Spaceship: NSObject {
         }
     }
     
-    /// True if this spaceship is the lead spaceship in the entanglion galaxy; false if this
-    /// spaceship is the support spaceship.
-    var isLead: Bool = false
-    
     /// Returns the galaxy the spaceship is currently in
     var currentGalaxy: Galaxy {
         return self.currentPlanet.galaxy
     }
     
-    init(color: Color, withDie die: BinaryDie) {
+    /// Returns the number of actions allowed during the NAVIGATE phase.
+    /// The default is 2. Cooling system will reduce this by 1, Quantum Programming
+    /// will increase this by 1.
+    var navigateActionsAllowed: Int {
+        var numActions: Int = 2
+        
+        if self.quantumComponents.containsComponent(ofType: .coolingSystem) {
+            numActions = numActions - 1
+        }
+        if self.quantumComponents.containsComponent(ofType: .quantumProgramming) {
+            numActions = numActions + 1
+        }
+        
+        return numActions
+    }
+    
+    /// Returns the bias when rolling the Planetary Defense die. When in possession
+    /// of quantum error correction, the bias is 1, which increases the value of the
+    /// roll by 1.
+    var planetaryDefenseDieBias: Int {
+        var bias = 0
+        
+        // quantum error correction: Add 1 to your roll when rolling the Planetary Defense die.
+        if self.quantumComponents.containsComponent(ofType: .quantumErrorCorrection) {
+            bias = bias + 1
+        }
+        
+        // control infrastructure: The microwave radiation emitted by the control infrastructure makes it easier for your ship to be detected during retrieval missions. Subtract 1 from your roll when rolling the Planetary Defense die.
+        if self.quantumComponents.containsComponent(ofType: .controlInfrastructure) {
+            bias = bias - 1
+        }
+        
+        return bias
+    }
+    
+    init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
         // choose a random planet in Centarious
-        self.currentPlanet = die.randomPlanet()
+        self.currentPlanet = planet
     }
     
     required init(_ model: Spaceship) {
@@ -56,8 +91,7 @@ class Spaceship: NSObject {
         self.mechanicCards = model.mechanicCards
         self.eventCards = model.eventCards
         self.quantumComponents = model.quantumComponents
-        
-        self.isLead = model.isLead
+        self.didInterconnectThisTurn = model.didInterconnectThisTurn
         
         super.init()
     }
@@ -69,10 +103,10 @@ class Spaceship: NSObject {
             description = description + "\n\tI have mechanic cards: \(self.mechanicCards)"
         }
         
-        if self.isLead {
-            description = description + "\n\tI am the lead ship"
-        } else {
-            description = description + "\n\tI am a support ship"
+        if self.didInterconnectThisTurn {
+            description = description + "\n\tI did a Qubit Interconnect this turn."
+        } else if self.quantumComponents.containsComponent(ofType: .qubitInterconnect) {
+            description = description + "\n\tI did not do a Qubit Interconnect this turn."
         }
         
         return description
@@ -110,7 +144,7 @@ extension Spaceship {
             case .x:
                 return (.centariousOne, otherShipPlanet)
             case .h:
-                return (.superiousTwo, otherShipPlanet)
+                return (.superiousPlus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
                 // when control is 1, flip the target
@@ -129,7 +163,7 @@ extension Spaceship {
             case .x:
                 return (.centariousZero, otherShipPlanet)
             case .h:
-                return (.superiousThree, otherShipPlanet)
+                return (.superiousMinus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
                 // when control is 1, flip the target
@@ -143,7 +177,7 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .superiousTwo:
+        case .superiousPlus:
             switch card.cardType {
             case .x:
                 // nothing happens
@@ -153,9 +187,9 @@ extension Spaceship {
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionPhiPlus, .entanglionPhiPlus)
                 } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -164,19 +198,19 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .superiousThree:
+        case .superiousMinus:
             switch card.cardType {
             case .x:
                 // nothing happens
                 return (self.currentPlanet, otherShipPlanet)
             case .h:
-                return (.centariousZero, otherShipPlanet)
+                return (.centariousOne, otherShipPlanet)
             case .cnot:
                 // entanglement!
                 if otherShipPlanet == .centariousZero {
-                    return (.entanglionEight, .entanglionEight)
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
                 } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionSeven, .entanglionSeven)
+                    return (.entanglionPsiMinus, .entanglionPsiMinus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -185,123 +219,149 @@ extension Spaceship {
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
             }
-        case .entanglionFour:
+        case .entanglionPhiPlus:
             switch card.cardType {
             case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                return (.entanglionPsiPlus, .entanglionPsiPlus)
             case .h:
-                if self.isLead {
-                    return (.centariousZero, .superiousTwo)
+                return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+            case .cnot:
+                // collapse
+                return (.centariousZero, .superiousPlus)
+            case .swap:
+                // nothing happens
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
+            }
+        case .entanglionPhiMinus:
+            switch card.cardType {
+            case .x:
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
+            case .h:
+                if self.color == .blue {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
                 } else {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 }
             case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                // collapse
+                return (.centariousZero, .superiousMinus)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                // nothing happens
+                return (.entanglionPhiMinus, .entanglionPhiMinus)
             }
-        case .entanglionFive:
+        case .entanglionPsiPlus:
             switch card.cardType {
             case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
             case .h:
-                if self.isLead {
-                    return (.centariousZero, .centariousZero)
+                if self.color == .blue {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 } else {
-                    return (.entanglionFour, .entanglionFour)
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
                 }
             case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
+                // collapse
+                return (.centariousOne, .superiousPlus)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                // nothing happens
+                return (.entanglionPsiPlus, .entanglionPsiPlus)
             }
-        case .entanglionSix:
+        case .entanglionPsiMinus:
             switch card.cardType {
             case .x:
-                if self.isLead {
+                return (.entanglionPhiMinus, .entanglionPhiMinus)
+            case .h:
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            case .cnot:
+                // collapse
+                return (.centariousOne, .superiousMinus)
+            case .swap:
+                // nothing happens
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
+            }
+        case .entanglionOmegaZero:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+                } else {
+                    return (.entanglionOmegaOne, .entanglionOmegaOne)
+                }
+            case .h:
+                if self.color == .blue {
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
+                } else {
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
+                }
+            case .cnot:
+                if self.color == .blue {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+                } else {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                }
+            case .swap:
+                return (.entanglionOmegaThree, .entanglionOmegaThree)
+            }
+        case .entanglionOmegaOne:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                } else {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                }
+            case .h:
+                return (.entanglionPsiMinus, .entanglionPsiMinus)
+            case .cnot:
+                // nothing happens
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            case .swap:
+                // nothing happens
+                return (.entanglionOmegaOne, .entanglionOmegaOne)
+            }
+        case .entanglionOmegaTwo:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                } else {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                }
+            case .h:
+                return (.entanglionPhiPlus, .entanglionPhiPlus)
+            case .cnot:
+                if self.color == .blue {
+                    return (.entanglionOmegaZero, .entanglionOmegaZero)
+                } else {
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
+                }
+            case .swap:
+                // nothing happens
+                return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+            }
+        case .entanglionOmegaThree:
+            switch card.cardType {
+            case .x:
+                if self.color == .blue {
+                    return (.entanglionOmegaOne, .entanglionOmegaOne)
+                } else {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+                }
+            case .h:
+                if self.color == .blue {
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
+                } else {
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
+                }
+            case .cnot:
+                if self.color == .red {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+                } else {
                     // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                } else {
-                    return (.entanglionFive, .entanglionFive)
+                    return (.entanglionOmegaThree, .entanglionOmegaThree)
                 }
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousZero)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
             case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionSeven:
-            switch card.cardType {
-            case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousZero)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionEight:
-            switch card.cardType {
-            case .x:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .centariousOne)
-                } else {
-                    return (.entanglionNine, .entanglionNine)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
-            }
-        case .entanglionNine:
-            switch card.cardType {
-            case .x:
-                if self.isLead {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                } else {
-                    return (.entanglionSeven, .entanglionSeven)
-                }
-            case .h:
-                if self.isLead {
-                    return (.centariousOne, .superiousThree)
-                } else {
-                    return (.entanglionEight, .entanglionEight)
-                }
-            case .cnot:
-                // nothing happens
-                return (self.currentPlanet, otherShipPlanet)
-            case .swap:
-                // flip the two ships
-                return (otherShipPlanet, self.currentPlanet)
+                return (.entanglionOmegaZero, .entanglionOmegaZero)
             }
         }
     }

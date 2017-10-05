@@ -29,14 +29,32 @@ extension Die {
         self.logger?.log("🎲 rolled the \(self.name) die: \(outcome)")
         return outcome
     }
+    
+    func roll(withBias bias: Int) -> Int {
+        let roll = self.roll()
+        let biasedRoll = roll + bias
+        if biasedRoll != roll {
+            self.logger?.log("🎲 biased the last roll to: \(biasedRoll)")
+        }
+        return biasedRoll
+    }
 }
 
-// MARK: - BinaryDie
+// MARK: - FirstTurnDie
 
-struct BinaryDie: Die {
+struct FirstTurnDie: Die {
+    let random: GKRandomDistribution = GKRandomDistribution.d6()
+    var outcomes: [Int] { return [1,2,3,4,5,6] }
+    var name: String = "first turn"
+    var logger: EventLogger?
+}
+
+// MARK: - CentariousDie
+
+struct CentariousDie: Die {
     let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 2)
     var outcomes: [Int] { return [0,1] }
-    var name: String = "binary"
+    var name: String = "centarious"
     var logger: EventLogger?
     
     /// Returns a random `Planet` in the Centarious system. Used for placing spaceships.
@@ -51,43 +69,31 @@ struct BinaryDie: Die {
     }
 }
 
-// MARK: - DefenseDie
+// MARK: - PlanetaryDefenseDie
 
-struct DefenseDie: Die {
+struct PlanetaryDefenseDie: Die {
     let random: GKRandomDistribution = GKRandomDistribution.d6()
     var outcomes: [Int] { return [1,2,3,4,5,6] }
-    var name: String = "defense"
+    var name: String = "orbital defense"
     var logger: EventLogger?
 }
 
 // MARK: - PlanetaryDie
 
-struct PlanetaryDie: Die {
+/// The `PlanetaryDie` is used to select random planets in Entanglion.
+struct EnganglionDie: Die {
     let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
-    var outcomes: [Int] { return [2,3,4,5,6,7,8,9] }
+    var outcomes: [Int] { return [4,5,6,7,8,9,10,11] }
     var name: String = "planetary"
     var logger: EventLogger?
     
-    /// Returns a random `Planet` in the Superious or Entanglion systems. Used for
-    /// placing quantum components.
+    /// Returns a random `Planet` in the Entanglion system. Used for
+    /// placing quantum components or choosing planets to teleport
+    /// to with Heisenberg.
     func randomPlanet() -> Planet {
         let outcome = self.roll()
         if let planet = Planet(rawValue: outcome) {
             self.logger?.log("🌏 selected planet \(planet)")
-            return planet
-        } else {
-            fatalError("☠️ PlanetaryDie generated an out-of-range planet: \(outcome)")
-        }
-    }
-    
-    /// Returns a random `Planet` in the Entanglion system. Used for the Heisenberg event card.
-    func randomEntanglionPlanet() -> Planet {
-        var outcome = self.roll()
-        while outcome < 4 {
-            outcome = self.roll()
-        }
-        if let planet = Planet(rawValue: outcome) {
-            self.logger?.log("🌏 selected planet \(planet) in entanglion")
             return planet
         } else {
             fatalError("☠️ PlanetaryDie generated an out-of-range planet: \(outcome)")

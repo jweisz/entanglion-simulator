@@ -137,82 +137,19 @@ struct EngineCardStack: CardStack {
     }
 }
 
-// MARK: - Planetary Defense Cards
-
-struct PlanetaryDefenseCard: Card {
-    enum CardType {
-        case orbital
-        case ground
-    }
-    
-    let uuid = UUID()
-    var cardType: CardType
-    
-    init(_ cardType: CardType) {
-        self.cardType = cardType
-    }
-}
-
-extension PlanetaryDefenseCard: Hashable {
-    var hashValue: Int {
-        return self.uuid.hashValue
-    }
-    
-    static func ==(lhs: PlanetaryDefenseCard, rhs: PlanetaryDefenseCard) -> Bool {
-        return lhs.uuid == rhs.uuid
-    }
-}
-
-struct PlanetaryDefenseStack: CardStack {
-    var cards: [PlanetaryDefenseCard] = []
-    var discardPile: [PlanetaryDefenseCard] = []
-    var logger: EventLogger?
-    
-    init() {
-        // 2 orbital defense cards
-        for _ in 0..<2 {
-            self.cards.append(PlanetaryDefenseCard(.orbital))
-        }
-        
-        // 4 ground defense cards
-        for _ in 0..<4 {
-            self.cards.append(PlanetaryDefenseCard(.ground))
-        }
-        
-        // shuffle
-        self.shuffle()
-    }
-    
-    init(withLogger logger: EventLogger?) {
-        self.init()
-        self.logger = logger
-        self.logger?.log("🃏 shuffling planetary defense cards")
-    }
-    
-    mutating func draw() -> PlanetaryDefenseCard {
-        // shuffle the deck and draw the first card
-        self.shuffle()
-        
-        guard let first = cards.first else {
-            fatalError("☠️ there are no cards present in the PlanetaryDefenseStack")
-        }
-        
-        return first
-    }
-}
-
 // MARK: - Event Cards
 
 struct EventCard: Card {
     enum CardType {
-        case quantumTunnel
-        case waveFunctionCollapse
         case bitFlipError
-        case quantumExchange
         case heisenberg
+        case quantumExchange
+        case quantumShuffle
+        case quantumTunnel
+        case schrödinger
         case spookyAction
         case theMechanic
-        case quantumShuffle
+        case waveFunctionCollapse
     }
     
     let uuid = UUID()
@@ -241,6 +178,7 @@ extension EventCard: CustomStringConvertible {
         case .quantumExchange: return "Quantum Exchange"
         case .quantumShuffle: return "Quantum Shuffle"
         case .quantumTunnel: return "Quantum Tunnel"
+        case .schrödinger: return "Schrödinger"
         case .spookyAction: return "Spooky Action"
         case .theMechanic: return "The Mechanic"
         case .waveFunctionCollapse: return "Wave Function Collapse"
@@ -256,13 +194,14 @@ struct EventCardStack: CardStack {
     let shuffleCard = EventCard(.quantumShuffle)
     
     init() {
-        self.cards.append(EventCard(.quantumTunnel))
-        self.cards.append(EventCard(.waveFunctionCollapse))
         self.cards.append(EventCard(.bitFlipError))
-        self.cards.append(EventCard(.quantumExchange))
         self.cards.append(EventCard(.heisenberg))
+        self.cards.append(EventCard(.quantumExchange))
+        self.cards.append(EventCard(.quantumTunnel))
+        self.cards.append(EventCard(.schrödinger))
         self.cards.append(EventCard(.spookyAction))
         self.cards.append(EventCard(.theMechanic))
+        self.cards.append(EventCard(.waveFunctionCollapse))
         
         // shuffle will both add the cards and shuffle the deck
         self.shuffle()
@@ -287,8 +226,8 @@ struct EventCardStack: CardStack {
         // shuffle the deck
         self.cards.shuffle()
         
-        // insert the quantum shuffle 3 from the end
-        self.cards.insert(self.shuffleCard, at: self.cards.count - 3)
+        // insert the quantum shuffle 2 from the end
+        self.cards.insert(self.shuffleCard, at: self.cards.count - 2)
     }
 }
 

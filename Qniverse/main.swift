@@ -101,7 +101,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     strategist.randomSource = randomSource
     
     // each full turn has a depth of 6: START (other) NAV 1 (other) NAV 2 (other) RETRIEVE
-    strategist.maxLookAheadDepth = 12 // each full turn has a depth of 6, so this should consider 2 full turns
+    strategist.maxLookAheadDepth = 0 // this will be set for real below
     
     var gameOver = false
     
@@ -109,9 +109,25 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     game.gameLog?.log("\(game)")
     game.gameLog?.emitLog()
     
-    while !gameOver {
+    while !gameOver && game.stats.turnCounter < 300 {
         game.gameLog?.log("🤔 strategist searching for the best move…")
         game.gameLog?.emitLog()
+        
+        // if there is only one valid move, make it. this seems to save a lot of time
+        // with the AI.
+        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
+        let validMoves = game.gameModelUpdates(for: activePlayer)
+        if validMoves?.count == 1, let move = validMoves?.first {
+            game.gameLog?.log("😏 strategist only has one move: \(move)")
+            
+            // apply the move
+            game.apply(move)
+            
+            // print out the state of the game after the move
+            game.gameLog?.log("\(game)")
+            game.gameLog?.emitLog()
+            continue
+        }
         
         // reduce look-ahead depth when a mechanic card is in play as it tends to
         // explode the state space a bit
@@ -119,7 +135,11 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
             strategist.maxLookAheadDepth = 6
         } else {
-            strategist.maxLookAheadDepth = 12
+            // this looks ahead 2 full turns plus a little extra, in hopes that
+            // the spaceships don't start passing their turns back and forth
+            // when they get stuck in centarious with one or two components left
+            // to retrieve
+            strategist.maxLookAheadDepth = 13
         }
         
         // try to find the top 3 moves
@@ -171,11 +191,15 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             game.gameLog?.log("\(game)")
         }
         
-        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
+//        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
     }
     
-    game.gameLog?.log("~~~ GAME OVER ~~~")
+    if game.stats.turnCounter >= 300 {
+        game.gameLog?.log("~~~ GAME OVER [ended at turn 300] ~~~")
+    } else {
+        game.gameLog?.log("~~~ GAME OVER [finished] ~~~")
+    }
     game.gameLog?.log("\(game.stats)")
     game.gameLog?.emitLog()
     
@@ -243,8 +267,6 @@ func testDetectionRate() {
         detectionRate = detectionRate.previous
     }
 }
-
-// MARK: -
 
 //let start = DispatchTime.now()
 //runGameWithAIStrategist()

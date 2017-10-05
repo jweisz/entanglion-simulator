@@ -16,6 +16,7 @@ enum TurnPhase {
     case start
     case navigateFirst
     case navigateSecond
+    case navigateThird
     case retrieve
 }
 
@@ -25,6 +26,7 @@ extension TurnPhase: CustomStringConvertible {
         case .start: return "Start"
         case .navigateFirst: return "Navigate (1st card)"
         case .navigateSecond: return "Navigate (2nd card)"
+        case .navigateThird: return "Navigate (3rd card)"
         case .retrieve: return "Retrieve"
         }
     }
@@ -39,6 +41,7 @@ enum TurnAction {
     case retrieve
     case event(EventCard)
     case mechanic(EngineCard)
+    case interconnect(EngineCard, EngineCard)
 }
 
 extension TurnAction: CustomStringConvertible {
@@ -50,6 +53,7 @@ extension TurnAction: CustomStringConvertible {
         case .retrieve: return "Retrieve"
         case .event(let card): return "Event [\(card)]"
         case .mechanic(let card): return "Mechanic [\(card)]"
+        case .interconnect(let give, let receive): return "Interconnect [give \(give), receive \(receive)]"
         }
     }
 }
