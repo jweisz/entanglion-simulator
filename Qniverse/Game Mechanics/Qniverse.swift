@@ -404,7 +404,7 @@ extension Qniverse {
         let card = self.eventCardStack.draw()
         
         // if this is meant to be kept in hand, add it to the hand
-        if card.cardType == .bitFlipError || card.cardType == .schrödinger || card.cardType == .theMechanic {
+        if card.cardType == .bitFlipError || card.cardType == .heisenberg || card.cardType == .theMechanic {
             self.gameLog?.log("🃏 adding \(card.cardType) to my hand")
             self.activeSpaceship.eventCards.insert(card)
         } else {
@@ -419,7 +419,7 @@ extension Qniverse {
     func performEventCard(_ card: EventCard) {
         // remove card from hand if it is one of the ones played from the hand
         switch card.cardType {
-        case .bitFlipError, .schrödinger, .theMechanic:
+        case .bitFlipError, .heisenberg, .theMechanic:
             self.gameLog?.log("🃏 playing event card \(card)")
             self.activeSpaceship.eventCards.remove(card)
             self.eventCardStack.discard(card: card)
@@ -445,10 +445,12 @@ extension Qniverse {
             self.gameLog?.log("⚡️ bit flip error: bypassing defenses and retrieved \(component)")
             
         case .heisenberg:
-            // Increase the detection rate by 1.
-            self.detectionRate = self.detectionRate.next
-            self.gameLog?.log("🎓 heisenberg: increased detection rate to \(self.detectionRate)")
-            
+            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn. When you play this card, roll the Entanglion die and move both ships to the Entanglion planet indicated.
+            let randomPlanet = self.entanglionDie.randomPlanet()
+            self.activeSpaceship.currentPlanet = randomPlanet
+            self.otherSpaceship.currentPlanet = randomPlanet
+            self.gameLog?.log("🎓 heisenberg: teleported both ships to \(randomPlanet)")
+        
         case .quantumExchange:
             // Exchange one Engine card with the other player. You must exchange one card. If a player does not possess any Engine cards, that player must draw one Engine card first.
             let myCard = self.activeSpaceship.engineCards.removeFirst()
@@ -470,15 +472,9 @@ extension Qniverse {
             self.gameLog?.log("🕳 quantum tunnel: moving my ship to \(self.otherSpaceship.currentPlanet) where my squadmate is")
         
         case .schrödinger:
-            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn, when your ships are outside the Entanglion galaxy. When you play this card, roll the Entanglion die and move both ships to the Entanglion planet with that number.
-            if self.activeSpaceship.currentGalaxy == .entanglion {
-                fatalError("☠️ attempted to play schrödinger when in entanglion!")
-            }
-            
-            let randomPlanet = self.entanglionDie.randomPlanet()
-            self.activeSpaceship.currentPlanet = randomPlanet
-            self.otherSpaceship.currentPlanet = randomPlanet
-            self.gameLog?.log("🐈 schrödinger: teleported both ships to \(randomPlanet)")
+            // Increase the detection rate by 1.
+            self.detectionRate = self.detectionRate.next
+            self.gameLog?.log("🐈 schrödinger: increased detection rate to \(self.detectionRate)")
             
         case .spookyAction:
             // Collect the quantum components from your ship, place them face down, and shuffle them. Select one component. Roll the Centerious and Defense dice, add their values together, and then add 3. Place the quantum component on the planet with that number. Return the rest of the components to your ship.
@@ -782,7 +778,7 @@ extension Qniverse: GKGameModel {
     }
     
     func gameModelUpdates(for player: GKGameModelPlayer) -> [GKGameModelUpdate]? {
-        /// A spaceship may EVENT with Schrödinger or The Mechanic in the
+        /// A spaceship may EVENT with Heisenberg or The Mechanic in the
         /// START or NAVIGATE phases of the turn. Playing the Bit Flip Error
         /// card is only valid during RETRIEVE and is handled separately.
         func generateEventCardTurnsForStartOrNavigate() -> [Turn] {
@@ -790,11 +786,8 @@ extension Qniverse: GKGameModel {
             
             for card in self.activeSpaceship.eventCards {
                 switch card.cardType {
-                case .schrödinger:
-                    // must not be in entanglion to play the schrödinger
-                    if self.activeSpaceship.currentGalaxy != .entanglion {
-                        turns.append(Turn(.event(card)))
-                    }
+                case .heisenberg:
+                    turns.append(Turn(.event(card)))
                 case .theMechanic:
                     turns.append(Turn(.event(card)))
                 default:
