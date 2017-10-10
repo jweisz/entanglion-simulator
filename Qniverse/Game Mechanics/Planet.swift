@@ -82,14 +82,14 @@ extension Planet: CustomStringConvertible {
         case .centariousOne: return "Centarious One"
         case .superiousPlus: return "Superious Plus"
         case .superiousMinus: return "Superious Minus"
-        case .entanglionPhiPlus: return "Entanglion ɸ+"
-        case .entanglionPhiMinus: return "Entanglion ɸ-"
-        case .entanglionPsiPlus: return "Entanglion ψ+"
-        case .entanglionPsiMinus: return "Entanglion ψ-"
-        case .entanglionOmegaZero: return "Entanglion ω0"
-        case .entanglionOmegaOne: return "Entanglion ω1"
-        case .entanglionOmegaTwo: return "Entanglion ω2"
-        case .entanglionOmegaThree: return "Entanglion ω3"
+        case .entanglionPhiPlus: return "Entanglion Phi+"
+        case .entanglionPhiMinus: return "Entanglion Phi-"
+        case .entanglionPsiPlus: return "Entanglion Psi+"
+        case .entanglionPsiMinus: return "Entanglion Psi-"
+        case .entanglionOmegaZero: return "Entanglion Omega 0"
+        case .entanglionOmegaOne: return "Entanglion Omega 1"
+        case .entanglionOmegaTwo: return "Entanglion Omega 2"
+        case .entanglionOmegaThree: return "Entanglion Omega 3"
         }
     }
 }
