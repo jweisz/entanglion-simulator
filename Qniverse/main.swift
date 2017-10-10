@@ -143,7 +143,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
         }
         
         // try to find the top 3 moves
-        var moves: [Turn: Int] = [:]
+        /*var moves: [Turn: Int] = [:]
         var actions: [String: Int] = [:]
         for _ in 0..<3 {
             guard let move = strategist.bestMoveForActivePlayer() else { break }
@@ -174,9 +174,9 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             if let best = best {
                 game.gameLog?.log("😏 no consensus, highest value says: \(best) [value: \(best.value)]")
             }
-        }
+        }*/
         
-        if let move = best {
+        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
             game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
             
             // apply the move
