@@ -1053,6 +1053,14 @@ extension Qniverse: GKGameModel {
         // ouch, i hope this rounding doesn't affect the heuristic too much
         // so, multiply by 1000 to capture some additional decimal places
         let intScore = Int((score * 1000).rounded())
+        
+        // clip to the limits
+        if intScore > GKGameModelMaxScore {
+            return GKGameModelMaxScore
+        } else if intScore < GKGameModelMinScore {
+            return GKGameModelMinScore
+        }
+        
         return intScore
     }
 }
