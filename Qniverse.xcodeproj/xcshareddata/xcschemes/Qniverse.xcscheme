@@ -69,7 +69,7 @@
             isEnabled = "YES">
          </CommandLineArgument>
          <CommandLineArgument
-            argument = "1"
+            argument = "1000"
             isEnabled = "YES">
          </CommandLineArgument>
       </CommandLineArguments>

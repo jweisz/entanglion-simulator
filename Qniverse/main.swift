@@ -139,7 +139,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             // the spaceships don't start passing their turns back and forth
             // when they get stuck in centarious with one or two components left
             // to retrieve
-            strategist.maxLookAheadDepth = 12
+            strategist.maxLookAheadDepth = 8
         }
         
         // try to find the top 3 moves
@@ -176,7 +176,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             }
         }*/
         
-        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
+//        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
+        if let move = strategist.bestMoveForActivePlayer() {
             game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
             
             // apply the move
