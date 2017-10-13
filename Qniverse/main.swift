@@ -91,7 +91,7 @@ func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL
 }
 
 @discardableResult
-func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> QniverseStatistics {
+func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 200) -> QniverseStatistics {
     let game = Qniverse(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
@@ -109,7 +109,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
     game.gameLog?.log("\(game)")
     game.gameLog?.emitLog()
     
-    while !gameOver && game.stats.turnCounter < 300 {
+    while !gameOver && game.stats.turnCounter < maximumTurnCount {
         game.gameLog?.log("🤔 strategist searching for the best move…")
         game.gameLog?.emitLog()
         
@@ -139,7 +139,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
             // the spaceships don't start passing their turns back and forth
             // when they get stuck in centarious with one or two components left
             // to retrieve
-            strategist.maxLookAheadDepth = 13
+            strategist.maxLookAheadDepth = 12
         }
         
         // try to find the top 3 moves
@@ -195,8 +195,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil) -> Qniverse
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
     }
     
-    if game.stats.turnCounter >= 300 {
-        game.gameLog?.log("~~~ GAME OVER [ended at turn 300] ~~~")
+    if game.stats.turnCounter >= maximumTurnCount {
+        game.gameLog?.log("~~~ GAME OVER [ended at turn \(maximumTurnCount)] ~~~")
     } else {
         game.gameLog?.log("~~~ GAME OVER [finished] ~~~")
     }

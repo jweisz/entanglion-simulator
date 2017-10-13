@@ -350,12 +350,14 @@ extension Qniverse {
         // log the action
         self.gameLog?.log("🚀 used \(card) to navigate ships from [\(oldOurPlanet), \(oldTheirPlanet)] to [\(newOurPlanet), \(newTheirPlanet)], and drew \(newCard) as a replacement")
         
-        // perform orbital defense check if in Entanglion on a new planet
-        let planetChanged = (oldOurPlanet != newOurPlanet)
-        if self.activeSpaceship.currentGalaxy == .entanglion && planetChanged {
-            self.performOrbitalDefenseCheck()
-        } else {
-            self.gameLog?.log("🛰 skipping orbital defense check, ships didn't navigate to a new planet")
+        // perform orbital defense check if in Entanglion
+        if self.activeSpaceship.currentGalaxy == .entanglion {
+            // only on a new planet
+            if oldOurPlanet != newOurPlanet {
+                self.performOrbitalDefenseCheck()
+            } else {
+                self.gameLog?.log("🛰 skipping orbital defense check, ships didn't navigate to a new planet")
+            }
         }
         
         // figure out if a quantum event occurred
@@ -462,7 +464,7 @@ extension Qniverse {
             self.activeSpaceship.currentPlanet = randomPlanet
             self.otherSpaceship.currentPlanet = randomPlanet
             self.gameLog?.log("🎓 heisenberg: teleported both ships to \(randomPlanet)")
-        
+            
         case .quantumExchange:
             // Exchange one Engine card with the other player. You must exchange one card.
             let myCard = self.activeSpaceship.engineCards.removeFirst()
@@ -482,7 +484,7 @@ extension Qniverse {
             // Move your ship to the same planet as the other ship in your squad.
             self.activeSpaceship.currentPlanet = self.otherSpaceship.currentPlanet
             self.gameLog?.log("🕳 quantum tunnel: moving my ship to \(self.otherSpaceship.currentPlanet) where my squadmate is")
-        
+            
         case .schrödinger:
             // Increase the detection rate by 1.
             self.detectionRate = self.detectionRate.next
@@ -504,7 +506,7 @@ extension Qniverse {
             } else {
                 self.gameLog?.log("👻 spooky action: no quantum components to lose!")
             }
-
+            
         case .theMechanic:
             // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn. When you play this card, you may draw three Engine cards and play up to two of them. Discard the remaining Engine cards.
             let first = self.engineCardStack.draw()
@@ -514,7 +516,7 @@ extension Qniverse {
             self.activeSpaceship.mechanicCards.insert(second)
             self.activeSpaceship.mechanicCards.insert(third)
             self.gameLog?.log("👩‍🔧 the mechanic: drew \(first), \(second), and \(third), will consider playing 2 of them")
-
+            
         case .waveFunctionCollapse:
             // Reduce the detection rate by 1.
             self.detectionRate = self.detectionRate.previous
@@ -1072,7 +1074,7 @@ extension Qniverse: GKGameModel {
         
         // alphas
         let alpha0: Double = 10.0  // weight of collected quantum components
-        let alpha1: Double = -4.0  // weight of detection rate
+        let alpha1: Double = -3.0  // weight of detection rate
         let alpha2: Double = 2.0   // weight of being on a planet with a component
         let alpha3: Double = 0.33  // weight of held event cards
         let alpha4: Double = 1.0   // weight of being in entanglion
