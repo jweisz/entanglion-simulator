@@ -493,7 +493,7 @@ extension Qniverse {
             if self.activeSpaceship.quantumComponents.count > 0 {
                 let component = self.activeSpaceship.quantumComponents.removeFirst()
                 var emptyPlanets: Set<Planet> = []
-                for planet in Planet.allPlanets {
+                for planet in Planet.planetsWithComponents {
                     if self.quantumComponentMap.components(on: planet).isEmpty {
                         emptyPlanets.insert(planet)
                     }
