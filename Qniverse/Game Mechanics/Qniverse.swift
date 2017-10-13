@@ -71,7 +71,8 @@ class Qniverse: NSObject {
     
     var centariousDie = CentariousDie()
     var firstTurnDie = FirstTurnDie()
-    var planetaryDefenseDie = PlanetaryDefenseDie()
+    var orbitalDefenseDie = OrbitalDefenseDie()
+    var groundDefenseDie = GroundDefenseDie()
     var entanglionDie = EnganglionDie()
     
     var stats: QniverseStatistics = QniverseStatistics()
@@ -93,7 +94,8 @@ class Qniverse: NSObject {
         // initial setup
         self.centariousDie.logger = gameLog
         self.firstTurnDie.logger = gameLog
-        self.planetaryDefenseDie.logger = gameLog
+        self.orbitalDefenseDie.logger = gameLog
+        self.groundDefenseDie.logger = gameLog
         self.entanglionDie.logger = gameLog
         
         self.quantumComponentMap = QuantumComponentMap(withLogger: gameLog)
@@ -142,9 +144,16 @@ class Qniverse: NSObject {
         // make new dice so they don't show up as part of the game log
         self.centariousDie = CentariousDie()
         self.firstTurnDie = FirstTurnDie()
-        self.planetaryDefenseDie = PlanetaryDefenseDie()
+        self.orbitalDefenseDie = OrbitalDefenseDie()
+        self.groundDefenseDie = GroundDefenseDie()
         self.entanglionDie = EnganglionDie()
         
+        // make the orbital and defense dice optimistic because this is a cloned game state,
+        // so we want to trick the AI into thinking they are awesome
+        self.orbitalDefenseDie.isOptimistic = true
+        self.groundDefenseDie.isOptimistic = true
+        
+        // copy over the rest of the game state
         self.quantumComponentMap = model.quantumComponentMap
         self.detectionRate = model.detectionRate
         self.engineCardStack = model.engineCardStack
@@ -433,7 +442,7 @@ extension Qniverse {
         // do the card's action
         switch card.cardType {
         case .bitFlipError:
-            // Keep this card in your hand until you wish to play it. Play this card during the Retrieval phase of your turn. When you play this card, you may skip drawing a Defense card and assume the Retrieval mission was successful.
+            // Keep this card in your hand until you wish to play it. Play this card during the Retrieval phase of your turn. When you play this card, you may skip rolling the Entanglion die and assume the Retrieval mission was successful
             let components = self.quantumComponentMap.components(on: self.activeSpaceship.currentPlanet)
             guard let component = components.first else {
                 fatalError("☠️ tried to play bitFlipError on a planet with no components")
@@ -445,14 +454,14 @@ extension Qniverse {
             self.gameLog?.log("⚡️ bit flip error: bypassing defenses and retrieved \(component)")
             
         case .heisenberg:
-            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn. When you play this card, roll the Entanglion die and move both ships to the Entanglion planet indicated.
+            // Keep this card in your hand until you wish to play it. Play this card during the Navigate phase of your turn. When you play this card, roll the Entanglion die and move both ships to the planet indicated. Your ships have evaded detection by orbital defenses.
             let randomPlanet = self.entanglionDie.randomPlanet()
             self.activeSpaceship.currentPlanet = randomPlanet
             self.otherSpaceship.currentPlanet = randomPlanet
             self.gameLog?.log("🎓 heisenberg: teleported both ships to \(randomPlanet)")
         
         case .quantumExchange:
-            // Exchange one Engine card with the other player. You must exchange one card. If a player does not possess any Engine cards, that player must draw one Engine card first.
+            // Exchange one Engine card with the other player. You must exchange one card.
             let myCard = self.activeSpaceship.engineCards.removeFirst()
             let theirCard = self.otherSpaceship.engineCards.removeFirst()
             self.activeSpaceship.engineCards.insert(theirCard)
@@ -477,7 +486,7 @@ extension Qniverse {
             self.gameLog?.log("🐈 schrödinger: increased detection rate to \(self.detectionRate)")
             
         case .spookyAction:
-            // Collect the quantum components from your ship, place them face down, and shuffle them. Select one component. Roll the Centerious and Defense dice, add their values together, and then add 3. Place the quantum component on the planet with that number. Return the rest of the components to your ship.
+            // Select one of the quantum components from your ship at random. Roll the Enganglion die and place the quantum component on the planet indicated, or roll again if that planet already contains a component. Return the remaining components to your ship.
             if self.activeSpaceship.quantumComponents.count > 0 {
                 let component = self.activeSpaceship.quantumComponents.removeFirst()
                 var emptyPlanets: Set<Planet> = []
@@ -521,8 +530,8 @@ extension Qniverse {
         self.gameLog?.log("🔫 preparing away team to retrieve \(component)")
         self.stats.groundDefensesEncountered = self.stats.groundDefensesEncountered + 1
         
-        // Roll the Defense die. If the number is greater than the current Detection Rate, collect the component and add it to your ship. If the number is less than or equal to the Detection Rate, your team was captured; increase the Detection Rate by 1
-        let roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+        // To perform a retrieval mission, roll the Entanglion die. If the outcome is greater than the current Detection Rate, collect the component and add it to your ship. Otherwise, your away team was detected; increase the Detection Rate by 1.
+        let roll = self.groundDefenseDie.roll()
         if roll > self.detectionRate.value {
             // yay!
             self.gameLog?.log("👍 successfully retrieved \(component)")
@@ -539,12 +548,12 @@ extension Qniverse {
         self.gameLog?.log("🛰 orbital defenses encountered in entanglion!")
         self.stats.orbitalDefensesEncountered = self.stats.orbitalDefensesEncountered + 1
         
-        var roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+        var roll = self.orbitalDefenseDie.roll(withBias: self.activeSpaceship.orbitalDefenseDieBias)
         
-        // magnetic shielding: You may re-roll the Planetary Defense die one time when you encounter orbital defenses.
+        // magnetic shielding: You may re-roll the Orbital Defense die one time when you encounter orbital defenses.
         if roll <= self.detectionRate.value && self.activeSpaceship.quantumComponents.containsComponent(ofType: .magneticShielding) {
-            self.gameLog?.log("🛡 magnetic shielding: re-rolling planetary defense die once more")
-            roll = self.planetaryDefenseDie.roll(withBias: self.activeSpaceship.planetaryDefenseDieBias)
+            self.gameLog?.log("🛡 magnetic shielding: re-rolling orbital defense die once more")
+            roll = self.orbitalDefenseDie.roll(withBias: self.activeSpaceship.orbitalDefenseDieBias)
         }
         
         if roll <= self.detectionRate.value {
@@ -978,15 +987,16 @@ extension Qniverse: GKGameModel {
     func score(for player: GKGameModelPlayer) -> Int {
         // we use the following heuristic to determine the goodness of a state:
         // let QC_i = w_i if quantum component i is collected by either player; 0 otherwise
-        // let DR = detection rate (weighted such that DR.first == 0.0 and DR.last == 1.0)
-        // let CP_s = # of components present on ship s planet
-        // let E_s = # of event cards held by spaceship s
-        // let En = 1 if ships are in Entanglion; 0 otherwise
+        // let QC = \sum_i QC_i / |QC| = normalized quantum component weight [0.0, 1.0]
+        // let DR = normalized detection rate [0.0, 1.0]
+        // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
+        // let EC = normalized # of event cards held by both players [0.0, 0.99]
+        // let E = 1 if ships are in Entanglion; 0 otherwise
         // let S = the score of the current state
         //
-        // S = a_0 * \sum_i QC_i + a_1 * DR + a_2 * \sum_s CP_s + a_3 * \sum_s E_s + a_4 * En
+        // S = a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * E
         
-        // \sum_i QC_i
+        // QC
         // not all components are as good as other components; while all of them are
         // necessary, not all of them are immediately useful
         let componentWeights: [QuantumComponent.ComponentType: Double] = [
@@ -1000,7 +1010,7 @@ extension Qniverse: GKGameModel {
             .magneticShielding: 0.5
         ]
         
-        var sumQC: Double = 0
+        var sumQC: Double = 0.0
         
         for component in self.rubicon.quantumComponents {
             guard let w_i = componentWeights[component.componentType] else {
@@ -1016,43 +1026,37 @@ extension Qniverse: GKGameModel {
             sumQC = sumQC + w_i
         }
         
+        let QC: Double = sumQC / 7.0
+        
         // DR
         let drStep: Double = 1.0 / Double(DetectionRate.values.count)
-        let dr: Double = Double(self.detectionRate.rate) * drStep
+        let DR: Double = Double(self.detectionRate.rate) * drStep
         
-        // \sum_s CP_s
-        let rubiconCP = self.quantumComponentMap.components(on: self.rubicon.currentPlanet).count
-        let mercurialCP = self.quantumComponentMap.components(on: self.mercurial.currentPlanet).count
-        let sumCP: Double = Double(rubiconCP + mercurialCP)
+        // CP
+        // doesn't matter which ship this is, components only exist in entanglion
+        let CP: Double = Double(self.quantumComponentMap.components(on: self.rubicon.currentPlanet).count)
         
-        // \sum_s E_s
-        let rubiconE = self.rubicon.eventCards.count
-        let mercurialE = self.mercurial.eventCards.count
-        let sumE: Double = Double(rubiconE + mercurialE)
+        // EC
+        let EC: Double = Double(self.rubicon.eventCards.count + self.mercurial.eventCards.count)
         
-        // En
-        var en: Double = 0
+        // E
+        var E: Double = 0.0
         if self.rubicon.currentGalaxy == .entanglion || self.mercurial.currentGalaxy == .entanglion {
-            en = 1.0
+            E = 1.0
         }
         
         // alphas
-        // a_0 = weight of collected quantum components
-        // a_1 = weight of detection rate
-        // a_2 = weight of being on a planet with a component
-        // a_3 = weight of held event cards
-        // a_4 = weight of being in entanglion
-        let alpha0: Double = 1.5
-        let alpha1: Double = -1.0
-        let alpha2: Double = 4.0
-        let alpha3: Double = 0.5
-        let alpha4: Double = 0.4
+        let alpha0: Double = 10.0  // weight of collected quantum components
+        let alpha1: Double = -5.0  // weight of detection rate
+        let alpha2: Double = 2.0   // weight of being on a planet with a component
+        let alpha3: Double = 0.33  // weight of held event cards
+        let alpha4: Double = 1.0   // weight of being in entanglion
         
-        let score: Double = alpha0 * sumQC + alpha1 * dr + alpha2 * sumCP + alpha3 * sumE + alpha4 * en
+        // score!
+        let score: Double = (alpha0 * QC) + (alpha1 * DR) + (alpha2 * CP) + (alpha3 * EC) + (alpha4 * E)
         
-        // ouch, i hope this rounding doesn't affect the heuristic too much
-        // so, multiply by 1000 to capture some additional decimal places
-        let intScore = Int((score * 1000).rounded())
+        // multiply by 100 to capture some additional decimal places
+        let intScore = Int((score * 100).rounded())
         
         // clip to the limits
         if intScore > GKGameModelMaxScore {

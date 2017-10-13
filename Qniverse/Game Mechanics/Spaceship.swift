@@ -58,18 +58,18 @@ class Spaceship: NSObject {
         return numActions
     }
     
-    /// Returns the bias when rolling the Planetary Defense die. When in possession
-    /// of quantum error correction, the bias is 1, which increases the value of the
+    /// Returns the bias when rolling the Orbital Defense die. For example, when in possession
+    /// of (only) quantum error correction, the bias is 1, which increases the value of the
     /// roll by 1.
-    var planetaryDefenseDieBias: Int {
+    var orbitalDefenseDieBias: Int {
         var bias = 0
         
-        // quantum error correction: Add 1 to your roll when rolling the Planetary Defense die.
+        // quantum error correction: Add 1 to your roll when rolling the Orbital Defense die.
         if self.quantumComponents.containsComponent(ofType: .quantumErrorCorrection) {
             bias = bias + 1
         }
         
-        // control infrastructure: The microwave radiation emitted by the control infrastructure makes it easier for your ship to be detected during retrieval missions. Subtract 1 from your roll when rolling the Planetary Defense die.
+        // control infrastructure: The microwave radiation emitted by the control infrastructure makes it easier for your ship to be detected during retrieval missions. Subtract 1 from your roll when rolling the Orbital Defense die.
         if self.quantumComponents.containsComponent(ofType: .controlInfrastructure) {
             bias = bias - 1
         }

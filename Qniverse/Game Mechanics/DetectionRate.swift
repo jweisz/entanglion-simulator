@@ -9,7 +9,7 @@
 import Foundation
 
 struct DetectionRate {
-    static let values: [Int] = [1,1,1,2,2,2,3,3,4,4,5,6]
+    static let values: [Int] = [1,2,2,3,3,4,4,4,5,5,5,6,6,7,7,8]
     
     static var first: DetectionRate {
         return DetectionRate(rate: 0)
