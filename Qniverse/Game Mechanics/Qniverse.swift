@@ -992,9 +992,19 @@ extension Qniverse: GKGameModel {
         // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
         // let EC = normalized # of event cards held by both players [0.0, 0.99]
         // let E = 1 if ships are in Entanglion; 0 otherwise
-        // let S = the score of the current state
+        // let PE = 1 if one ship is in Centarious and 1 is in Superious; 0 otherwise [0.0, 1.0]
+        // let S(s) = the score of the state s
         //
-        // S = a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * E
+        //        { GKGameModelMaxScore if s is a winning state
+        // S(s) = { GKGameModelMinScore if s is a losing state
+        //        { a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * E + a_5 * PE otherwise
+        
+        if self.isWin(for: player) {
+            return GKGameModelMaxScore
+        }
+        if self.isLoss(for: player) {
+            return GKGameModelMinScore
+        }
         
         // QC
         // not all components are as good as other components; while all of them are
@@ -1045,15 +1055,23 @@ extension Qniverse: GKGameModel {
             E = 1.0
         }
         
+        // PE
+        var PE: Double = 0.0
+        if (self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .superious) ||
+            (self.rubicon.currentGalaxy == .superious && self.mercurial.currentGalaxy == .centarious) {
+            PE = 1.0
+        }
+        
         // alphas
         let alpha0: Double = 10.0  // weight of collected quantum components
         let alpha1: Double = -5.0  // weight of detection rate
         let alpha2: Double = 2.0   // weight of being on a planet with a component
         let alpha3: Double = 0.33  // weight of held event cards
         let alpha4: Double = 1.0   // weight of being in entanglion
+        let alpha5: Double = 0.8   // weight of being pre-entanglion
         
         // score!
-        let score: Double = (alpha0 * QC) + (alpha1 * DR) + (alpha2 * CP) + (alpha3 * EC) + (alpha4 * E)
+        let score: Double = (alpha0 * QC) + (alpha1 * DR) + (alpha2 * CP) + (alpha3 * EC) + (alpha4 * E) + (alpha5 * PE)
         
         // multiply by 100 to capture some additional decimal places
         let intScore = Int((score * 100).rounded())
