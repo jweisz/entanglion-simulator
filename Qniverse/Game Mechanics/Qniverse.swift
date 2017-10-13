@@ -583,10 +583,10 @@ extension Qniverse {
                 
                 // always go to centarious zero, unless centarious one is better
                 if retreatToCentariousOneScore > retreatToCentariousZeroScore {
-                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious one (score: \(retreatToCentariousOneScore) over centarious zero (score: \(retreatToCentariousZeroScore)")
+                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious one (score: \(retreatToCentariousOneScore)) over centarious zero (score: \(retreatToCentariousZeroScore))")
                     retreatPlanet = Planet.centariousOne
                 } else {
-                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious zero (score: \(retreatToCentariousZeroScore) over centarious one (score: \(retreatToCentariousOneScore)")
+                    self.gameLog?.log("⚛️ i have the physical qubits and selected to retreat to centarious zero (score: \(retreatToCentariousZeroScore)) over centarious one (score: \(retreatToCentariousOneScore))")
                     retreatPlanet = Planet.centariousZero
                 }
             } else {
@@ -1012,12 +1012,12 @@ extension Qniverse: GKGameModel {
         let componentWeights: [QuantumComponent.ComponentType: Double] = [
             .physicalQubits: 1.0,
             .qubitInterconnect: 1.0,
-            .coolingSystem: 0.5,
+            .coolingSystem: 0.80,
             .quantumGates: 1.0,
             .quantumProgramming: 1.0,
             .quantumErrorCorrection: 1.0,
             .controlInfrastructure: 1.0,
-            .magneticShielding: 0.5
+            .magneticShielding: 0.80
         ]
         
         var sumQC: Double = 0.0
@@ -1036,7 +1036,7 @@ extension Qniverse: GKGameModel {
             sumQC = sumQC + w_i
         }
         
-        let QC: Double = sumQC / 7.0
+        let QC: Double = sumQC / 7.6
         
         // DR
         let drStep: Double = 1.0 / Double(DetectionRate.values.count)

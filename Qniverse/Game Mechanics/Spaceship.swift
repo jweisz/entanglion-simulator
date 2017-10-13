@@ -147,9 +147,15 @@ extension Spaceship {
                 return (.superiousPlus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
-                // when control is 1, flip the target
                 if otherShipPlanet == .centariousOne {
+                    // when control is 1, flip the target
                     return (.centariousOne, otherShipPlanet)
+                } else if otherShipPlanet == .superiousPlus {
+                    // entanglement!
+                    return (.entanglionPhiPlus, .entanglionPhiPlus)
+                } else if otherShipPlanet == .superiousMinus {
+                    // entanglement!
+                    return (.entanglionPhiMinus, .entanglionPhiMinus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -166,9 +172,15 @@ extension Spaceship {
                 return (.superiousMinus, otherShipPlanet)
             case .cnot:
                 // lead ship is target, support ship is control
-                // when control is 1, flip the target
                 if otherShipPlanet == .centariousOne {
+                    // when control is 1, flip the target
                     return (.centariousZero, otherShipPlanet)
+                } else if otherShipPlanet == .superiousPlus {
+                    // entanglement!
+                    return (.entanglionPsiPlus, .entanglionPsiPlus)
+                } else if otherShipPlanet == .superiousMinus {
+                    // entanglement!
+                    return (.entanglionPsiMinus, .entanglionPsiMinus)
                 } else {
                     // nothing happens
                     return (self.currentPlanet, otherShipPlanet)
@@ -185,15 +197,8 @@ extension Spaceship {
             case .h:
                 return (.centariousZero, otherShipPlanet)
             case .cnot:
-                // entanglement!
-                if otherShipPlanet == .centariousZero {
-                    return (.entanglionPhiPlus, .entanglionPhiPlus)
-                } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionPsiPlus, .entanglionPsiPlus)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
+                // nothing happens
+                return (self.currentPlanet, otherShipPlanet)
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
@@ -206,15 +211,8 @@ extension Spaceship {
             case .h:
                 return (.centariousOne, otherShipPlanet)
             case .cnot:
-                // entanglement!
-                if otherShipPlanet == .centariousZero {
-                    return (.entanglionPhiMinus, .entanglionPhiMinus)
-                } else if otherShipPlanet == .centariousOne {
-                    return (.entanglionPsiMinus, .entanglionPsiMinus)
-                } else {
-                    // nothing happens
-                    return (self.currentPlanet, otherShipPlanet)
-                }
+                // nothing happens
+                return (self.currentPlanet, otherShipPlanet)
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
@@ -297,6 +295,7 @@ extension Spaceship {
                 if self.color == .blue {
                     return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
+                    // nothing happens
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
                 }
             case .swap:
@@ -354,11 +353,11 @@ extension Spaceship {
                     return (.entanglionPhiMinus, .entanglionPhiMinus)
                 }
             case .cnot:
-                if self.color == .red {
-                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
-                } else {
+                if self.color == .blue {
                     // nothing happens
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
+                } else {
+                    return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 }
             case .swap:
                 return (.entanglionOmegaZero, .entanglionOmegaZero)
