@@ -350,9 +350,12 @@ extension Qniverse {
         // log the action
         self.gameLog?.log("🚀 used \(card) to navigate ships from [\(oldOurPlanet), \(oldTheirPlanet)] to [\(newOurPlanet), \(newTheirPlanet)], and drew \(newCard) as a replacement")
         
-        // perform orbital defense check if in Entanglion
-        if self.activeSpaceship.currentGalaxy == .entanglion {
+        // perform orbital defense check if in Entanglion on a new planet
+        let planetChanged = (oldOurPlanet != newOurPlanet)
+        if self.activeSpaceship.currentGalaxy == .entanglion && planetChanged {
             self.performOrbitalDefenseCheck()
+        } else {
+            self.gameLog?.log("🛰 skipping orbital defense check, ships didn't navigate to a new planet")
         }
         
         // figure out if a quantum event occurred
@@ -992,7 +995,7 @@ extension Qniverse: GKGameModel {
         // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
         // let EC = normalized # of event cards held by both players [0.0, 0.99]
         // let E = 1 if ships are in Entanglion; 0 otherwise
-        // let PE = 1 if one ship is in Centarious and 1 is in Superious; 0 otherwise [0.0, 1.0]
+        // let PE = 1 if player is in Centarious and other is in Superious; 0 otherwise [0.0, 1.0]
         // let S(s) = the score of the state s
         //
         //        { GKGameModelMaxScore if s is a winning state
@@ -1057,18 +1060,23 @@ extension Qniverse: GKGameModel {
         
         // PE
         var PE: Double = 0.0
-        if (self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .superious) ||
-            (self.rubicon.currentGalaxy == .superious && self.mercurial.currentGalaxy == .centarious) {
-            PE = 1.0
+        if player.playerId == self.rubicon.playerId {
+            if self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .superious {
+                PE = 1.0
+            }
+        } else {
+            if self.mercurial.currentGalaxy == .centarious && self.rubicon.currentGalaxy == .superious {
+                PE = 1.0
+            }
         }
         
         // alphas
         let alpha0: Double = 10.0  // weight of collected quantum components
-        let alpha1: Double = -5.0  // weight of detection rate
+        let alpha1: Double = -4.0  // weight of detection rate
         let alpha2: Double = 2.0   // weight of being on a planet with a component
         let alpha3: Double = 0.33  // weight of held event cards
         let alpha4: Double = 1.0   // weight of being in entanglion
-        let alpha5: Double = 0.8   // weight of being pre-entanglion
+        let alpha5: Double = 0.0   // weight of being pre-entanglion
         
         // score!
         let score: Double = (alpha0 * QC) + (alpha1 * DR) + (alpha2 * CP) + (alpha3 * EC) + (alpha4 * E) + (alpha5 * PE)
