@@ -135,10 +135,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
             strategist.maxLookAheadDepth = 6
         } else {
-            // this looks ahead 2 full turns plus a little extra, in hopes that
-            // the spaceships don't start passing their turns back and forth
-            // when they get stuck in centarious with one or two components left
-            // to retrieve
+            // this looks ahead 2 full turns
+//            strategist.maxLookAheadDepth = 12
             strategist.maxLookAheadDepth = 8
         }
         

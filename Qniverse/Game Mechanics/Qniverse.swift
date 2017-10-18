@@ -1000,15 +1000,15 @@ extension Qniverse: GKGameModel {
         // let PE = 1 if player is in Centarious and other is in Superious; 0 otherwise [0.0, 1.0]
         // let S(s) = the score of the state s
         //
-        //        { GKGameModelMaxScore if s is a winning state
-        // S(s) = { GKGameModelMinScore if s is a losing state
+        // S(s) = { GKGameModelMaxScore if s is a winning state
         //        { a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * E + a_5 * PE otherwise
+        //
+        // note that we do NOT return GKGameModelMinScore for a losing state because
+        // it forces the AI to pass every turn once the detection rate hits the second to last
+        // level
         
         if self.isWin(for: player) {
             return GKGameModelMaxScore
-        }
-        if self.isLoss(for: player) {
-            return GKGameModelMinScore
         }
         
         // QC
