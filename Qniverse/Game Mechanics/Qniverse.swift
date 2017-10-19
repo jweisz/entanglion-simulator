@@ -420,7 +420,8 @@ extension Qniverse {
         /// Figure out which ship configuration in centarious is best when using physical qubits
         func chooseCentariousPlacementWithPhysicalQubits() -> (Planet, Planet, Int) {
             // four possibilities: (C0, C0), (C0, C1), (C1, C0), (C1, C1)
-            // strategy: simulate one full turn with each of these placements to determine the best next state
+            // strategy: score each one to see which is the best*
+            // * we are assuming the scoring function takes into account something about centarious placement
             
             let placements: [(Planet, Planet)] = [
                 (.centariousZero, .centariousZero),
@@ -431,21 +432,14 @@ extension Qniverse {
             
             var scores: [Int: Int] = [:]
             
-            // simulate a few turns to see how things play out
-            let strategist = GKMinmaxStrategist()
-            strategist.randomSource = GKARC4RandomSource()
-            strategist.maxLookAheadDepth = 6 // two full turns
-            
             for (i, placement) in placements.enumerated() {
                 let qniverse = Qniverse(self)
                 qniverse.activeSpaceship.currentPlanet = placement.0
                 qniverse.otherSpaceship.currentPlanet = placement.1
-                
-                strategist.gameModel = qniverse
-                self.gameLog?.log("🤔 physical qubits: considering where to move our ships in centarious…")
-                if let move = strategist.bestMoveForActivePlayer() {
-                    scores[i] = move.value
+                guard let activePlayer = qniverse.activePlayer else {
+                    fatalError("☠️ unknown active player in Qniverse clone instance")
                 }
+                scores[i] = qniverse.score(for: activePlayer)
             }
             
             let sorted = Array(scores).sorted { $0.1 > $1.1 }
@@ -653,11 +647,11 @@ extension Qniverse {
             actions.append(.take(component))
         }
         
-        // simulate a few turns to see how things play out
-        let strategist = GKMinmaxStrategist()
-        strategist.maxLookAheadDepth = 6 // two full turns
-        strategist.randomSource = GKARC4RandomSource()
+        if actions.count == 0 {
+            fatalError("☠️ attempted a bennett with no quantum components")
+        }
         
+        // figure out which leads to the more desirable state
         for (i, action) in actions.enumerated() {
             let qniverse = Qniverse(self)
             switch action {
@@ -669,11 +663,10 @@ extension Qniverse {
                 qniverse.otherSpaceship.quantumComponents.remove(component)
             }
             
-            strategist.gameModel = qniverse
-            self.gameLog?.log("🤔 bennett: considering which component to give or take…")
-            if let move = strategist.bestMoveForActivePlayer() {
-                scores[i] = move.value
+            guard let activePlayer = qniverse.activePlayer else {
+                fatalError("☠️ unknown active plaeyr in Qniverse clone instance")
             }
+            scores[i] = qniverse.score(for: activePlayer)
         }
         
         let sorted = Array(scores).sorted { $0.1 > $1.1 }
@@ -939,7 +932,13 @@ extension Qniverse: GKGameModel {
             
             for card in self.activeSpaceship.eventCards {
                 switch card.cardType {
-                case .bennett, .heisenberg, .theMechanic:
+                case .bennett:
+                    // can only bennett if someone has a quantum component
+                    if self.activeSpaceship.quantumComponents.count > 0
+                        || self.otherSpaceship.quantumComponents.count > 0 {
+                        turns.append(Turn(.event(card)))
+                    }
+                case .heisenberg, .theMechanic:
                     turns.append(Turn(.event(card)))
                 default:
                     break
@@ -1055,6 +1054,7 @@ extension Qniverse: GKGameModel {
         // we use the following heuristic to determine the goodness of a state:
         // let QC_i = w_i if quantum component i is collected by either player; 0 otherwise
         // let QC = \sum_i QC_i / |QC| = normalized quantum component weight [0.0, 1.0]
+        // let QCP = \sum_ij w_ij if quantum components i and j are possessed by the same player [0.0, 1.0]
         // let DR = normalized detection rate [0.0, 1.0]
         // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
         // let EC = normalized # of event cards held by both players [0.0, 0.99]
@@ -1104,6 +1104,9 @@ extension Qniverse: GKGameModel {
         }
         
         let QC: Double = sumQC / 7.6
+        
+        // QCP
+        // TODO add some weights for pairs of quantum components that go really well
         
         // DR
         let drStep: Double = 1.0 / Double(DetectionRate.values.count)
