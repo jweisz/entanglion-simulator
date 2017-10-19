@@ -100,8 +100,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     strategist.gameModel = game
     strategist.randomSource = randomSource
     
-    // each full turn has a depth of 6: START (other) NAV 1 (other) NAV 2 (other) RETRIEVE
-    strategist.maxLookAheadDepth = 0 // this will be set for real below
+    // each full turn has a depth of 3: START (other player passes) ACTION
+    strategist.maxLookAheadDepth = 12 // this will be set for real below
     
     var gameOver = false
     
@@ -131,14 +131,14 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         
         // reduce look-ahead depth when a mechanic card is in play as it tends to
         // explode the state space a bit
-        if game.activeSpaceship.eventCards.containsCard(ofType: .theMechanic) ||
-            game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
-            strategist.maxLookAheadDepth = 6
-        } else {
-            // this looks ahead 2 full turns
-//            strategist.maxLookAheadDepth = 12
-            strategist.maxLookAheadDepth = 8
-        }
+//        if game.activeSpaceship.eventCards.containsCard(ofType: .theMechanic) ||
+//            game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
+//            strategist.maxLookAheadDepth = 6
+//        } else {
+//            // this looks ahead 2 full turns
+////            strategist.maxLookAheadDepth = 12
+//            strategist.maxLookAheadDepth = 8
+//        }
         
         // try to find the top 3 moves
         /*var moves: [Turn: Int] = [:]
@@ -174,8 +174,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             }
         }*/
         
-//        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
-        if let move = strategist.bestMoveForActivePlayer() {
+        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
+//        if let move = strategist.bestMoveForActivePlayer() {
             game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
             
             // apply the move

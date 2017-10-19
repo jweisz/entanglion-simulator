@@ -23,10 +23,6 @@ class Spaceship: NSObject {
     var eventCards: Set<EventCard> = []
     var quantumComponents: Set<QuantumComponent> = []
     
-    /// True if this spaceship invoked Qubit Interconnect this turn;
-    /// a Spaceship can only do this once per turn
-    var didInterconnectThisTurn: Bool = false
-    
     /// Returns the name of this spaceship: Rubicon or Mercurial
     var name: String {
         switch self.color {
@@ -40,22 +36,6 @@ class Spaceship: NSObject {
     /// Returns the galaxy the spaceship is currently in
     var currentGalaxy: Galaxy {
         return self.currentPlanet.galaxy
-    }
-    
-    /// Returns the number of actions allowed during the NAVIGATE phase.
-    /// The default is 2. Cooling system will reduce this by 1, Quantum Programming
-    /// will increase this by 1.
-    var navigateActionsAllowed: Int {
-        var numActions: Int = 2
-        
-        if self.quantumComponents.containsComponent(ofType: .coolingSystem) {
-            numActions = numActions - 1
-        }
-        if self.quantumComponents.containsComponent(ofType: .quantumProgramming) {
-            numActions = numActions + 1
-        }
-        
-        return numActions
     }
     
     /// Returns the bias when rolling the Orbital Defense die. For example, when in possession
@@ -91,7 +71,6 @@ class Spaceship: NSObject {
         self.mechanicCards = model.mechanicCards
         self.eventCards = model.eventCards
         self.quantumComponents = model.quantumComponents
-        self.didInterconnectThisTurn = model.didInterconnectThisTurn
         
         super.init()
     }
@@ -101,12 +80,6 @@ class Spaceship: NSObject {
         
         if self.mechanicCards.count > 0 {
             description = description + "\n\tI have mechanic cards: \(self.mechanicCards)"
-        }
-        
-        if self.didInterconnectThisTurn {
-            description = description + "\n\tI did a Qubit Interconnect this turn."
-        } else if self.quantumComponents.containsComponent(ofType: .qubitInterconnect) {
-            description = description + "\n\tI did not do a Qubit Interconnect this turn."
         }
         
         return description

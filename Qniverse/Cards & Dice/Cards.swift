@@ -141,9 +141,9 @@ struct EngineCardStack: CardStack {
 
 struct EventCard: Card {
     enum CardType {
+        case bennett
         case bitFlipError
         case heisenberg
-        case quantumExchange
         case quantumShuffle
         case quantumTunnel
         case schrödinger
@@ -160,6 +160,17 @@ struct EventCard: Card {
     }
 }
 
+extension EventCard {
+    var isHeldInHand: Bool {
+        switch self.cardType {
+        case .bennett, .heisenberg, .quantumTunnel, .theMechanic:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
 extension EventCard: Hashable {
     var hashValue: Int {
         return self.uuid.hashValue
@@ -173,9 +184,9 @@ extension EventCard: Hashable {
 extension EventCard: CustomStringConvertible {
     public var description: String {
         switch self.cardType {
+        case .bennett: return "Bennett"
         case .bitFlipError: return "Bit Flip Error"
         case .heisenberg: return "Heisenberg"
-        case .quantumExchange: return "Quantum Exchange"
         case .quantumShuffle: return "Quantum Shuffle"
         case .quantumTunnel: return "Quantum Tunnel"
         case .schrödinger: return "Schrödinger"
@@ -194,9 +205,9 @@ struct EventCardStack: CardStack {
     let shuffleCard = EventCard(.quantumShuffle)
     
     init() {
+        self.cards.append(EventCard(.bennett))
         self.cards.append(EventCard(.bitFlipError))
         self.cards.append(EventCard(.heisenberg))
-        self.cards.append(EventCard(.quantumExchange))
         self.cards.append(EventCard(.quantumTunnel))
         self.cards.append(EventCard(.schrödinger))
         self.cards.append(EventCard(.spookyAction))

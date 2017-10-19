@@ -40,3 +40,28 @@ extension Set {
         return first
     }
 }
+
+extension Array {
+    /// Returns an array with all possible permutations of the elements.
+    func permutations() -> [[Element]] {
+        func permuteWirth(_ array: [Element], _ n: Int) -> [[Element]] {
+            var permutations: [[Element]] = []
+            if n == 0 {
+                permutations.append(array)
+            } else {
+                var copy = array
+                permutations.append(contentsOf: permuteWirth(copy, n - 1))
+                for i in 0..<n {
+                    copy.swapAt(i, n)
+                    permutations.append(contentsOf: permuteWirth(copy, n - 1))
+                    copy.swapAt(i, n)
+                }
+            }
+            
+            return permutations
+        }
+        
+        return permuteWirth(self, self.count - 1)
+    }
+}
+

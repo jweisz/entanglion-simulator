@@ -86,10 +86,10 @@ extension Planet: CustomStringConvertible {
         case .entanglionPhiMinus: return "Entanglion Phi-"
         case .entanglionPsiPlus: return "Entanglion Psi+"
         case .entanglionPsiMinus: return "Entanglion Psi-"
-        case .entanglionOmegaZero: return "Entanglion Omega0"
-        case .entanglionOmegaOne: return "Entanglion Omega1"
-        case .entanglionOmegaTwo: return "Entanglion Omega2"
-        case .entanglionOmegaThree: return "Entanglion Omega3"
+        case .entanglionOmegaZero: return "Entanglion Omega 0"
+        case .entanglionOmegaOne: return "Entanglion Omega 1"
+        case .entanglionOmegaTwo: return "Entanglion Omega 2"
+        case .entanglionOmegaThree: return "Entanglion Omega 3"
         }
     }
 }
