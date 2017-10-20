@@ -24,8 +24,10 @@ struct DetectionRate {
         return DetectionRate(rate: DetectionRate.values.count - 1)
     }
     
+    /// Index into the detection rate scale (e.g. 0..12).
     var rate: Int = 0
     
+    /// Value of the detection rate (e.g. "4").
     var value: Int {
         return DetectionRate.values[rate]
     }

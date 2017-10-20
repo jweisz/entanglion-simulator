@@ -150,8 +150,8 @@ class Qniverse: NSObject {
         
         // make the orbital and defense dice optimistic because this is a cloned game state,
         // so we want to trick the AI into thinking they are awesome
-//        self.orbitalDefenseDie.isOptimistic = true
-//        self.groundDefenseDie.isOptimistic = true
+        self.orbitalDefenseDie.isOptimistic = true
+        self.groundDefenseDie.isOptimistic = true
         
         // copy over the rest of the game state
         self.quantumComponentMap = model.quantumComponentMap
@@ -418,10 +418,10 @@ extension Qniverse {
     
     func performOrbitalDefenseCheck(from oldPlanet: Planet, to newPlanet: Planet) {
         /// Figure out which ship configuration in centarious is best when using physical qubits
-        func chooseCentariousPlacementWithPhysicalQubits() -> (Planet, Planet, Int) {
+        func chooseCentariousPlacementWithPhysicalQubits() -> (Planet, Planet) {
             // four possibilities: (C0, C0), (C0, C1), (C1, C0), (C1, C1)
-            // strategy: score each one to see which is the best*
-            // * we are assuming the scoring function takes into account something about centarious placement
+            // strategy: choose one at random, it's hard to evaluate which one is better without
+            // looking ahead a lot, and that just kills the recursion stack
             
             let placements: [(Planet, Planet)] = [
                 (.centariousZero, .centariousZero),
@@ -430,25 +430,8 @@ extension Qniverse {
                 (.centariousOne, .centariousOne)
             ]
             
-            var scores: [Int: Int] = [:]
-            
-            for (i, placement) in placements.enumerated() {
-                let qniverse = Qniverse(self)
-                qniverse.activeSpaceship.currentPlanet = placement.0
-                qniverse.otherSpaceship.currentPlanet = placement.1
-                guard let activePlayer = qniverse.activePlayer else {
-                    fatalError("☠️ unknown active player in Qniverse clone instance")
-                }
-                scores[i] = qniverse.score(for: activePlayer)
-            }
-            
-            let sorted = Array(scores).sorted { $0.1 > $1.1 }
-            guard let best = sorted.first else {
-                fatalError("☠️ could not find best placement")
-            }
-            
-            let bestPlacement = placements[best.0]
-            return (bestPlacement.0, bestPlacement.1, best.1)
+            let placement = placements.randomElement()
+            return (placement.0, placement.1)
         }
         
         // only perform the check when in Entanglion
@@ -486,8 +469,8 @@ extension Qniverse {
             
             // physical qubits: When detected by orbital defenses, you may place each ship on any planet of your choosing in Centarious.
             if self.activeSpaceship.quantumComponents.containsComponent(ofType: .physicalQubits) {
-                let (planetA, planetB, score) = chooseCentariousPlacementWithPhysicalQubits()
-                self.gameLog?.log("⚛️ physical qubits: retreated to (\(planetA), \(planetB)) [score: \(score)]")
+                let (planetA, planetB) = chooseCentariousPlacementWithPhysicalQubits()
+                self.gameLog?.log("⚛️ physical qubits: retreated to (\(planetA), \(planetB))")
                 self.activeSpaceship.currentPlanet = planetA
                 self.otherSpaceship.currentPlanet = planetB
             } else {
@@ -500,6 +483,9 @@ extension Qniverse {
             // increase detection rate
             self.detectionRate = self.detectionRate.next
             self.gameLog?.log("🔭 detection rate increased to \(self.detectionRate)")
+            
+            // trigger quantum event
+            self.performQuantumEvent()
             
         } else {
             self.gameLog?.log("🚀 orbital defenses evaded")
@@ -1051,10 +1037,34 @@ extension Qniverse: GKGameModel {
     }
     
     func score(for player: GKGameModelPlayer) -> Int {
+        return self.scoreV2(for: player)
+    }
+    
+    func scoreV2(for player: GKGameModelPlayer) -> Int {
+        // bias winning states
+        if self.isWin(for: player) {
+            return GKGameModelMaxScore
+        }
+        
+        // one point for every quantum component collected -- max 8
+        let componentCount = self.rubicon.quantumComponents.count + self.mercurial.quantumComponents.count
+        
+        // minus one point for the detection rate value -- max 8
+        let detectionRate = self.detectionRate.value
+        
+        // one point for being in entanglion
+        let entanglion: Int = self.rubicon.currentGalaxy == .entanglion ? 1 : 0
+        
+        let score = (componentCount * 2) - detectionRate + entanglion
+        
+        return score
+    }
+    
+    func scoreV1(for player: GKGameModelPlayer) -> Int {
         // we use the following heuristic to determine the goodness of a state:
         // let QC_i = w_i if quantum component i is collected by either player; 0 otherwise
-        // let QC = \sum_i QC_i / |QC| = normalized quantum component weight [0.0, 1.0]
-        // let QCP = \sum_ij w_ij if quantum components i and j are possessed by the same player [0.0, 1.0]
+        // let QC = \sum_i QC_i / |QC| = normalized sum of quantum component weights held by both players [0.0, 1.0]
+        // let QCR = normalized sum of quantum component weights held by the current player [0.0, 1.0]
         // let DR = normalized detection rate [0.0, 1.0]
         // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
         // let EC = normalized # of event cards held by both players [0.0, 0.99]
@@ -1077,23 +1087,26 @@ extension Qniverse: GKGameModel {
         // not all components are as good as other components; while all of them are
         // necessary, not all of them are immediately useful
         let componentWeights: [QuantumComponent.ComponentType: Double] = [
-            .physicalQubits: 1.0,
-            .qubitInterconnect: 1.0,
-            .coolingSystem: 0.80,
-            .quantumGates: 1.0,
-            .quantumProgramming: 1.0,
-            .quantumErrorCorrection: 1.0,
-            .controlInfrastructure: 1.0,
-            .magneticShielding: 0.80
+            .physicalQubits: 1.0,         // class 2
+            .qubitInterconnect: 1.0,      // class 2
+            .coolingSystem: 0.5,          // class 3
+            .quantumGates: 1.0,           // class 2
+            .quantumProgramming: 1.5,     // class 1
+            .quantumErrorCorrection: 1.5, // class 1
+            .controlInfrastructure: 0.5,  // class 3
+            .magneticShielding: 1.5       // class 1
         ]
         
         var sumQC: Double = 0.0
+        var sumR: Double = 0.0
+        var sumM: Double = 0.0
         
         for component in self.rubicon.quantumComponents {
             guard let w_i = componentWeights[component.componentType] else {
                 fatalError("☠️ could not find weight for quantum component \(component)")
             }
             sumQC = sumQC + w_i
+            sumR = sumR + w_i
         }
         
         for component in self.mercurial.quantumComponents {
@@ -1101,12 +1114,23 @@ extension Qniverse: GKGameModel {
                 fatalError("☠️ could not find weight for quantum component \(component)")
             }
             sumQC = sumQC + w_i
+            sumM = sumM + w_i
         }
         
-        let QC: Double = sumQC / 7.6
+        let QC: Double = sumQC / 8.5
         
-        // QCP
-        // TODO add some weights for pairs of quantum components that go really well
+        // QCR
+        var QCR: Double = 0.0
+        if sumQC > 0 {
+            switch player.playerId {
+            case 0:
+                QCR = sumR / sumQC
+            case 1:
+                QCR = sumM / sumQC
+            default:
+                break
+            }
+        }
         
         // DR
         let drStep: Double = 1.0 / Double(DetectionRate.values.count)
@@ -1138,15 +1162,16 @@ extension Qniverse: GKGameModel {
         }
         
         // alphas
-        let alpha0: Double = 10.0  // weight of collected quantum components
-        let alpha1: Double = -3.0  // weight of detection rate
-        let alpha2: Double = 2.0   // weight of being on a planet with a component
-        let alpha3: Double = 0.33  // weight of held event cards
-        let alpha4: Double = 1.0   // weight of being in entanglion
-        let alpha5: Double = 0.0   // weight of being pre-entanglion
+        let alpha0: Double = 8.0   // weight of total collected quantum components
+        let alpha1: Double = 4.0   // weight of my collected components
+        let alpha2: Double = -3.0  // weight of detection rate
+        let alpha3: Double = 3.5   // weight of being on a planet with a component
+        let alpha4: Double = 0.33  // weight of held event cards
+        let alpha5: Double = 1.0   // weight of being in entanglion
+        let alpha6: Double = 0.0   // weight of being pre-entanglion
         
         // score!
-        let score: Double = (alpha0 * QC) + (alpha1 * DR) + (alpha2 * CP) + (alpha3 * EC) + (alpha4 * E) + (alpha5 * PE)
+        let score: Double = (alpha0 * QC) + (alpha1 * QCR) + (alpha2 * DR) + (alpha3 * CP) + (alpha4 * EC) + (alpha5 * E) + (alpha6 * PE)
         
         // multiply by 100 to capture some additional decimal places
         let intScore = Int((score * 100).rounded())

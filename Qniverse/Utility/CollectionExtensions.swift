@@ -32,16 +32,21 @@ extension Sequence {
 }
 
 extension Set {
-    /// Returns a random element from the set
+    /// Returns a random element from the set.
     func randomElement() -> Element {
-        guard let first = Array(self).shuffled().first else {
-            fatalError("☠️ cannot get random element from a set")
-        }
-        return first
+        let array = Array(self)
+        let randomIndex = Int(arc4random_uniform(UInt32(array.count)))
+        return array[randomIndex]
     }
 }
 
 extension Array {
+    /// Returns a random element from the array.
+    func randomElement() -> Element {
+        let randomIndex = Int(arc4random_uniform(UInt32(self.count)))
+        return self[randomIndex]
+    }
+    
     /// Returns an array with all possible permutations of the elements.
     func permutations() -> [[Element]] {
         func permuteWirth(_ array: [Element], _ n: Int) -> [[Element]] {
