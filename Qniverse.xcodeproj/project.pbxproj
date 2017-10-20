@@ -19,6 +19,7 @@
 		CC5ADD8D1F7AD683001824A0 /* Spaceship.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5ADD8C1F7AD683001824A0 /* Spaceship.swift */; };
 		CC5ADD8F1F7AD698001824A0 /* Turn.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5ADD8E1F7AD698001824A0 /* Turn.swift */; };
 		CC5ADD911F7AD6C4001824A0 /* Qniverse.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5ADD901F7AD6C4001824A0 /* Qniverse.swift */; };
+		CC8FE2451F9A462B00315FD4 /* QniverseStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8FE2441F9A462B00315FD4 /* QniverseStatistics.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -47,6 +48,7 @@
 		CC5ADD8C1F7AD683001824A0 /* Spaceship.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spaceship.swift; sourceTree = "<group>"; };
 		CC5ADD8E1F7AD698001824A0 /* Turn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Turn.swift; sourceTree = "<group>"; };
 		CC5ADD901F7AD6C4001824A0 /* Qniverse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Qniverse.swift; sourceTree = "<group>"; };
+		CC8FE2441F9A462B00315FD4 /* QniverseStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QniverseStatistics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,6 +113,7 @@
 				CC5ADD841F7AD613001824A0 /* DetectionRate.swift */,
 				CC5ADD881F7AD656001824A0 /* Planet.swift */,
 				CC5ADD901F7AD6C4001824A0 /* Qniverse.swift */,
+				CC8FE2441F9A462B00315FD4 /* QniverseStatistics.swift */,
 				CC5ADD861F7AD62B001824A0 /* QuantumComponent.swift */,
 				CC5ADD8A1F7AD66C001824A0 /* QuantumComponentMap.swift */,
 				CC5ADD8C1F7AD683001824A0 /* Spaceship.swift */,
@@ -181,6 +184,7 @@
 				CC5ADD761F7A817A001824A0 /* main.swift in Sources */,
 				CC5ADD7D1F7AD579001824A0 /* CollectionExtensions.swift in Sources */,
 				CC5ADD8B1F7AD66C001824A0 /* QuantumComponentMap.swift in Sources */,
+				CC8FE2451F9A462B00315FD4 /* QniverseStatistics.swift in Sources */,
 				CC5ADD8D1F7AD683001824A0 /* Spaceship.swift in Sources */,
 				CC5ADD891F7AD656001824A0 /* Planet.swift in Sources */,
 				CC5ADD811F7AD5B1001824A0 /* Dice.swift in Sources */,
