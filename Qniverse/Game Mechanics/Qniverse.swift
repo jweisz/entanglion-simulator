@@ -166,6 +166,50 @@ class Qniverse: NSObject {
 }
 
 extension Qniverse {
+    var stateLog: URL {
+        guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
+            fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
+        }
+        let simulationDir = desktop.appendingPathComponent("qniverse_ai", isDirectory: true)
+        return simulationDir.appendingPathComponent("state_log.txt")
+    }
+    
+    func logStateEvaluation(to file: URL, score: Int, explanation: String) {
+        do {
+            _ = try self.stateLog.checkResourceIsReachable()
+        } catch {
+            do {
+                try "".write(to: self.stateLog, atomically: true, encoding: .utf8)
+            } catch let error {
+                fatalError("☠️ \(error)")
+            }
+        }
+        
+        do {
+            let stateFile = try FileHandle(forUpdating: file)
+            
+            let logMessage = """
+            -----------------------------------------------------------------
+            \(self.description)
+            📈 COMPUTED SCORE: \(score)
+            \(explanation)
+            -----------------------------------------------------------------
+            """
+            
+            guard let data = logMessage.data(using: .utf8) else {
+                fatalError("☠️ could not encode qniverse state as unicode")
+            }
+            
+            stateFile.seekToEndOfFile()
+            stateFile.write(data)
+            stateFile.closeFile()
+        } catch let error {
+            fatalError("☠️ \(error)")
+        }
+    }
+}
+
+extension Qniverse {
     func isValid(action: TurnAction, for phase: TurnPhase) -> Bool {
         var valid = false
         switch phase {
@@ -1047,18 +1091,22 @@ extension Qniverse: GKGameModel {
         // let DR = normalized detection rate [0.0, 1.0]
         // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
         // let EC = normalized # of event cards held by both players [0.0, 0.99]
-        // let E = 1 if ships are in Entanglion; 0 otherwise
-        // let PE = 1 if player is in Centarious and other is in Superious; 0 otherwise [0.0, 1.0]
+        // let CC = 1 if both ships are in Centarious; 0 otherwise [0.0, 1.0]
+        // let CS = 1 if lead ship is in Centarious and the other in Superious; 0 otherwise [0.0, 1.0]
+        // let SS = 1 if both players are in Superious; 0 otherwise [0.0, 1.0]
+        // let EE = 1 if ships are in Entanglion; 0 otherwise
+        //
         // let S(s) = the score of the state s
         //
         // S(s) = { GKGameModelMaxScore if s is a winning state
-        //        { a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * E + a_5 * PE otherwise
+        //        { a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * CC + a_5 * CS + a_6 * SS + a_7 * EE otherwise
         //
         // note that we do NOT return GKGameModelMinScore for a losing state because
         // it forces the AI to pass every turn once the detection rate hits the second to last
         // level
         
         if self.isWin(for: player) {
+            //self.logStateEvaluation(to: self.stateLog, score: GKGameModelMaxScore, explanation: "GKGameModelMaxScore")
             return GKGameModelMaxScore
         }
         
@@ -1122,22 +1170,34 @@ extension Qniverse: GKGameModel {
         // EC
         let EC: Double = Double(self.rubicon.eventCards.count + self.mercurial.eventCards.count)
         
-        // E
-        var E: Double = 0.0
-        if self.rubicon.currentGalaxy == .entanglion || self.mercurial.currentGalaxy == .entanglion {
-            E = 1.0
+        // CC
+        var CC: Double = 0.0
+        if self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .centarious {
+            CC = 1.0
         }
         
-        // PE
-        var PE: Double = 0.0
+        // CS
+        var CS: Double = 0.0
         if player.playerId == self.rubicon.playerId {
             if self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .superious {
-                PE = 1.0
+                CS = 1.0
             }
         } else {
             if self.mercurial.currentGalaxy == .centarious && self.rubicon.currentGalaxy == .superious {
-                PE = 1.0
+                CS = 1.0
             }
+        }
+        
+        // SS
+        var SS: Double = 0.0
+        if self.rubicon.currentGalaxy == .superious && self.mercurial.currentGalaxy == .superious {
+            SS = 1.0
+        }
+        
+        // EE
+        var EE: Double = 0.0
+        if self.rubicon.currentGalaxy == .entanglion || self.mercurial.currentGalaxy == .entanglion {
+            EE = 1.0
         }
         
         // alphas
@@ -1149,26 +1209,33 @@ extension Qniverse: GKGameModel {
 //        let alpha5: Double = 1.0   // weight of being in entanglion
 //        let alpha6: Double = 0.0   // weight of being pre-entanglion
         
-        let alpha0: Double = 8.0   // weight of total collected quantum components
-        let alpha1: Double = 4.0   // weight of my collected components
-        let alpha2: Double = -1.0  // weight of detection rate
-        let alpha3: Double = 3.5   // weight of being on a planet with a component
-        let alpha4: Double = -1.0  // weight of held event cards
-        let alpha5: Double = 2.0   // weight of being in entanglion
-        let alpha6: Double = 1.0   // weight of being pre-entanglion
+        let alpha0: Double = 12.0  // weight of total collected quantum components
+        let alpha1: Double = 0.0   // weight of my collected components
+        let alpha2: Double = 0.0   // weight of detection rate
+        let alpha3: Double = 2.0   // weight of being on a planet with a component
+        let alpha4: Double = 0.5   // weight of held event cards
+        let alpha5: Double = -0.6  // weight of both ships in centarious
+        let alpha6: Double = -0.8  // weight of both ships in superious
+        let alpha7: Double = 1.5   // weight of both ships in entanglion
+        let alpha8: Double = 0.8   // weight of being pre-entanglion (C + S)
         
         // score!
-        let score: Double = (alpha0 * QC) + (alpha1 * QCR) + (alpha2 * DR) + (alpha3 * CP) + (alpha4 * EC) + (alpha5 * E) + (alpha6 * PE)
+        let score: Double = (alpha0 * QC) + (alpha1 * QCR) + (alpha2 * DR) + (alpha3 * CP) + (alpha4 * EC) + (alpha5 * CC) + (alpha6 * CS) + (alpha7 * SS) + (alpha8 * EE)
+        var explanation = "(\(alpha0) * \(QC)[QC]) + (\(alpha1) * \(QCR)[QCR]) + (\(alpha2) * \(DR)[DR]) + (\(alpha3) * \(CP)[CP]) + (\(alpha4) * \(EC)[EC]) + (\(alpha5) * \(CC)[CC]) + (\(alpha6) * \(CS)[CS]) + (\(alpha7) * \(SS)[SS]) + (\(alpha8) * \(EE)[EE]"
         
         // multiply by 100 to capture some additional decimal places
-        let intScore = Int((score * 100).rounded())
+        var intScore = Int((score * 100).rounded())
         
         // clip to the limits
         if intScore > GKGameModelMaxScore {
-            return GKGameModelMaxScore
+            intScore = GKGameModelMaxScore
+            explanation = "GKGameModelMaxScore"
         } else if intScore < GKGameModelMinScore {
-            return GKGameModelMinScore
+            intScore = GKGameModelMinScore
+            explanation = "GKGameModelMinScore"
         }
+        
+//        self.logStateEvaluation(to: self.stateLog, score: intScore, explanation: explanation)
         
         return intScore
     }

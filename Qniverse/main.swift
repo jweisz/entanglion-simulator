@@ -91,7 +91,7 @@ func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL
 }
 
 @discardableResult
-func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 200) -> QniverseStatistics {
+func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> QniverseStatistics {
     let game = Qniverse(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
@@ -101,7 +101,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     strategist.randomSource = randomSource
     
     // each full turn has a depth of 3: START (other player passes) ACTION
-    strategist.maxLookAheadDepth = 12 // this will be set for real below
+    strategist.maxLookAheadDepth = 9 // this will be set for real below
     
     var gameOver = false
     
@@ -174,8 +174,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             }
         }*/
         
-        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
-//        if let move = strategist.bestMoveForActivePlayer() {
+//        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
+        if let move = strategist.bestMoveForActivePlayer() {
             game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
             
             // apply the move
