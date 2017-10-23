@@ -10,11 +10,12 @@ import Foundation
 
 struct DetectionRate {
 //    static let values: [Int] = [1,2,2,3,3,4,4,4,5,5,5,6,6,7,7,8] // v1
-//    static let values: [Int] = [1,2,2,3,3,4,4,5,5,6,7,8] // v2
+    static let values: [Int] = [1,2,2,3,3,4,4,5,5,6,7,8] // v2
 //    static let values: [Int] = [1,2,3,3,3,4,4,5,5,6,6,7,8] // v3
 //    static let values: [Int] = [1,2,2,3,3,4,4,4,5,5,6,6,7,7,8] // v4
 //    static let values: [Int] = [1,2,2,3,3,4,4,4,5,5,6,7,8] // v5
-    static let values: [Int] = [1,2,3,4,4,4,5,5,5,6,6,7,8] // v6
+//    static let values: [Int] = [1,2,3,4,4,4,5,5,5,6,6,7,8] // v6
+//    static let values: [Int] = [1,2,2,3,3,4,4,5,5,5,6,7,8] // v7
     
     static var first: DetectionRate {
         return DetectionRate(rate: 0)
@@ -24,8 +25,10 @@ struct DetectionRate {
         return DetectionRate(rate: DetectionRate.values.count - 1)
     }
     
+    /// Index into the detection rate scale (e.g. 0..12).
     var rate: Int = 0
     
+    /// Value of the detection rate (e.g. "4").
     var value: Int {
         return DetectionRate.values[rate]
     }

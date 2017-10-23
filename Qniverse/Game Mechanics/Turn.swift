@@ -14,20 +14,14 @@ import GameplayKit
 
 enum TurnPhase {
     case start
-    case navigateFirst
-    case navigateSecond
-    case navigateThird
-    case retrieve
+    case action
 }
 
 extension TurnPhase: CustomStringConvertible {
     public var description: String {
         switch self {
         case .start: return "Start"
-        case .navigateFirst: return "Navigate (1st card)"
-        case .navigateSecond: return "Navigate (2nd card)"
-        case .navigateThird: return "Navigate (3rd card)"
-        case .retrieve: return "Retrieve"
+        case .action: return "Action"
         }
     }
 }
@@ -35,25 +29,36 @@ extension TurnPhase: CustomStringConvertible {
 // MARK: - TurnAction
 
 enum TurnAction {
-    case navigate(EngineCard)
-    case exchange(EngineCard)
+    // start
     case pass
-    case retrieve
-    case event(EventCard)
-    case mechanic(EngineCard)
     case interconnect(EngineCard, EngineCard)
+    
+    // action
+    case navigate(EngineCard, EventCard?)
+    case exchange(EngineCard)
+    case event(EventCard)
+    case retrieve(EventCard?)
 }
 
 extension TurnAction: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .navigate(let card): return "Navigate [\(card)]"
-        case .exchange(let card): return "Exchange [\(card)]"
         case .pass: return "Pass"
-        case .retrieve: return "Retrieve"
-        case .event(let card): return "Event [\(card)]"
-        case .mechanic(let card): return "Mechanic [\(card)]"
         case .interconnect(let give, let receive): return "Interconnect [give \(give), receive \(receive)]"
+        case .navigate(let card, let event):
+            if let event = event {
+                return "Navigate [\(card)] and playing \(event)"
+            } else {
+                return "Navigate [\(card)]"
+            }
+        case .exchange(let card): return "Exchange [\(card)]"
+        case .event(let card): return "Event [\(card)]"
+        case .retrieve(let event):
+            if let event = event {
+                return "Retrieve and playing \(event)"
+            } else {
+                return "Retrieve"
+            }
         }
     }
 }

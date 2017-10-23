@@ -44,34 +44,25 @@ struct QuantumComponentMap {
         return self.componentLocations[component]
     }
     
-    func components(on planet: Planet) -> [QuantumComponent] {
-        var components: [QuantumComponent] = []
+    func components(on planet: Planet) -> Set<QuantumComponent> {
+        var components: Set<QuantumComponent> = []
         
         for (c, p) in self.componentLocations {
             if planet == p {
-                components.append(c)
+                components.insert(c)
             }
         }
         
         return components
     }
     
-    mutating func removeComponent(from planet: Planet) -> QuantumComponent? {
-        var component: QuantumComponent? = nil
-        
-        // figure out what component is on this planet
-        for (c, p) in self.componentLocations {
-            if p == planet {
-                component = c
-            }
-        }
-        
-        if let c = component {
-            self.componentLocations[c] = nil
-            return c
-        }
-        
-        return nil
+    func randomComponent(from planet: Planet) -> QuantumComponent {
+        let components = self.components(on: planet)
+        return components.randomElement()
+    }
+    
+    mutating func remove(_ component: QuantumComponent) {
+        self.componentLocations[component] = nil
     }
     
     var remainingComponents: [QuantumComponent] {
