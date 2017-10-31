@@ -95,8 +95,10 @@ struct CentariousDie: Die {
 /// but is defined separately here to add flexibility when running game simultations
 /// with new configurations.
 struct OrbitalDefenseDie: Die {
-    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
-    var outcomes: [Int] { return [1,2,3,4,5,6,7,8] }
+//    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
+//    var outcomes: [Int] { return [1,2,3,4,5,6,7,8] }
+    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 12)
+    var outcomes: [Int] { return [1,2,3,4,5,6,7,8,9,10,11,12] }
     var name: String = "orbital defense"
     var logger: EventLogger?
     var isOptimistic: Bool = false
@@ -109,8 +111,10 @@ struct OrbitalDefenseDie: Die {
 /// but is defined separately here to add flexibility when running game simultations
 /// with new configurations.
 struct GroundDefenseDie: Die {
-    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
-    var outcomes: [Int] { return [1,2,3,4,5,6,7,8] }
+//    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 8)
+//    var outcomes: [Int] { return [1,2,3,4,5,6,7,8] }
+    let random: GKRandomDistribution = GKRandomDistribution(forDieWithSideCount: 12)
+    var outcomes: [Int] { return [1,2,3,4,5,6,7,8,9,10,11,12] }
     var name: String = "ground defense"
     var logger: EventLogger?
     var isOptimistic: Bool = false

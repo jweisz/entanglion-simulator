@@ -12,7 +12,7 @@ struct QuantumComponent {
     enum ComponentType {
         case physicalQubits
         case qubitInterconnect
-        case coolingSystem
+        case dilationRefrigerator
         case quantumGates
         case quantumProgramming
         case quantumErrorCorrection
@@ -43,7 +43,7 @@ extension QuantumComponent: CustomStringConvertible {
         switch self.componentType {
         case .physicalQubits: return "Physical Qubits"
         case .qubitInterconnect: return "Qubit Interconnect"
-        case .coolingSystem: return "Cooling System"
+        case .dilationRefrigerator: return "Dilation Refrigerator"
         case .quantumGates: return "Quantum Gates"
         case .quantumProgramming: return "Quantum Programming"
         case .quantumErrorCorrection: return "Quantum Error Correction"

@@ -595,19 +595,19 @@ extension Qniverse {
             self.performQuantumEvent()
         }
         
-        // cooling system: The extra mass of the cooling system puts a strain on your ship's engines. The number of Engine cards you may keep in your hand is reduced to 2. Discard one Engine card upon retrieving the Cooling System.
-        if self.activeSpaceship.quantumComponents.containsComponent(ofType: .coolingSystem) {
+        // dilation regrigerator: The extra mass of the dilation refrigerator puts a strain on your ship's engines. The number of Engine cards you may keep in your hand is reduced to 2. Discard one engine card upon retrieving the dilation refrigerator.
+        if self.activeSpaceship.quantumComponents.containsComponent(ofType: .dilationRefrigerator) {
             while self.activeSpaceship.engineCards.count > 2 {
                 let card = self.activeSpaceship.engineCards.randomElement()
                 self.activeSpaceship.engineCards.remove(card)
                 self.engineCardStack.discard(card: card)
-                self.gameLog?.log("☃️ cooling system: i have cooling system and more than 2 cards, discarded \(card)")
+                self.gameLog?.log("☃️ dilation refrigerator: i have dilation refrigerator and more than 2 cards, discarded \(card)")
             }
         } else {
             while self.activeSpaceship.engineCards.count < 3 {
                 let card = self.engineCardStack.draw()
                 self.activeSpaceship.engineCards.insert(card)
-                self.gameLog?.log("☃️ cooling system: i don't have cooling system and fewer than 3 cards, drew \(card)")
+                self.gameLog?.log("☃️ dilation refrigerator: i don't have dilation refrigerator and fewer than 3 cards, drew \(card)")
             }
         }
         
@@ -1116,7 +1116,7 @@ extension Qniverse: GKGameModel {
         let componentWeights: [QuantumComponent.ComponentType: Double] = [
             .physicalQubits: 1.0,         // class 2
             .qubitInterconnect: 1.0,      // class 2
-            .coolingSystem: 0.5,          // class 3
+            .dilationRefrigerator: 0.5,          // class 3
             .quantumGates: 1.0,           // class 2
             .quantumProgramming: 1.5,     // class 1
             .quantumErrorCorrection: 1.5, // class 1

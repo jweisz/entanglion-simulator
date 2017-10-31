@@ -16,7 +16,7 @@ struct QuantumComponentMap {
         // assign components randomly
         var components = [
             QuantumComponent(.controlInfrastructure),
-            QuantumComponent(.coolingSystem),
+            QuantumComponent(.dilationRefrigerator),
             QuantumComponent(.magneticShielding),
             QuantumComponent(.physicalQubits),
             QuantumComponent(.quantumErrorCorrection),
