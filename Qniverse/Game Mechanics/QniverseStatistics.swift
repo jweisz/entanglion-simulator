@@ -21,6 +21,9 @@ struct QniverseStatistics {
     var orbitalDefensesEncountered: Int = 0
     var orbitalDefensesEvaded: Int = 0
     var groundDefensesEncountered: Int = 0
+    // probes
+    var probesEncountered: Int = 0
+    var probesEvaded: Int = 0
     // quantum events
     var quantumEventsTriggered: Int = 0
     var eventCardsPlayed: Int = 0
@@ -73,6 +76,8 @@ Overall Stats
   Orbital defenses encountered: \(self.orbitalDefensesEncountered)
        Orbital defenses evaded: \(self.orbitalDefensesEvaded)
    Ground defenses encountered: \(self.groundDefensesEncountered)
+            Probes encountered: \(self.probesEncountered)
+                 Probes evaded: \(self.probesEvaded)
       Quantum events triggered: \(self.quantumEventsTriggered)
 
 Quantum Events
@@ -112,6 +117,8 @@ extension QniverseStatistics {
         "orbitalDefensesEncountered",
         "orbitalDefensesEvaded",
         "groundDefensesEncountered",
+        "probesEncountered",
+        "probesEvaded",
         "quantumEventsTriggered",
         "eventCardsPlayed",
         "bennettDrawn",
@@ -142,6 +149,6 @@ extension QniverseStatistics {
     }
     
     public var csvDescription: String {
-        return "\(turnCounter),\(isWin),\(componentsCollected),\(finalDetectionRate),\(engineCardsPlayed),\(engineCardsExchanged),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(quantumEventsTriggered),\(eventCardsPlayed),\(bennettDrawn),\(bennettPlayed),\(bitFlipErrorDrawn),\(bitFlipErrorPlayed),\(heisenbergDrawn),\(heisenbergPlayed),\(quantumShuffleDrawn),\(quantumTunnelDrawn),\(quantumTunnelPlayed),\(schrödingerDrawn),\(spookyActionDrawn),\(theMechanicDrawn),\(theMechanicPlayed),\(waveFunctionCollapseDrawn),\(physicalQubitsPerformed),\(interconnectsPerformed),\(quantumGateExchanges),\(quantumProgrammingBypasses),\(magneticShieldingRerolls),\(gameDurationSec),\(gameDurationMin)"
+        return "\(turnCounter),\(isWin),\(componentsCollected),\(finalDetectionRate),\(engineCardsPlayed),\(engineCardsExchanged),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(probesEncountered),\(probesEvaded),\(quantumEventsTriggered),\(eventCardsPlayed),\(bennettDrawn),\(bennettPlayed),\(bitFlipErrorDrawn),\(bitFlipErrorPlayed),\(heisenbergDrawn),\(heisenbergPlayed),\(quantumShuffleDrawn),\(quantumTunnelDrawn),\(quantumTunnelPlayed),\(schrödingerDrawn),\(spookyActionDrawn),\(theMechanicDrawn),\(theMechanicPlayed),\(waveFunctionCollapseDrawn),\(physicalQubitsPerformed),\(interconnectsPerformed),\(quantumGateExchanges),\(quantumProgrammingBypasses),\(magneticShieldingRerolls),\(gameDurationSec),\(gameDurationMin)"
     }
 }

@@ -69,6 +69,7 @@ struct EngineCard: Card {
         case h
         case swap
         case x
+        case probe
     }
     
     let uuid = UUID()
@@ -96,6 +97,7 @@ extension EngineCard: CustomStringConvertible {
         case .h: return "H"
         case .swap: return "SWAP"
         case .x: return "X"
+        case .probe: return "PROBE"
         }
     }
 }
@@ -121,13 +123,16 @@ struct EngineCardStack: CardStack {
             self.cards.append(EngineCard(.x))
         }
         
-        // 4 SWAP cards
-        for _ in 0..<4 {
+        // 3 SWAP cards
+        for _ in 0..<3 {
             self.cards.append(EngineCard(.swap))
         }
         
         // shuffle
         self.shuffle()
+        
+        // insert PROBE at the end
+        self.cards.append(EngineCard(.probe))
     }
     
     init(withLogger logger: EventLogger?) {
