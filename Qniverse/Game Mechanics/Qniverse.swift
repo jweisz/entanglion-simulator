@@ -27,6 +27,7 @@ class Qniverse: NSObject {
     var orbitalDefenseDie = OrbitalDefenseDie()
     var groundDefenseDie = GroundDefenseDie()
     var entanglionDie = EnganglionDie()
+    var probeDie = ProbeDie()
     
     var stats: QniverseStatistics = QniverseStatistics()
     var gameLog: EventLogger?
@@ -50,6 +51,7 @@ class Qniverse: NSObject {
         self.orbitalDefenseDie.logger = gameLog
         self.groundDefenseDie.logger = gameLog
         self.entanglionDie.logger = gameLog
+        self.probeDie.logger = gameLog
         
         self.quantumComponentMap = QuantumComponentMap(withLogger: gameLog)
         self.engineCardStack = EngineCardStack(withLogger: gameLog)
@@ -82,13 +84,13 @@ class Qniverse: NSObject {
         
         // first player draws 3 engine cards
         for _ in 0..<3 {
-            let card: EngineCard = self.engineCardStack.draw()
+            let card: EngineCard = self.drawEngineCard()
             self.activeSpaceship.engineCards.insert(card)
         }
         
         // second player draws 3 engine cards
         for _ in 0..<3 {
-            let card: EngineCard = self.engineCardStack.draw()
+            let card: EngineCard = self.drawEngineCard()
             self.otherSpaceship.engineCards.insert(card)
         }
     }
@@ -100,11 +102,13 @@ class Qniverse: NSObject {
         self.orbitalDefenseDie = OrbitalDefenseDie()
         self.groundDefenseDie = GroundDefenseDie()
         self.entanglionDie = EnganglionDie()
+        self.probeDie = ProbeDie()
         
         // make the orbital and defense dice optimistic because this is a cloned game state,
         // so we want to trick the AI into thinking they are awesome
         self.orbitalDefenseDie.isOptimistic = true
         self.groundDefenseDie.isOptimistic = true
+        self.probeDie.isOptimistic = true
         
         // copy over the rest of the game state
         self.quantumComponentMap = model.quantumComponentMap
@@ -248,6 +252,40 @@ extension Qniverse {
         return valid
     }
     
+    func drawEngineCard() -> EngineCard {
+        var newCard = self.engineCardStack.draw()
+        
+        repeat {
+            // check if we pulled a PROBE
+            if newCard.cardType == .probe {
+                self.gameLog?.log("🛰 encountered probe from entanglion!")
+                self.stats.probesEncountered = self.stats.probesEncountered + 1
+                
+                // roll the Probe die
+                let outcome = self.probeDie.roll(withBias: self.activeSpaceship.probeDieBias)
+                
+                // 0-3: DETECTED!
+                if outcome < 4 {
+                    // detected!
+                    self.gameLog?.log("👎 detected by the probe, increased detection rate to \(self.detectionRate.value)")
+                    self.detectionRate = self.detectionRate.next
+                } else {
+                    // 4-8: NOT DETECTED!
+                    self.gameLog?.log("👍 evaded the probe")
+                    self.stats.probesEvaded = self.stats.probesEvaded + 1
+                }
+                
+                // discard the PROBE
+                self.engineCardStack.discard(card: newCard)
+                
+                // draw a replacement
+                newCard = self.engineCardStack.draw()
+            }
+        } while newCard.cardType == .probe
+        
+        return newCard
+    }
+    
     func performTurnAction(_ action: TurnAction) {
         switch action {
         case .pass:
@@ -277,7 +315,7 @@ extension Qniverse {
         self.playedEngineCards.append(card)
         
         // draw a replacement
-        let newCard = self.engineCardStack.draw()
+        let newCard = self.drawEngineCard()
         self.activeSpaceship.engineCards.insert(newCard)
         
         // figure out which planets to transition to
@@ -314,8 +352,8 @@ extension Qniverse {
         
         // quantum gates: When exchanging a card during the Navigate phase, draw two replacement cards, add one to your hand, and discard the other one.
         if self.activeSpaceship.quantumComponents.containsComponent(ofType: .quantumGates) {
-            let first = self.engineCardStack.draw()
-            let second = self.engineCardStack.draw()
+            let first = self.drawEngineCard()
+            let second = self.drawEngineCard()
             
             // strategy: pick the card that transitions us to the best next state... this assumes
             // that the other player will just exchange
@@ -354,7 +392,7 @@ extension Qniverse {
             
         } else {
             // draw a new card
-            let newCard = self.engineCardStack.draw()
+            let newCard = self.drawEngineCard()
             
             // put it in hand
             self.activeSpaceship.engineCards.insert(newCard)
@@ -605,7 +643,7 @@ extension Qniverse {
             }
         } else {
             while self.activeSpaceship.engineCards.count < 3 {
-                let card = self.engineCardStack.draw()
+                let card = self.drawEngineCard()
                 self.activeSpaceship.engineCards.insert(card)
                 self.gameLog?.log("☃️ dilation refrigerator: i don't have dilation refrigerator and fewer than 3 cards, drew \(card)")
             }
@@ -760,7 +798,7 @@ extension Qniverse {
         // draw three cards
         var mechanicCards: [EngineCard] = []
         for _ in 0..<3 {
-            mechanicCards.append(self.engineCardStack.draw())
+            mechanicCards.append(self.drawEngineCard())
         }
         
         // generate all permutations

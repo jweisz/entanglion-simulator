@@ -57,6 +57,11 @@ class Spaceship: NSObject {
         return bias
     }
     
+    /// Returns the bias when rolling the Probe die. This is always the same as `orbitalDefenseDieBias`.
+    var probeDieBias: Int {
+        return self.orbitalDefenseDieBias
+    }
+    
     init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
@@ -136,6 +141,8 @@ extension Spaceship {
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .centariousOne:
             switch card.cardType {
@@ -161,6 +168,8 @@ extension Spaceship {
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .superiousPlus:
             switch card.cardType {
@@ -175,6 +184,8 @@ extension Spaceship {
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .superiousMinus:
             switch card.cardType {
@@ -189,6 +200,8 @@ extension Spaceship {
             case .swap:
                 // flip the two ships
                 return (otherShipPlanet, self.currentPlanet)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionPhiPlus:
             switch card.cardType {
@@ -202,6 +215,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionPhiPlus, .entanglionPhiPlus)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionPhiMinus:
             switch card.cardType {
@@ -219,6 +234,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionPhiMinus, .entanglionPhiMinus)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionPsiPlus:
             switch card.cardType {
@@ -236,6 +253,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionPsiPlus, .entanglionPsiPlus)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionPsiMinus:
             switch card.cardType {
@@ -249,6 +268,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionPsiMinus, .entanglionPsiMinus)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionOmegaZero:
             switch card.cardType {
@@ -273,6 +294,8 @@ extension Spaceship {
                 }
             case .swap:
                 return (.entanglionOmegaThree, .entanglionOmegaThree)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionOmegaOne:
             switch card.cardType {
@@ -290,6 +313,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionOmegaOne, .entanglionOmegaOne)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionOmegaTwo:
             switch card.cardType {
@@ -310,6 +335,8 @@ extension Spaceship {
             case .swap:
                 // nothing happens
                 return (.entanglionOmegaTwo, .entanglionOmegaTwo)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         case .entanglionOmegaThree:
             switch card.cardType {
@@ -334,6 +361,8 @@ extension Spaceship {
                 }
             case .swap:
                 return (.entanglionOmegaZero, .entanglionOmegaZero)
+            case .probe:
+                fatalError("☠️ should not have a PROBE card to navigate with")
             }
         }
     }
