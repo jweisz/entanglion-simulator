@@ -262,12 +262,15 @@ extension Qniverse {
                 self.stats.probesEncountered = self.stats.probesEncountered + 1
                 
                 // roll the Probe die
-                let outcome = self.probeDie.roll()
+                let outcome = self.probeDie.roll(withBias: self.activeSpaceship.probeDieBias)
+                
+                // 0-3: DETECTED!
                 if outcome < 4 {
                     // detected!
                     self.gameLog?.log("👎 detected by the probe, increased detection rate to \(self.detectionRate.value)")
                     self.detectionRate = self.detectionRate.next
                 } else {
+                    // 4-8: NOT DETECTED!
                     self.gameLog?.log("👍 evaded the probe")
                     self.stats.probesEvaded = self.stats.probesEvaded + 1
                 }

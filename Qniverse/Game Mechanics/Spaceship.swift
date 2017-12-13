@@ -57,6 +57,11 @@ class Spaceship: NSObject {
         return bias
     }
     
+    /// Returns the bias when rolling the Probe die. This is always the same as `orbitalDefenseDieBias`.
+    var probeDieBias: Int {
+        return self.orbitalDefenseDieBias
+    }
+    
     init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
