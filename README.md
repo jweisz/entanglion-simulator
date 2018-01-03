@@ -1,2 +1,2 @@
-# qniverse
-Simulator for the Qniverse quantum board game
+# entanglion-simulator
+Simulator for the Entanglion quantum board game.
