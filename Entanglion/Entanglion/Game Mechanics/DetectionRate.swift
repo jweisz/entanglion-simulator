@@ -1,6 +1,6 @@
 //
 //  DetectionRate.swift
-//  Qniverse
+//  Entanglion
 //
 //  Created by Justin Weisz on 9/26/17.
 //  Copyright © 2017 IBM. All rights reserved.

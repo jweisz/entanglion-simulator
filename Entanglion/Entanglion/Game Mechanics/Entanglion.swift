@@ -1,6 +1,6 @@
 //
-//  Qniverse.swift
-//  Qniverse
+//  Entanglion.swift
+//  Entanglion
 //
 //  Created by Justin Weisz on 9/26/17.
 //  Copyright © 2017 IBM. All rights reserved.
@@ -10,7 +10,7 @@ import Foundation
 
 import GameplayKit
 
-class Qniverse: NSObject {
+class Entanglion: NSObject {
     var quantumComponentMap: QuantumComponentMap
     var detectionRate: DetectionRate = DetectionRate()
     var engineCardStack: EngineCardStack
@@ -29,7 +29,7 @@ class Qniverse: NSObject {
     var entanglionDie = EnganglionDie()
     var probeDie = ProbeDie()
     
-    var stats: QniverseStatistics = QniverseStatistics()
+    var stats: EntanglionStatistics = EntanglionStatistics()
     var gameLog: EventLogger?
     
     init(loggingWith logger: EventLogger? = nil) {
@@ -43,7 +43,7 @@ class Qniverse: NSObject {
             self.gameLog = ConsoleEventLogger()
         }
         
-        self.gameLog?.log("🚀 initializing new qniverse game")
+        self.gameLog?.log("🚀 initializing new entanglion game")
         
         // initial setup
         self.centariousDie.logger = gameLog
@@ -95,7 +95,7 @@ class Qniverse: NSObject {
         }
     }
     
-    required init(_ model: Qniverse) {
+    required init(_ model: Entanglion) {
         // make new dice so they don't show up as part of the game log
         self.centariousDie = CentariousDie()
         self.firstTurnDie = FirstTurnDie()
@@ -169,12 +169,12 @@ class Qniverse: NSObject {
     }
 }
 
-extension Qniverse {
+extension Entanglion {
     var stateLog: URL {
         guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
             fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
         }
-        let simulationDir = desktop.appendingPathComponent("qniverse_ai", isDirectory: true)
+        let simulationDir = desktop.appendingPathComponent("entanglion_ai", isDirectory: true)
         return simulationDir.appendingPathComponent("state_log.txt")
     }
     
@@ -201,7 +201,7 @@ extension Qniverse {
             """
             
             guard let data = logMessage.data(using: .utf8) else {
-                fatalError("☠️ could not encode qniverse state as unicode")
+                fatalError("☠️ could not encode entanglion state as unicode")
             }
             
             stateFile.seekToEndOfFile()
@@ -213,7 +213,7 @@ extension Qniverse {
     }
 }
 
-extension Qniverse {
+extension Entanglion {
     func isValid(action: TurnAction, for phase: TurnPhase) -> Bool {
         var valid = false
         switch phase {
@@ -357,21 +357,21 @@ extension Qniverse {
             
             // strategy: pick the card that transitions us to the best next state... this assumes
             // that the other player will just exchange
-            let chooseFirst = Qniverse(self)
+            let chooseFirst = Entanglion(self)
             let (firstA, firstB) = chooseFirst.activeSpaceship.transition(via: first, otherShipPlanet: chooseFirst.otherSpaceship.currentPlanet)
             chooseFirst.activeSpaceship.currentPlanet = firstA
             chooseFirst.otherSpaceship.currentPlanet = firstB
             
-            let chooseSecond = Qniverse(self)
+            let chooseSecond = Entanglion(self)
             let (secondA, secondB) = chooseSecond.activeSpaceship.transition(via: second, otherShipPlanet: chooseSecond.otherSpaceship.currentPlanet)
             chooseSecond.activeSpaceship.currentPlanet = secondA
             chooseSecond.otherSpaceship.currentPlanet = secondB
             
             guard let chooseFirstActivePlayer = chooseFirst.activePlayer else {
-                fatalError("☠️ unknown active player in Qniverse clone instance")
+                fatalError("☠️ unknown active player in Entanglion clone instance")
             }
             guard let chooseSecondActivePlayer = chooseSecond.activePlayer else {
-                fatalError("☠️ unknown active player in Qniverse clone instance")
+                fatalError("☠️ unknown active player in Entanglion clone instance")
             }
             
             let chooseFirstScore = chooseFirst.score(for: chooseFirstActivePlayer)
@@ -667,7 +667,7 @@ extension Qniverse {
     }
 }
 
-extension Qniverse {
+extension Entanglion {
     /// Bennett: Keep this card in your hand until you wish to play it. When you play this card, give one quantum component to or receive one quantum component from the other spaceship.
     func performBennett() {
         enum BennettAction {
@@ -693,20 +693,20 @@ extension Qniverse {
         
         // figure out which leads to the more desirable state
         for (i, action) in actions.enumerated() {
-            let qniverse = Qniverse(self)
+            let entanglion = Entanglion(self)
             switch action {
             case .give(let component):
-                qniverse.activeSpaceship.quantumComponents.remove(component)
-                qniverse.otherSpaceship.quantumComponents.insert(component)
+                entanglion.activeSpaceship.quantumComponents.remove(component)
+                entanglion.otherSpaceship.quantumComponents.insert(component)
             case .take(let component):
-                qniverse.activeSpaceship.quantumComponents.insert(component)
-                qniverse.otherSpaceship.quantumComponents.remove(component)
+                entanglion.activeSpaceship.quantumComponents.insert(component)
+                entanglion.otherSpaceship.quantumComponents.remove(component)
             }
             
-            guard let activePlayer = qniverse.activePlayer else {
-                fatalError("☠️ unknown active plaeyr in Qniverse clone instance")
+            guard let activePlayer = entanglion.activePlayer else {
+                fatalError("☠️ unknown active plaeyr in Entanglion clone instance")
             }
-            scores[i] = qniverse.score(for: activePlayer)
+            scores[i] = entanglion.score(for: activePlayer)
         }
         
         let sorted = Array(scores).sorted { $0.1 > $1.1 }
@@ -807,22 +807,22 @@ extension Qniverse {
         // generate all next game states by playing the first two engine cards in each permutation
         var scores: [Int: Int] = [:]
         for (i, permutation) in permutations.enumerated() {
-            let qniverse = Qniverse(self)
+            let entanglion = Entanglion(self)
             let firstCard = permutation[0]
             let secondCard = permutation[1]
             
             // make the transitions with the first two cards
             for card in [firstCard, secondCard] {
-                let (newPlanetA, newPlanetB) = qniverse.activeSpaceship.transition(via: card, otherShipPlanet: qniverse.otherSpaceship.currentPlanet)
-                qniverse.activeSpaceship.currentPlanet = newPlanetA
-                qniverse.otherSpaceship.currentPlanet = newPlanetB
+                let (newPlanetA, newPlanetB) = entanglion.activeSpaceship.transition(via: card, otherShipPlanet: entanglion.otherSpaceship.currentPlanet)
+                entanglion.activeSpaceship.currentPlanet = newPlanetA
+                entanglion.otherSpaceship.currentPlanet = newPlanetB
             }
             
             // track the score
-            guard let activePlayer = qniverse.activePlayer else {
-                fatalError("☠️ unknown active player in Qniverse clone instance")
+            guard let activePlayer = entanglion.activePlayer else {
+                fatalError("☠️ unknown active player in Entanglion clone instance")
             }
-            scores[i] = qniverse.score(for: activePlayer)
+            scores[i] = entanglion.score(for: activePlayer)
         }
         
         // pull out the permutation that had the best score
@@ -874,7 +874,7 @@ extension Qniverse {
 
 // MARK: NSCopying
 
-extension Qniverse: NSCopying {
+extension Entanglion: NSCopying {
     func copy(with zone: NSZone? = nil) -> Any {
         return type(of:self).init(self)
     }
@@ -882,7 +882,7 @@ extension Qniverse: NSCopying {
 
 // MARK: GKGameModel
 
-extension Qniverse: GKGameModel {
+extension Entanglion: GKGameModel {
     var players: [GKGameModelPlayer]? {
         return [self.rubicon, self.mercurial]
     }
@@ -910,8 +910,8 @@ extension Qniverse: GKGameModel {
     }
     
     func setGameModel(_ gameModel: GKGameModel) {
-        guard let gameModel = gameModel as? Qniverse else {
-            fatalError("☠️ GKGameModel isn't of type Qniverse")
+        guard let gameModel = gameModel as? Entanglion else {
+            fatalError("☠️ GKGameModel isn't of type Entanglion")
         }
         
         // no need to copy the dice, new dice have already been minted
@@ -1259,7 +1259,7 @@ extension Qniverse: GKGameModel {
         
         // score!
         let score: Double = (alpha0 * QC) + (alpha1 * QCR) + (alpha2 * DR) + (alpha3 * CP) + (alpha4 * EC) + (alpha5 * CC) + (alpha6 * CS) + (alpha7 * SS) + (alpha8 * EE)
-        var explanation = "(\(alpha0) * \(QC)[QC]) + (\(alpha1) * \(QCR)[QCR]) + (\(alpha2) * \(DR)[DR]) + (\(alpha3) * \(CP)[CP]) + (\(alpha4) * \(EC)[EC]) + (\(alpha5) * \(CC)[CC]) + (\(alpha6) * \(CS)[CS]) + (\(alpha7) * \(SS)[SS]) + (\(alpha8) * \(EE)[EE]"
+//        var explanation = "(\(alpha0) * \(QC)[QC]) + (\(alpha1) * \(QCR)[QCR]) + (\(alpha2) * \(DR)[DR]) + (\(alpha3) * \(CP)[CP]) + (\(alpha4) * \(EC)[EC]) + (\(alpha5) * \(CC)[CC]) + (\(alpha6) * \(CS)[CS]) + (\(alpha7) * \(SS)[SS]) + (\(alpha8) * \(EE)[EE]"
         
         // multiply by 100 to capture some additional decimal places
         var intScore = Int((score * 100).rounded())
@@ -1267,10 +1267,10 @@ extension Qniverse: GKGameModel {
         // clip to the limits
         if intScore > GKGameModelMaxScore {
             intScore = GKGameModelMaxScore
-            explanation = "GKGameModelMaxScore"
+//            explanation = "GKGameModelMaxScore"
         } else if intScore < GKGameModelMinScore {
             intScore = GKGameModelMinScore
-            explanation = "GKGameModelMinScore"
+//            explanation = "GKGameModelMinScore"
         }
         
 //        self.logStateEvaluation(to: self.stateLog, score: intScore, explanation: explanation)

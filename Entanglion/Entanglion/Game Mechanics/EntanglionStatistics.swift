@@ -1,6 +1,6 @@
 //
-//  QniverseStatistics.swift
-//  Qniverse
+//  EntanglionStatistics.swift
+//  Entanglion
 //
 //  Created by Justin Weisz on 10/20/17.
 //  Copyright © 2017 IBM. All rights reserved.
@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct QniverseStatistics {
+struct EntanglionStatistics {
     // overall stats
     var turnCounter: Int = 0
     var isWin: Bool = false
@@ -59,7 +59,7 @@ struct QniverseStatistics {
     }
 }
 
-extension QniverseStatistics: CustomStringConvertible {
+extension EntanglionStatistics: CustomStringConvertible {
     public var description: String {
         let emoji = self.isWin ? "😝" : "😢"
         let winLoss = self.isWin ? "WIN" : "LOSS"
@@ -106,7 +106,7 @@ Game Duration
     }
 }
 
-extension QniverseStatistics {
+extension EntanglionStatistics {
     public static let csvFields: [String] = [
         "turnCounter",
         "isWin",
@@ -145,7 +145,7 @@ extension QniverseStatistics {
     ]
     
     public static var csvHeader: String {
-        return QniverseStatistics.csvFields.joined(separator: ",")
+        return EntanglionStatistics.csvFields.joined(separator: ",")
     }
     
     public var csvDescription: String {

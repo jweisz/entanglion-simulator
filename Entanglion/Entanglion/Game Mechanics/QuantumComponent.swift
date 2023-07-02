@@ -1,6 +1,6 @@
 //
 //  QuantumComponent.swift
-//  Qniverse
+//  Entanglion
 //
 //  Created by Justin Weisz on 9/26/17.
 //  Copyright © 2017 IBM. All rights reserved.
@@ -29,8 +29,12 @@ struct QuantumComponent {
 }
 
 extension QuantumComponent: Hashable {
-    var hashValue: Int {
-        return self.uuid.hashValue
+//    var hashValue: Int {
+//        return self.uuid.hashValue
+//    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(self.uuid)
     }
     
     static func ==(lhs: QuantumComponent, rhs: QuantumComponent) -> Bool {

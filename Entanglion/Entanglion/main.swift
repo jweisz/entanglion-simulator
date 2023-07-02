@@ -1,6 +1,6 @@
 //
 //  main.swift
-//  Qniverse
+//  Entanglion
 //
 //  Created by Justin Weisz on 9/26/17.
 //  Copyright © 2017 IBM. All rights reserved.
@@ -32,7 +32,7 @@ func simulateAIGames(n: Int, loggingInDirectory dir: URL) {
     do {
         try "".write(to: statsURL, atomically: true, encoding: .utf8)
         let statsFile = try FileHandle(forWritingTo: statsURL)
-        let header = "gameId,\(QniverseStatistics.csvHeader)\n"
+        let header = "gameId,\(EntanglionStatistics.csvHeader)\n"
         guard let data = header.data(using: .utf8) else {
             fatalError("☠️ unable to write CSV header for stats file")
         }
@@ -91,8 +91,8 @@ func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL
 }
 
 @discardableResult
-func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> QniverseStatistics {
-    let game = Qniverse(loggingWith: logger)
+func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> EntanglionStatistics {
+    let game = Entanglion(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
     let strategist = GKMinmaxStrategist()
@@ -205,8 +205,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     return game.stats
 }
 
-func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> QniverseStatistics {
-    let game = Qniverse(loggingWith: logger)
+func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> EntanglionStatistics {
+    let game = Entanglion(loggingWith: logger)
     
     var gameOver = false
     while !gameOver {
@@ -294,5 +294,5 @@ print("🤖 running \(n) AI simulations…")
 guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
     fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
 }
-let simulationDir = desktop.appendingPathComponent("qniverse_ai", isDirectory: true)
+let simulationDir = desktop.appendingPathComponent("entanglion_ai", isDirectory: true)
 simulateAIGames(n: n, loggingInDirectory: simulationDir)

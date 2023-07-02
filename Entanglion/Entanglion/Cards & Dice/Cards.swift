@@ -1,6 +1,6 @@
 //
 //  Cards.swift
-//  Qniverse
+//  Entanglion
 //
 //  Created by Justin Weisz on 9/26/17.
 //  Copyright © 2017 IBM. All rights reserved.
@@ -81,8 +81,12 @@ struct EngineCard: Card {
 }
 
 extension EngineCard: Hashable {
-    var hashValue: Int {
-        return self.uuid.hashValue
+//    var hashValue: Int {
+//        return self.uuid.hashValue
+//    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(self.uuid)
     }
     
     static func ==(lhs: EngineCard, rhs: EngineCard) -> Bool {
@@ -177,8 +181,12 @@ extension EventCard {
 }
 
 extension EventCard: Hashable {
-    var hashValue: Int {
-        return self.uuid.hashValue
+//    var hashValue: Int {
+//        return self.uuid.hashValue
+//    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(self.uuid)
     }
     
     static func ==(lhs: EventCard, rhs: EventCard) -> Bool {
@@ -235,7 +243,7 @@ struct EventCardStack: CardStack {
         self.discardPile.removeAll()
         
         // remove quantum shuffle if it's in there
-        if let index = self.cards.index(of: self.shuffleCard) {
+        if let index = self.cards.firstIndex(of: self.shuffleCard) {
             self.cards.remove(at: index)
         }
         
