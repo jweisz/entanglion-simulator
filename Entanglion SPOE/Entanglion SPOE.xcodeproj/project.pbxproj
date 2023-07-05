@@ -11,17 +11,21 @@
 		CCEBD3282A5245E10088886D /* EventLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31A2A5245E10088886D /* EventLogger.swift */; };
 		CCEBD3292A5245E10088886D /* CollectionExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31B2A5245E10088886D /* CollectionExtensions.swift */; };
 		CCEBD32A2A5245E10088886D /* Turn.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31D2A5245E10088886D /* Turn.swift */; };
-		CCEBD32B2A5245E10088886D /* Entanglion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31E2A5245E10088886D /* Entanglion.swift */; };
+		CCEBD32B2A5245E10088886D /* EntanglionSPOE.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31E2A5245E10088886D /* EntanglionSPOE.swift */; };
 		CCEBD32C2A5245E10088886D /* PlanetaryDepotMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31F2A5245E10088886D /* PlanetaryDepotMap.swift */; };
-		CCEBD32D2A5245E10088886D /* EntanglionStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3202A5245E10088886D /* EntanglionStatistics.swift */; };
+		CCEBD32D2A5245E10088886D /* GameStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3202A5245E10088886D /* GameStatistics.swift */; };
 		CCEBD32E2A5245E10088886D /* Planet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3212A5245E10088886D /* Planet.swift */; };
 		CCEBD32F2A5245E10088886D /* QuantumComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3222A5245E10088886D /* QuantumComponent.swift */; };
-		CCEBD3302A5245E10088886D /* Spaceship.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3232A5245E10088886D /* Spaceship.swift */; };
+		CCEBD3302A5245E10088886D /* Team.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3232A5245E10088886D /* Team.swift */; };
 		CCEBD3322A5245E10088886D /* Dice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3262A5245E10088886D /* Dice.swift */; };
 		CCEBD3332A5245E10088886D /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3272A5245E10088886D /* Cards.swift */; };
-		CCEBD3372A524F7A0088886D /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3362A524F7A0088886D /* Resource.swift */; };
+		CCEBD3372A524F7A0088886D /* ResourceStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3362A524F7A0088886D /* ResourceStack.swift */; };
 		CCEBD3392A5251750088886D /* PirateOutpost.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3382A5251750088886D /* PirateOutpost.swift */; };
 		CCEBD33B2A52581B0088886D /* PlanetaryDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33A2A52581B0088886D /* PlanetaryDepot.swift */; };
+		CCEBD33D2A55B36E0088886D /* Spaceship.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33C2A55B36E0088886D /* Spaceship.swift */; };
+		CCEBD33F2A55C2740088886D /* PlanetaryResourceMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */; };
+		CCEBD3412A55C8D50088886D /* EngineCardTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */; };
+		CCEBD3442A55D3800088886D /* QuantumDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3432A55D3800088886D /* QuantumDepot.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -42,17 +46,21 @@
 		CCEBD31A2A5245E10088886D /* EventLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventLogger.swift; sourceTree = "<group>"; };
 		CCEBD31B2A5245E10088886D /* CollectionExtensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CollectionExtensions.swift; sourceTree = "<group>"; };
 		CCEBD31D2A5245E10088886D /* Turn.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Turn.swift; sourceTree = "<group>"; };
-		CCEBD31E2A5245E10088886D /* Entanglion.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Entanglion.swift; sourceTree = "<group>"; };
+		CCEBD31E2A5245E10088886D /* EntanglionSPOE.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EntanglionSPOE.swift; sourceTree = "<group>"; };
 		CCEBD31F2A5245E10088886D /* PlanetaryDepotMap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PlanetaryDepotMap.swift; sourceTree = "<group>"; };
-		CCEBD3202A5245E10088886D /* EntanglionStatistics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EntanglionStatistics.swift; sourceTree = "<group>"; };
+		CCEBD3202A5245E10088886D /* GameStatistics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameStatistics.swift; sourceTree = "<group>"; };
 		CCEBD3212A5245E10088886D /* Planet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Planet.swift; sourceTree = "<group>"; };
 		CCEBD3222A5245E10088886D /* QuantumComponent.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QuantumComponent.swift; sourceTree = "<group>"; };
-		CCEBD3232A5245E10088886D /* Spaceship.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Spaceship.swift; sourceTree = "<group>"; };
+		CCEBD3232A5245E10088886D /* Team.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Team.swift; sourceTree = "<group>"; };
 		CCEBD3262A5245E10088886D /* Dice.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Dice.swift; sourceTree = "<group>"; };
 		CCEBD3272A5245E10088886D /* Cards.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
-		CCEBD3362A524F7A0088886D /* Resource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resource.swift; sourceTree = "<group>"; };
+		CCEBD3362A524F7A0088886D /* ResourceStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceStack.swift; sourceTree = "<group>"; };
 		CCEBD3382A5251750088886D /* PirateOutpost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PirateOutpost.swift; sourceTree = "<group>"; };
 		CCEBD33A2A52581B0088886D /* PlanetaryDepot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetaryDepot.swift; sourceTree = "<group>"; };
+		CCEBD33C2A55B36E0088886D /* Spaceship.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spaceship.swift; sourceTree = "<group>"; };
+		CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetaryResourceMap.swift; sourceTree = "<group>"; };
+		CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineCardTrack.swift; sourceTree = "<group>"; };
+		CCEBD3432A55D3800088886D /* QuantumDepot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumDepot.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +95,7 @@
 			children = (
 				CCEBD3122A52459F0088886D /* main.swift */,
 				CCEBD3252A5245E10088886D /* Cards & Dice */,
+				CCEBD3422A55C9090088886D /* Game Components */,
 				CCEBD31C2A5245E10088886D /* Game Mechanics */,
 				CCEBD3192A5245E10088886D /* Utility */,
 			);
@@ -105,16 +114,8 @@
 		CCEBD31C2A5245E10088886D /* Game Mechanics */ = {
 			isa = PBXGroup;
 			children = (
-				CCEBD31E2A5245E10088886D /* Entanglion.swift */,
-				CCEBD3202A5245E10088886D /* EntanglionStatistics.swift */,
-				CCEBD3382A5251750088886D /* PirateOutpost.swift */,
-				CCEBD3212A5245E10088886D /* Planet.swift */,
-				CCEBD33A2A52581B0088886D /* PlanetaryDepot.swift */,
-				CCEBD3222A5245E10088886D /* QuantumComponent.swift */,
-				CCEBD31F2A5245E10088886D /* PlanetaryDepotMap.swift */,
-				CCEBD3362A524F7A0088886D /* Resource.swift */,
-				CCEBD3232A5245E10088886D /* Spaceship.swift */,
-				CCEBD31D2A5245E10088886D /* Turn.swift */,
+				CCEBD31E2A5245E10088886D /* EntanglionSPOE.swift */,
+				CCEBD3202A5245E10088886D /* GameStatistics.swift */,
 			);
 			path = "Game Mechanics";
 			sourceTree = "<group>";
@@ -126,6 +127,25 @@
 				CCEBD3262A5245E10088886D /* Dice.swift */,
 			);
 			path = "Cards & Dice";
+			sourceTree = "<group>";
+		};
+		CCEBD3422A55C9090088886D /* Game Components */ = {
+			isa = PBXGroup;
+			children = (
+				CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */,
+				CCEBD3382A5251750088886D /* PirateOutpost.swift */,
+				CCEBD3212A5245E10088886D /* Planet.swift */,
+				CCEBD33A2A52581B0088886D /* PlanetaryDepot.swift */,
+				CCEBD31F2A5245E10088886D /* PlanetaryDepotMap.swift */,
+				CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */,
+				CCEBD3222A5245E10088886D /* QuantumComponent.swift */,
+				CCEBD3432A55D3800088886D /* QuantumDepot.swift */,
+				CCEBD3362A524F7A0088886D /* ResourceStack.swift */,
+				CCEBD33C2A55B36E0088886D /* Spaceship.swift */,
+				CCEBD3232A5245E10088886D /* Team.swift */,
+				CCEBD31D2A5245E10088886D /* Turn.swift */,
+			);
+			path = "Game Components";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -188,19 +208,23 @@
 			files = (
 				CCEBD32C2A5245E10088886D /* PlanetaryDepotMap.swift in Sources */,
 				CCEBD3332A5245E10088886D /* Cards.swift in Sources */,
+				CCEBD33F2A55C2740088886D /* PlanetaryResourceMap.swift in Sources */,
 				CCEBD3282A5245E10088886D /* EventLogger.swift in Sources */,
 				CCEBD3392A5251750088886D /* PirateOutpost.swift in Sources */,
 				CCEBD32F2A5245E10088886D /* QuantumComponent.swift in Sources */,
 				CCEBD3292A5245E10088886D /* CollectionExtensions.swift in Sources */,
-				CCEBD3302A5245E10088886D /* Spaceship.swift in Sources */,
+				CCEBD3302A5245E10088886D /* Team.swift in Sources */,
 				CCEBD32E2A5245E10088886D /* Planet.swift in Sources */,
-				CCEBD32B2A5245E10088886D /* Entanglion.swift in Sources */,
+				CCEBD3442A55D3800088886D /* QuantumDepot.swift in Sources */,
+				CCEBD32B2A5245E10088886D /* EntanglionSPOE.swift in Sources */,
 				CCEBD32A2A5245E10088886D /* Turn.swift in Sources */,
+				CCEBD33D2A55B36E0088886D /* Spaceship.swift in Sources */,
 				CCEBD3132A52459F0088886D /* main.swift in Sources */,
 				CCEBD3322A5245E10088886D /* Dice.swift in Sources */,
 				CCEBD33B2A52581B0088886D /* PlanetaryDepot.swift in Sources */,
-				CCEBD3372A524F7A0088886D /* Resource.swift in Sources */,
-				CCEBD32D2A5245E10088886D /* EntanglionStatistics.swift in Sources */,
+				CCEBD3372A524F7A0088886D /* ResourceStack.swift in Sources */,
+				CCEBD32D2A5245E10088886D /* GameStatistics.swift in Sources */,
+				CCEBD3412A55C8D50088886D /* EngineCardTrack.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

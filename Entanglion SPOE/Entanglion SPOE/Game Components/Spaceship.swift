@@ -1,35 +1,36 @@
 //
 //  Spaceship.swift
-//  Entanglion
+//  Entanglion SPOE
 //
-//  Created by Justin Weisz on 9/26/17.
-//  Copyright © 2017 IBM. All rights reserved.
+//  Created by Justin Weisz on 7/5/23.
+//  Copyright © 2023 IBM. All rights reserved.
 //
 
 import Foundation
 
-import GameplayKit
-
-class Spaceship: NSObject {
+struct Spaceship {
     enum Color: String {
         case red
         case blue
+        case yellow
+        case green
     }
     
+    let uuid = UUID()
     var color: Color
     var currentPlanet: Planet
-    var engineCards: Set<EngineCard> = []
-    var mechanicCards: Set<EngineCard> = []
-    var eventCards: Set<EventCard> = []
-    var quantumComponents: Set<QuantumComponent> = []
     
-    /// Returns the name of this spaceship: Rubicon or Mercurial
+    /// Returns the name of this spaceship
     var name: String {
         switch self.color {
         case .red:
             return "Rubicon"
         case .blue:
             return "Mercurial"
+        case .yellow:
+            return "Yearling"
+        case .green:
+            return "Grenada"
         }
     }
     
@@ -38,81 +39,29 @@ class Spaceship: NSObject {
         return self.currentPlanet.galaxy
     }
     
-    /// Returns the bias when rolling the Orbital Defense die. For example, when in possession
-    /// of (only) quantum error correction, the bias is 1, which increases the value of the
-    /// roll by 1.
-    var orbitalDefenseDieBias: Int {
-        var bias = 0
-        
-        // quantum error correction: Add 1 to your roll when rolling the Orbital Defense die.
-        if self.quantumComponents.containsComponent(ofType: .quantumErrorCorrection) {
-            bias = bias + 1
-        }
-        
-        // control infrastructure: The microwave radiation emitted by the control infrastructure makes it easier for your ship to be detected during retrieval missions. Subtract 1 from your roll when rolling the Orbital Defense die.
-        if self.quantumComponents.containsComponent(ofType: .controlInfrastructure) {
-            bias = bias - 1
-        }
-        
-        return bias
-    }
-    
-    /// Returns the bias when rolling the Probe die. This is always the same as `orbitalDefenseDieBias`.
-    var probeDieBias: Int {
-        return self.orbitalDefenseDieBias
-    }
-    
     init(color: Color, onPlanet planet: Planet) {
         self.color = color
         
         // choose a random planet in Centarious
         self.currentPlanet = planet
     }
-    
-    required init(_ model: Spaceship) {
-        self.color = model.color
-        self.currentPlanet = model.currentPlanet
-        self.engineCards = model.engineCards
-        self.mechanicCards = model.mechanicCards
-        self.eventCards = model.eventCards
-        self.quantumComponents = model.quantumComponents
-        
-        super.init()
+}
+
+extension Spaceship: Hashable {
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(self.uuid)
     }
     
-    override public var description: String {
-        var description = "\(self.name)\n\tCurrent planet: \(self.currentPlanet)\n\tEngine cards: \(self.engineCards)\n\tQuantum components: \(self.quantumComponents)\n\tEvent cards: \(self.eventCards)"
-        
-        if self.mechanicCards.count > 0 {
-            description = description + "\n\tI have mechanic cards: \(self.mechanicCards)"
-        }
-        
-        return description
+    static func ==(lhs: Spaceship, rhs: Spaceship) -> Bool {
+        return lhs.uuid == rhs.uuid
     }
 }
 
-// MARK: - GKGameModelPlayer
-
-extension Spaceship: GKGameModelPlayer {
-    var playerId: Int {
-        switch self.color {
-        case .red:
-            return 0
-        case .blue:
-            return 1
-        }
+extension Spaceship: CustomStringConvertible {
+    public var description: String {
+        return self.name
     }
 }
-
-// MARK: NSCopying
-
-extension Spaceship: NSCopying {
-    func copy(with zone: NSZone? = nil) -> Any {
-        return type(of:self).init(self)
-    }
-}
-
-// MARK: - Planet Transitions
 
 extension Spaceship {
     func transition(via card: EngineCard, otherShipPlanet: Planet) -> (Planet, Planet) {
@@ -364,6 +313,21 @@ extension Spaceship {
             case .probe:
                 fatalError("☠️ should not have a PROBE card to navigate with")
             }
+        }
+    }
+}
+
+extension Spaceship.Color {
+    var emoji: String {
+        switch self {
+        case .red:
+            return "🔴"
+        case .blue:
+            return "🔵"
+        case .yellow:
+            return "🟡"
+        case .green:
+            return "🟢"
         }
     }
 }

@@ -1,9 +1,9 @@
 //
 //  Cards.swift
-//  Entanglion
+//  Entanglion SPOE
 //
-//  Created by Justin Weisz on 9/26/17.
-//  Copyright © 2017 IBM. All rights reserved.
+//  Created by Justin Weisz on 7/5/23.
+//  Copyright © 2023 IBM. All rights reserved.
 //
 
 import Foundation
@@ -128,11 +128,11 @@ struct EngineCardStack: CardStack {
             self.cards.append(EngineCard(.swap))
         }
         
+        // 1 PROBE
+        self.cards.append(EngineCard(.probe))
+        
         // shuffle
         self.shuffle()
-        
-        // insert PROBE at the end
-        self.cards.append(EngineCard(.probe))
     }
     
     init(withLogger logger: EventLogger?) {

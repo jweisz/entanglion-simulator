@@ -1,9 +1,9 @@
 //
 //  Planet.swift
-//  Entanglion
+//  Entanglion SPOE
 //
-//  Created by Justin Weisz on 9/26/17.
-//  Copyright © 2017 IBM. All rights reserved.
+//  Created by Justin Weisz on 7/5/23.
+//  Copyright © 2023 IBM. All rights reserved.
 //
 
 import Foundation

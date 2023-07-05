@@ -2,7 +2,7 @@
 //  main.swift
 //  Entanglion SPOE
 //
-//  Created by Justin Weisz on 6/2/23.
+//  Created by Justin Weisz on 7/5/23.
 //  Copyright © 2023 IBM. All rights reserved.
 //
 
@@ -32,7 +32,7 @@ func simulateAIGames(n: Int, loggingInDirectory dir: URL) {
     do {
         try "".write(to: statsURL, atomically: true, encoding: .utf8)
         let statsFile = try FileHandle(forWritingTo: statsURL)
-        let header = "gameId,\(EntanglionStatistics.csvHeader)\n"
+        let header = "gameId,\(GameStatistics.csvHeader)\n"
         guard let data = header.data(using: .utf8) else {
             fatalError("☠️ unable to write CSV header for stats file")
         }
@@ -91,7 +91,7 @@ func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL
 }
 
 @discardableResult
-func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> EntanglionStatistics {
+func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> GameStatistics {
     let game = Entanglion(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
@@ -205,7 +205,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     return game.stats
 }
 
-func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> EntanglionStatistics {
+func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStatistics {
     let game = Entanglion(loggingWith: logger)
     
     var gameOver = false
