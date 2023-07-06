@@ -22,6 +22,7 @@ class Team: NSObject {
     var engineCards: Set<EngineCard> = []
     var probeCard: EngineCard = EngineCard(.probe)
     var resources: ResourceStack = ResourceStack()
+    var resourceLimit: Int = 6
     var eventCards: Set<QuantumEventCard> = []
     var pirateCards: Set<PirateCard> = []
     var quantumComponents: Set<QuantumComponent> = []
@@ -79,10 +80,10 @@ class Team: NSObject {
     
     override public var description: String {
         var description = """
-Team \(self.name)
+\(self.emoji) Team \(self.name)
     \(self.shipOne.name) is on \(self.shipOne.currentPlanet)
     \(self.shipTwo.name) is on \(self.shipTwo.currentPlanet)
-    Engine cards: \(self.engineCards) [\(self.probeCard == nil ? "probe in play" : "probe in hand")]
+    Engine cards: \(self.engineCards)
     Resources: \(self.resources)
     Event cards: \(self.eventCards)
     Pirate cards: \(self.pirateCards)
@@ -128,6 +129,49 @@ extension Team {
             return self.shipTwo.transition(via: card, otherShipPlanet: self.shipOne.currentPlanet)
         } else {
             fatalError("☠️ attempted transition for ship \(ship) that isn't on this team:\n\(self)")
+        }
+    }
+}
+
+// MARK: - Resource Management
+
+extension Team {
+    func acquireResources(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) {
+        if self.resources.count + rhs.count <= self.resourceLimit {
+            self.resources.receive(amount: rhs)
+        } else {
+            // oh boy, what to take? figure out what's in the quantum depot
+            // and how close we are to each item
+            var componentResourcesNeeded: [QuantumComponent : ResourceStack] = [:]
+            for c in depot.quantumComponents {
+                componentResourcesNeeded[c] = self.resources - c.resourceCost
+            }
+            let sortedComponentResourcesNeeded = componentResourcesNeeded.sorted { $0.value.count < $1.value.count }
+            if let cheapestComponent = sortedComponentResourcesNeeded.first {
+                // the swift gorp is strong :)
+                // essentially, figure out which quantum component we are closest to buying
+                // and which resources we would need to buy it to determine which priorities we should
+                // take the resources in
+                let cheapestResources = cheapestComponent.1
+                let resourcesNeeded = self.resources - cheapestResources
+                var resourcePriorities: [ResourceStack.ResourceType : Int] = [:]
+                resourcePriorities[.copper] = resourcesNeeded.copper
+                resourcePriorities[.he3] = resourcesNeeded.he3
+                resourcePriorities[.niodium] = resourcesNeeded.niodium
+                let sortedResourcePriorities = resourcePriorities.sorted { $0.value < $1.value }.map { $0.0 }
+                self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: sortedResourcePriorities)
+            } else {
+                // i guess there isn't a free component available? then just take the most valuable
+                self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: [.niodium, .he3, .copper])
+            }
+        }
+    }
+    
+    func hirePirate(pirate: PirateCard) {
+        if self.pirateCards.count < 3 {
+            self.pirateCards.insert(pirate)
+        } else {
+            // TBD space a pirate?
         }
     }
 }

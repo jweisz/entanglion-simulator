@@ -9,46 +9,66 @@
 import Foundation
 
 struct PirateOutpost {
-    enum OutpostType: CaseIterable {
-        case alpha
-        case omega
-    }
-    
     let uuid = UUID()
     
-    let numSlots: Int
-    var outpostType: OutpostType = .alpha
-    var pirates: Set<PirateCard> = []
+    var alphaPirates: Set<PirateCard> = []
+    var omegaPirates: Set<PirateCard> = []
     
     var logger: EventLogger?
     
     init() {
-        self.numSlots = 3
-    }
-    
-    init(withMaxSlots max: Int) {
-        self.numSlots = max
+        var pirates: [PirateCard] = []
+        for p in PirateCard.CardType.allCases {
+            pirates.append(PirateCard(p))
+        }
+        pirates.shuffle()
+        
+        for i in 0..<pirates.count {
+            let pirate = pirates[i]
+            if i % 2 == 0 {
+                self.alphaPirates.insert(pirate)
+            } else {
+                self.omegaPirates.insert(pirate)
+            }
+        }
     }
     
     init(withLogger logger: EventLogger?) {
         self.init()
         self.logger = logger
     }
-    
-    init(withLogger logger: EventLogger?, andMaxSlots maxSlots: Int) {
-        self.init(withMaxSlots: maxSlots)
-        self.logger = logger
-    }
-    
-    mutating func embark(pirate p: PirateCard) {
-        if self.pirates.count > self.numSlots {
-            self.logger?.log("⚠️ attempted to add a pirate to \(self.outpostType) when all \(self.numSlots) slots were filled!")
-        } else {
-            self.pirates.insert(p)
+}
+
+extension PirateOutpost {
+    func pirates(at outpost: PlanetaryDepot.DepotType) -> Set<PirateCard> {
+        switch outpost {
+        case .outpostAlpha:
+            return alphaPirates
+        case .outpostOmega:
+            return omegaPirates
+        default:
+            return []
         }
     }
     
-    mutating func disembark(pirate p: PirateCard) -> PirateCard? {
-        return self.pirates.remove(p)
+    @discardableResult mutating func disembark(pirate p: PirateCard, from outpost: PlanetaryDepot.DepotType) -> PirateCard? {
+        switch outpost {
+        case .outpostAlpha:
+            return self.alphaPirates.remove(p)
+        case .outpostOmega:
+            return self.omegaPirates.remove(p)
+        default:
+            return nil
+        }
+    }
+    
+    @discardableResult mutating func disembark(pirate p: PirateCard) -> PirateCard? {
+        if self.alphaPirates.contains(p) {
+            return self.disembark(pirate: p, from: PlanetaryDepot.DepotType.outpostAlpha)
+        } else if self.omegaPirates.contains(p) {
+            return self.disembark(pirate: p, from:  PlanetaryDepot.DepotType.outpostOmega)
+        } else {
+            return nil
+        }
     }
 }

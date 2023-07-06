@@ -48,18 +48,24 @@ import Foundation
 // MARK: - ResourceStack
 
 struct ResourceStack {
-    let uuid = UUID()
+    enum ResourceType {
+        case copper
+        case he3
+        case niodium
+    }
     
-    var resourceLimit: Int
+    let uuid = UUID()
     
     var copper: Int = 0
     var he3: Int = 0
     var niodium: Int = 0
     
-    init(withLimit limit: Int) {
-        self.resourceLimit = limit
+    var count: Int {
+        return self.copper + self.he3 + self.niodium
     }
-    
+}
+
+extension ResourceStack {
     func satisfies(cost c: ResourceStack) -> Bool {
         return self.copper >= c.copper &&
                self.he3 >= c.he3 &&
@@ -78,10 +84,41 @@ struct ResourceStack {
         return true
     }
     
-    mutating func receive(amount a: ResourceStack) {
-        // take as much as we can up to the limit
-        // TBD actually we need to let the AI player figure out which resources they want to take
-        // so this logic may need to be pushed into Team
+    mutating func receive(amount rhs: ResourceStack) {
+        self.copper = self.copper + rhs.copper
+        self.he3 = self.he3 + rhs.he3
+        self.niodium = self.niodium + rhs.niodium
+    }
+    
+    mutating func saturatingReceive(amount rhs: ResourceStack, toLimit limit: Int, withPriorities priorities: [ResourceType]) {
+        // take it all
+        if self.count + rhs.count < limit {
+            self.receive(amount: rhs)
+        } else {
+            // take as much as we can subject to the priorities
+            var numToTake = limit - self.count
+            while numToTake > 0 {
+                for r in priorities {
+                    switch r {
+                    case .copper:
+                        let take = min(numToTake, rhs.copper)
+                        self.copper = self.copper + take
+                        numToTake = numToTake - take
+                        break
+                    case .he3:
+                        let take = min(numToTake, rhs.he3)
+                        self.he3 = self.he3 + take
+                        numToTake = numToTake - take
+                        break
+                    case .niodium:
+                        let take = min(numToTake, rhs.he3)
+                        self.he3 = self.he3 + take
+                        numToTake = numToTake - take
+                        break
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -98,5 +135,15 @@ extension ResourceStack: Hashable {
 extension ResourceStack: CustomStringConvertible {
     public var description: String {
         return "Resource stack with \(self.copper) copper, \(self.he3) He3, \(self.niodium) niodium"
+    }
+}
+
+extension ResourceStack {
+    static func -(lhs: ResourceStack, rhs: ResourceStack) -> ResourceStack {
+        var sub = ResourceStack()
+        sub.copper = max(lhs.copper - rhs.copper, 0)
+        sub.he3 = max(lhs.he3 - rhs.he3, 0)
+        sub.niodium = max(lhs.niodium - rhs.niodium, 0)
+        return sub
     }
 }

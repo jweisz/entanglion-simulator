@@ -17,7 +17,7 @@ struct PlanetaryDepot {
         case copperMineBeta
         case he3MineAlpha
         case he3MineBeta
-        case niobiumMine
+        case niodiumMine
         case nilDepot
     }
     

@@ -18,6 +18,7 @@ class EntanglionSPOE: NSObject {
     var engineCardStack: EngineCardStack
     var eventCardStack: QuantumEventCardStack
     var quantumDepot: QuantumDepot
+    var pirateOutpost: PirateOutpost
     
     var redBlueTeam: Team
     var yellowGreenTeam: Team
@@ -61,6 +62,7 @@ class EntanglionSPOE: NSObject {
         self.engineCardStack = EngineCardStack(withLogger: gameLog)
         self.eventCardStack = QuantumEventCardStack(withLogger: gameLog)
         self.quantumDepot = QuantumDepot(withLogger: gameLog)
+        self.pirateOutpost = PirateOutpost(withLogger: gameLog)
         
         switch self.centariousDie.randomPlanet() {
         case .centariousZero:
@@ -357,39 +359,89 @@ extension EntanglionSPOE {
         
         let depot: PlanetaryDepot = self.depotMap.discover(planet)
         
+        self.gameLog?.log("\(self.activeTeam.emoji) discovered \(depot) on \(planet)")
+        
         switch depot.depotType {
         case .copperMineAlpha, .copperMineBeta:
-            // gain 2 resources
-            self.activeTeam.resources.receive(copper: 2)
+            // gain 2 copper resources
+            let resources = ResourceStack(copper: 2)
+            self.activeTeam.acquireResources(resources, subjectTo: self.quantumDepot)
             break
         case .he3MineAlpha, .he3MineBeta:
-            // gain 2 resources
-            self.activeTeam.resources.receive(he3: 2)
+            // gain 2 he3 resources
+            let resources = ResourceStack(he3: 2)
+            self.activeTeam.acquireResources(resources, subjectTo: self.quantumDepot)
             break
-        case .niobiumMine:
-            // gain 2 resources
-            self.activeTeam.resources.receive(niobium: 2)
+        case .niodiumMine:
+            // gain 2 niodium resources
+            let resources = ResourceStack(niodium: 2)
+            self.activeTeam.acquireResources(resources, subjectTo: self.quantumDepot)
             break
         case .outpostAlpha, .outpostOmega:
             // gain a free pirate
+            let availablePirates = self.pirateOutpost.pirates(at: depot.depotType)
+            
+            var pirateScores: [PirateCard : Int] = [:]
+            for p in availablePirates {
+                let newState = EntanglionSPOE(self)
+                newState.activeTeam.hirePirate(pirate: p)
+                let score = newState.score(for: newState.activeTeam)
+                pirateScores[p] = score
+            }
+            let sortedScores = pirateScores.sorted() { $0.value > $1.value }
+            guard let hiredPirateKV = sortedScores.first else {
+                fatalError("☠️ had a problem hiring a pirate")
+            }
+            
+            // hire the pirate
+            let hiredPirate = hiredPirateKV.key
+            self.performHire(hiredPirate)
+            break
+        default:
             break
         }
-        // log the action
-        self.gameLog?.log("\(self.activeTeam.emoji) discovered \(depot) on \(planet)")
+    }
+    
+    func performMine(_ planet: Planet) {
         
     }
     
+    func performHire(_ pirate: PirateCard) {
+        self.activeTeam.hirePirate(pirate: pirate)
+        if self.pirateOutpost.disembark(pirate: pirate) == nil {
+            fatalError("☠️ failed to disembark pirate from the pirate outposts")
+        }
+        self.gameLog?.log("\(self.activeTeam.emoji) hired \(pirate)")
+    }
+    
+    func buy(_ component: QuantumComponent) {
+        
+    }
+    
+    func jettison(_ resources: ResourceStack) {
+        
+    }
+    
+    func performQuantumEvent(_ event: QuantumEventCard) {
+        
+    }
+    
+
     func transitionToNextTurnPhase(from action: TurnAction) {
         switch self.turnPhase {
         case .start:
             if case .pass = action {
                 self.turnPhase = .action
-            } else if case .interconnect(_, _) = action {
-                self.turnPhase = .action
             } else {
                 fatalError("☠️ invalid action \(action) taken in turn phase \(self.turnPhase)")
             }
+        case .navigate:
+            if case .navigate(_, _) = action {
+                self.turnPhase = .resolve
+            }
+        case .resolve:
         case .action:
+        case .cleanup:
             self.nextTurn()
         }
     }
