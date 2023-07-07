@@ -12,10 +12,16 @@ import GameplayKit
 
 // MARK: TurnPhase
 
+/** Turn phases
+ 
+ • start → navigate+ → resolve+ → preAction → action+ → cleanup
+ */
+// TODO: add a postAction phase where players can exchange engine cards
 enum TurnPhase {
     case start
     case navigate
     case resolve
+    case preAction
     case action
     case cleanup
 }
@@ -26,6 +32,7 @@ extension TurnPhase: CustomStringConvertible {
         case .start: return "Start"
         case .navigate: return "Navigate"
         case .resolve: return "Resolve"
+        case .preAction: return "Pre-Action"
         case .action: return "Action"
         case .cleanup: return "Cleanup"
         }
@@ -34,8 +41,22 @@ extension TurnPhase: CustomStringConvertible {
 
 // MARK: - TurnAction
 
+/** Turn actions
+ 
+ • start → eventCard | pass
+ 
+ • navigate → navigate | eventCard | pass
+ 
+ • resolve → resolve | eventCard
+ 
+ • preAction → eventCard | pass
+ 
+ • action → discover | mine | hire | buy | pass
+ 
+ • cleanup → eventCard | pass
+ */
 enum TurnAction {
-    // start
+    // start, navigate, preAction, action, cleanup
     case pass
     
     // navigate
@@ -49,10 +70,9 @@ enum TurnAction {
     case mine(Planet)
     case hire(PirateCard)
     case buy(QuantumComponent)
-    case jettison(ResourceStack)
     
-    // navigate, resolve, or action phase
-    case quantumEvent(QuantumEventCard)
+    // start, navigate, resolve, preAction, cleanup
+    case eventCard(QuantumEventCard)
 }
 
 extension TurnAction: CustomStringConvertible {
@@ -71,10 +91,25 @@ extension TurnAction: CustomStringConvertible {
             return "Hire Pirate [\(pirate)]"
         case .buy(let component):
             return "Buy Component [\(component)]"
-        case .jettison(let cargo):
-            return "Jettison Cargo [\(cargo)]"
-        case .quantumEvent(let card):
-            return "Quantum Event [\(card)]"
+        case .eventCard(let card):
+            return "Play Event Card [\(card)]"
+        }
+    }
+}
+
+extension TurnAction {
+    func isValid(for phase: TurnPhase) -> Bool {
+        switch self {
+        case .pass:
+            return [.start, .navigate, .preAction, .action, .cleanup].contains(phase)
+        case .navigate(_, _):
+            return [.navigate].contains(phase)
+        case .resolve(_):
+            return [.resolve].contains(phase)
+        case .discover(_), .mine(_), .hire(_), .buy(_):
+            return [.action].contains(phase)
+        case .eventCard(_):
+            return [.start, .navigate, .resolve, .preAction, .cleanup].contains(phase)
         }
     }
 }

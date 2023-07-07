@@ -30,36 +30,36 @@ struct QuantumComponent {
         
         switch self.componentType {
         case .physicalQubits:
-            self.quantumPower = 1
-            self.resourceCost = ResourceStack(copper: 2)
+            self.quantumPower = GameConstants.QC_PHYSICAL_QUBITS_QP
+            self.resourceCost = GameConstants.QC_PHYSICAL_QUBITS_COST
             break
         case .qubitInterconnect:
-            self.quantumPower = 1
-            self.resourceCost = ResourceStack(he3: 2)
+            self.quantumPower = GameConstants.QC_QUBIT_INTERCONNECT_QP
+            self.resourceCost = GameConstants.QC_QUBIT_INTERCONNECT_COST
             break
         case .dilationRefrigerator:
-            self.quantumPower = 3
-            self.resourceCost = ResourceStack(copper: 2, he3: 2)
+            self.quantumPower = GameConstants.QC_DILATION_REFRIGERATOR_QP
+            self.resourceCost = GameConstants.QC_DILATION_REFRIGERATOR_COST
             break
         case .magneticShielding:
-            self.quantumPower = 3
-            self.resourceCost = ResourceStack(he3: 3, niodium: 1)
+            self.quantumPower = GameConstants.QC_MAGNETIC_SHIELDING_QP
+            self.resourceCost = GameConstants.QC_MAGNETIC_SHIELDING_COST
             break
         case .controlInfrastructure:
-            self.quantumPower = 3
-            self.resourceCost = ResourceStack(copper: 2, niodium: 2)
+            self.quantumPower = GameConstants.QC_CONTROL_INFRASTRUCTURE_QP
+            self.resourceCost = GameConstants.QC_CONTROL_INFRASTRUCTURE_COST
             break
         case .quantumGates:
-            self.quantumPower = 4
-            self.resourceCost = ResourceStack(copper: 2, he3: 1, niodium: 2)
+            self.quantumPower = GameConstants.QC_QUANTUM_GATES_QP
+            self.resourceCost = GameConstants.QC_QUANTUM_GATES_COST
             break
         case .quantumProgramming:
-            self.quantumPower = 4
-            self.resourceCost = ResourceStack(copper: 2, he3: 2, niodium: 1)
+            self.quantumPower = GameConstants.QC_QUANTUM_PROGRAMMING_QP
+            self.resourceCost = GameConstants.QC_QUANTUM_PROGRAMMING_COST
             break
         case .quantumErrorCorrection:
-            self.quantumPower = 5
-            self.resourceCost = ResourceStack(copper: 1, he3: 1, niodium: 4)
+            self.quantumPower = GameConstants.QC_QUANTUM_ERROR_CORRECTION_QP
+            self.resourceCost = GameConstants.QC_QUANTUM_ERROR_CORRECTION_COST
             break
         }
     }

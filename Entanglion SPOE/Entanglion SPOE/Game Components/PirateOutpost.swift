@@ -51,22 +51,22 @@ extension PirateOutpost {
         }
     }
     
-    @discardableResult mutating func disembark(pirate p: PirateCard, from outpost: PlanetaryDepot.DepotType) -> PirateCard? {
+    @discardableResult mutating func disembark(_ pirate: PirateCard, from outpost: PlanetaryDepot.DepotType) -> PirateCard? {
         switch outpost {
         case .outpostAlpha:
-            return self.alphaPirates.remove(p)
+            return self.alphaPirates.remove(pirate)
         case .outpostOmega:
-            return self.omegaPirates.remove(p)
+            return self.omegaPirates.remove(pirate)
         default:
             return nil
         }
     }
     
-    @discardableResult mutating func disembark(pirate p: PirateCard) -> PirateCard? {
-        if self.alphaPirates.contains(p) {
-            return self.disembark(pirate: p, from: PlanetaryDepot.DepotType.outpostAlpha)
-        } else if self.omegaPirates.contains(p) {
-            return self.disembark(pirate: p, from:  PlanetaryDepot.DepotType.outpostOmega)
+    @discardableResult mutating func disembark(_ pirate: PirateCard) -> PirateCard? {
+        if self.alphaPirates.contains(pirate) {
+            return self.disembark(pirate, from: PlanetaryDepot.DepotType.outpostAlpha)
+        } else if self.omegaPirates.contains(pirate) {
+            return self.disembark(pirate, from:  PlanetaryDepot.DepotType.outpostOmega)
         } else {
             return nil
         }

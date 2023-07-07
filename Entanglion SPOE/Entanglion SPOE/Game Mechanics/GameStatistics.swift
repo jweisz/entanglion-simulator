@@ -10,7 +10,6 @@ import Foundation
 
 struct GameStatistics {
     // overall stats
-    var turnCounter: Int = 0
     var winner: Team?
 //    // gameplay
 //    var engineCardsPlayed: Int = 0
@@ -61,14 +60,13 @@ extension GameStatistics: CustomStringConvertible {
     public var description: String {
         var emoji = ""
         if let w = self.winner {
-            emoji = w.color == .redBlue ? "🔴🔵" : "🟡🟢"
+            emoji = w.emoji
         }
         
         return """
-\(emoji) Team \(self.winner?.name ?? "UNKONWN") won after \(self.turnCounter) turns.
+\(emoji) Team \(self.winner?.name ?? "UNKONWN") won!
 
 Game Duration
-        Turns: \(self.turnCounter)
   CPU seconds: \(self.gameDurationSec)
   CPU minutes: \(self.gameDurationMin)
 """
@@ -152,6 +150,10 @@ extension GameStatistics {
     
     public var csvDescription: String {
 //        return "\(turnCounter),\(winner),\(componentsCollected),\(finalDetectionRate),\(engineCardsPlayed),\(engineCardsExchanged),\(orbitalDefensesEncountered),\(orbitalDefensesEvaded),\(groundDefensesEncountered),\(probesEncountered),\(probesEvaded),\(quantumEventsTriggered),\(eventCardsPlayed),\(bennettDrawn),\(bennettPlayed),\(bitFlipErrorDrawn),\(bitFlipErrorPlayed),\(heisenbergDrawn),\(heisenbergPlayed),\(quantumShuffleDrawn),\(quantumTunnelDrawn),\(quantumTunnelPlayed),\(schrödingerDrawn),\(spookyActionDrawn),\(theMechanicDrawn),\(theMechanicPlayed),\(waveFunctionCollapseDrawn),\(physicalQubitsPerformed),\(interconnectsPerformed),\(quantumGateExchanges),\(quantumProgrammingBypasses),\(magneticShieldingRerolls),\(gameDurationSec),\(gameDurationMin)"
-        return "\(turnCounter),\(winner),\(gameDurationSec),\(gameDurationMin)"
+        if let w = self.winner {
+            return "\(w),\(gameDurationSec),\(gameDurationMin)"
+        } else {
+            return ""
+        }
     }
 }

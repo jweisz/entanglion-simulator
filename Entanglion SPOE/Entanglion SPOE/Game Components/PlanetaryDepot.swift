@@ -38,3 +38,45 @@ extension PlanetaryDepot: Hashable {
         return lhs.uuid == rhs.uuid
     }
 }
+
+extension PlanetaryDepot.DepotType {
+    var isPirateOutpost: Bool {
+        switch self {
+        case .outpostAlpha, .outpostOmega:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isCopperMine: Bool {
+        switch self {
+        case .copperMineAlpha, .copperMineBeta:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isHe3Mine: Bool {
+        switch self {
+        case .he3MineAlpha, .he3MineBeta:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isNiodiumMine: Bool {
+        switch self {
+        case .niodiumMine:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isMine: Bool {
+        return self.isCopperMine || self.isHe3Mine || self.isNiodiumMine
+    }
+}

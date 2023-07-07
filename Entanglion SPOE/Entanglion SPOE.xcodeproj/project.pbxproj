@@ -26,6 +26,7 @@
 		CCEBD33F2A55C2740088886D /* PlanetaryResourceMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */; };
 		CCEBD3412A55C8D50088886D /* EngineCardTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */; };
 		CCEBD3442A55D3800088886D /* QuantumDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3432A55D3800088886D /* QuantumDepot.swift */; };
+		CCEBD3482A575E680088886D /* GameConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3472A575E680088886D /* GameConstants.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -61,6 +62,7 @@
 		CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetaryResourceMap.swift; sourceTree = "<group>"; };
 		CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineCardTrack.swift; sourceTree = "<group>"; };
 		CCEBD3432A55D3800088886D /* QuantumDepot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumDepot.swift; sourceTree = "<group>"; };
+		CCEBD3472A575E680088886D /* GameConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameConstants.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				CCEBD31E2A5245E10088886D /* EntanglionSPOE.swift */,
+				CCEBD3472A575E680088886D /* GameConstants.swift */,
 				CCEBD3202A5245E10088886D /* GameStatistics.swift */,
 			);
 			path = "Game Mechanics";
@@ -215,6 +218,7 @@
 				CCEBD3292A5245E10088886D /* CollectionExtensions.swift in Sources */,
 				CCEBD3302A5245E10088886D /* Team.swift in Sources */,
 				CCEBD32E2A5245E10088886D /* Planet.swift in Sources */,
+				CCEBD3482A575E680088886D /* GameConstants.swift in Sources */,
 				CCEBD3442A55D3800088886D /* QuantumDepot.swift in Sources */,
 				CCEBD32B2A5245E10088886D /* EntanglionSPOE.swift in Sources */,
 				CCEBD32A2A5245E10088886D /* Turn.swift in Sources */,

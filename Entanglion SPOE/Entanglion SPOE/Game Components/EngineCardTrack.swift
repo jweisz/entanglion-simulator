@@ -23,8 +23,7 @@ class EngineCardTrack {
     var logger: EventLogger?
     
     init() {
-        // default to 6 slots, but we're flexible
-        self.numSlots = 6
+        self.numSlots = GameConstants.ENGINE_CARD_TRACK_SLOTS
     }
     
     init(withMaxSlots max: Int) {
@@ -43,6 +42,10 @@ class EngineCardTrack {
 }
 
 extension EngineCardTrack {
+    var isEmpty: Bool {
+        return self.freeIndex == 0
+    }
+    
     var isFull: Bool {
         return self.freeIndex == self.numSlots - 1
     }
@@ -74,6 +77,14 @@ extension EngineCardTrack {
         } else {
             return nil
         }
+    }
+    
+    func empty() -> [EngineCard] {
+        var cards: [EngineCard] = []
+        while let (card, _) = self.pop() {
+            cards.append(card)
+        }
+        return cards
     }
 }
 

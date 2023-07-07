@@ -20,7 +20,7 @@ struct PlanetaryDepotMap {
             PlanetaryDepot(.copperMineBeta),
             PlanetaryDepot(.he3MineAlpha),
             PlanetaryDepot(.he3MineBeta),
-            PlanetaryDepot(.niobiumMine),
+            PlanetaryDepot(.niodiumMine),
             PlanetaryDepot(.outpostAlpha),
             PlanetaryDepot(.outpostOmega),
             PlanetaryDepot(.nilDepot)
@@ -59,8 +59,17 @@ struct PlanetaryDepotMap {
 }
 
 extension PlanetaryDepotMap {
-    func location(of depot: PlanetaryDepot) -> Planet? {
-        return self.depotLocations[depot]
+    var discoveredPlanets: [Planet] {
+        return self.discovered.filter() { $0.value == true }.map() { $0.key }
+    }
+    
+    func location(of depot: PlanetaryDepot.DepotType) -> Planet? {
+        for d in self.depotLocations.keys {
+            if d.depotType == depot {
+                return self.depotLocations[d]
+            }
+        }
+        return nil
     }
     
     func isDiscovered(_ planet: Planet) -> Bool {

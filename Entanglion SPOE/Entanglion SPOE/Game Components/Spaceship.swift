@@ -12,8 +12,8 @@ struct Spaceship {
     enum Color: String {
         case red
         case blue
-        case yellow
         case green
+        case yellow
     }
     
     let uuid = UUID()
@@ -27,10 +27,10 @@ struct Spaceship {
             return "Rubicon"
         case .blue:
             return "Mercurial"
-        case .yellow:
-            return "Yearling"
         case .green:
             return "Grenada"
+        case .yellow:
+            return "Yearling"
         }
     }
     
@@ -64,6 +64,222 @@ extension Spaceship: CustomStringConvertible {
 }
 
 extension Spaceship {
+    func isValidTransition(via card: EngineCard, otherShipPlanet: Planet) -> Bool {
+        switch self.currentPlanet {
+        case .centariousZero:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // lead ship is target, support ship is control
+                if otherShipPlanet == .centariousOne {
+                    // when control is 1, flip the target
+                    return true
+                } else if otherShipPlanet == .superiousPlus {
+                    // entanglement!
+                    return true
+                } else if otherShipPlanet == .superiousMinus {
+                    // entanglement!
+                    return true
+                } else {
+                    // nothing happens
+                    return false
+                }
+            case .swap:
+                // flip the two ships
+                return true
+            case .probe:
+                return false
+            }
+        case .centariousOne:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // lead ship is target, support ship is control
+                if otherShipPlanet == .centariousOne {
+                    // when control is 1, flip the target
+                    return true
+                } else if otherShipPlanet == .superiousPlus {
+                    // entanglement!
+                    return true
+                } else if otherShipPlanet == .superiousMinus {
+                    // entanglement!
+                    return true
+                } else {
+                    // nothing happens
+                    return false
+                }
+            case .swap:
+                // flip the two ships
+                return true
+            case .probe:
+                return false
+            }
+        case .superiousPlus:
+            switch card.cardType {
+            case .x:
+                // nothing happens
+                return false
+            case .h:
+                return true
+            case .cnot:
+                // nothing happens
+                return false
+            case .swap:
+                // flip the two ships
+                return true
+            case .probe:
+                return false
+            }
+        case .superiousMinus:
+            switch card.cardType {
+            case .x:
+                // nothing happens
+                return false
+            case .h:
+                return true
+            case .cnot:
+                // nothing happens
+                return false
+            case .swap:
+                // flip the two ships
+                return true
+            case .probe:
+                return false
+            }
+        case .entanglionPhiPlus:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // collapse
+                return true
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionPhiMinus:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // collapse
+                return true
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionPsiPlus:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // collapse
+                return true
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionPsiMinus:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // collapse
+                return true
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionOmegaZero:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                if self.color == .blue || self.color == .yellow {
+                    return true
+                } else {
+                    // nothing happens
+                    return false
+                }
+            case .swap:
+                return true
+            case .probe:
+                return false
+            }
+        case .entanglionOmegaOne:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                // nothing happens
+                return false
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionOmegaTwo:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                return true
+            case .swap:
+                // nothing happens
+                return false
+            case .probe:
+                return false
+            }
+        case .entanglionOmegaThree:
+            switch card.cardType {
+            case .x:
+                return true
+            case .h:
+                return true
+            case .cnot:
+                if self.color == .blue || self.color == .yellow {
+                    // nothing happens
+                    return false
+                } else {
+                    return true
+                }
+            case .swap:
+                return true
+            case .probe:
+                return false
+            }
+        }
+    }
+    
     func transition(via card: EngineCard, otherShipPlanet: Planet) -> (Planet, Planet) {
         switch self.currentPlanet {
         case .centariousZero:
@@ -172,7 +388,7 @@ extension Spaceship {
             case .x:
                 return (.entanglionPsiMinus, .entanglionPsiMinus)
             case .h:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
                 } else {
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
@@ -191,7 +407,7 @@ extension Spaceship {
             case .x:
                 return (.entanglionPhiPlus, .entanglionPhiPlus)
             case .h:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
                 } else {
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
@@ -223,19 +439,19 @@ extension Spaceship {
         case .entanglionOmegaZero:
             switch card.cardType {
             case .x:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
                     return (.entanglionOmegaOne, .entanglionOmegaOne)
                 }
             case .h:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionPhiMinus, .entanglionPhiMinus)
                 } else {
                     return (.entanglionPsiPlus, .entanglionPsiPlus)
                 }
             case .cnot:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 } else {
                     // nothing happens
@@ -249,7 +465,7 @@ extension Spaceship {
         case .entanglionOmegaOne:
             switch card.cardType {
             case .x:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
                 } else {
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
@@ -268,7 +484,7 @@ extension Spaceship {
         case .entanglionOmegaTwo:
             switch card.cardType {
             case .x:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
                 } else {
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
@@ -276,7 +492,7 @@ extension Spaceship {
             case .h:
                 return (.entanglionPhiPlus, .entanglionPhiPlus)
             case .cnot:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaZero, .entanglionOmegaZero)
                 } else {
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
@@ -290,19 +506,19 @@ extension Spaceship {
         case .entanglionOmegaThree:
             switch card.cardType {
             case .x:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionOmegaOne, .entanglionOmegaOne)
                 } else {
                     return (.entanglionOmegaTwo, .entanglionOmegaTwo)
                 }
             case .h:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     return (.entanglionPsiPlus, .entanglionPsiPlus)
                 } else {
                     return (.entanglionPhiMinus, .entanglionPhiMinus)
                 }
             case .cnot:
-                if self.color == .blue {
+                if self.color == .blue || self.color == .yellow {
                     // nothing happens
                     return (.entanglionOmegaThree, .entanglionOmegaThree)
                 } else {
@@ -324,10 +540,10 @@ extension Spaceship.Color {
             return "🔴"
         case .blue:
             return "🔵"
-        case .yellow:
-            return "🟡"
         case .green:
             return "🟢"
+        case .yellow:
+            return "🟡"
         }
     }
 }

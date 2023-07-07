@@ -92,7 +92,7 @@ func simulateOneAIGame(withGameId gameId: String, appendingStatsTo statsURL: URL
 
 @discardableResult
 func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtTurnCount maximumTurnCount: Int = 500) -> GameStatistics {
-    let game = Entanglion(loggingWith: logger)
+    let game = EntanglionSPOE(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
     let strategist = GKMinmaxStrategist()
@@ -109,7 +109,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     game.gameLog?.log("\(game)")
     game.gameLog?.emitLog()
     
-    while !gameOver && game.stats.turnCounter < maximumTurnCount {
+    while !gameOver {
         game.gameLog?.log("🤔 strategist searching for the best move…")
         game.gameLog?.emitLog()
         
@@ -194,11 +194,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
     }
     
-    if game.stats.turnCounter >= maximumTurnCount {
-        game.gameLog?.log("~~~ GAME OVER [ended at turn \(maximumTurnCount)] ~~~")
-    } else {
-        game.gameLog?.log("~~~ GAME OVER [finished] ~~~")
-    }
+    game.gameLog?.log("~~~ GAME OVER ~~~")
     game.gameLog?.log("\(game.stats)")
     game.gameLog?.emitLog()
     
@@ -206,7 +202,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
 }
 
 func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStatistics {
-    let game = Entanglion(loggingWith: logger)
+    let game = EntanglionSPOE(loggingWith: logger)
     
     var gameOver = false
     while !gameOver {
@@ -236,35 +232,6 @@ func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStati
     game.gameLog?.emitLog()
     
     return game.stats
-}
-
-func testEventCardStack() {
-    var eventCardStack = EventCardStack()
-    for _ in 0...10 {
-        eventCardStack.shuffle()
-        
-        var drawn: [EventCard] = []
-        for _ in 0..<8 {
-            let card = eventCardStack.draw()
-            drawn.append(card)
-            eventCardStack.discard(card: card)
-        }
-        print("\(drawn)")
-    }
-}
-
-func testDetectionRate() {
-    var detectionRate = DetectionRate()
-    
-    for _ in 0..<DetectionRate.values.count + 1 {
-        print("\(detectionRate)")
-        detectionRate = detectionRate.next
-    }
-    
-    for _ in 0..<DetectionRate.values.count + 1 {
-        print("\(detectionRate)")
-        detectionRate = detectionRate.previous
-    }
 }
 
 //let start = DispatchTime.now()

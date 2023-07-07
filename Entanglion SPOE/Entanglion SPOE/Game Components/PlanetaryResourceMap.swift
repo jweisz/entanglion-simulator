@@ -24,7 +24,9 @@ struct PlanetaryResourceMap {
         self.logger = logger
         self.logger?.log("🪨 initializing planetary resources")
     }
-    
+}
+
+extension PlanetaryResourceMap {
     func resources(on planet: Planet) -> ResourceStack {
         if let r = self.resourceMap[planet] {
             return r
@@ -35,6 +37,12 @@ struct PlanetaryResourceMap {
     
     mutating func updateResources(on planet: Planet, to newResources: ResourceStack) {
         self.resourceMap[planet] = newResources
+    }
+    
+    mutating func addResources(_ rhs: ResourceStack, to planet: Planet) {
+        var resources = self.resources(on: planet)
+        resources = resources + rhs
+        self.updateResources(on: planet, to: resources)
     }
 }
 

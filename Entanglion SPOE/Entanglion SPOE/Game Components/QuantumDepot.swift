@@ -25,12 +25,12 @@ struct QuantumDepot {
         self.logger = logger
     }
     
-    mutating func purchase(component c: QuantumComponent) {
-        self.quantumComponents.remove(c)
+    mutating func purchase(_ component: QuantumComponent) {
+        self.quantumComponents.remove(component)
     }
     
-    mutating func refund(component c: QuantumComponent) {
-        self.quantumComponents.insert(c)
+    mutating func refund(_ component: QuantumComponent) {
+        self.quantumComponents.insert(component)
     }
 }
 

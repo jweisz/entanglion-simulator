@@ -25,7 +25,7 @@ protocol CardStack: CustomStringConvertible {
     var discardPile: [CardType] { get set }
     
     mutating func draw() -> CardType
-    mutating func discard(card: CardType)
+    mutating func discard(_ card: CardType)
     mutating func shuffle()
     
     var logger: EventLogger? { get set }
@@ -41,7 +41,7 @@ extension CardStack {
         return first
     }
     
-    mutating func discard(card: CardType) {
+    mutating func discard(_ card: CardType) {
         self.discardPile.append(card)
     }
     
@@ -109,22 +109,22 @@ struct EngineCardStack: CardStack {
     
     init() {
         // 8 H cards
-        for _ in 0..<8 {
+        for _ in 0..<GameConstants.NUM_H_CARDS {
             self.cards.append(EngineCard(.h))
         }
         
         // 7 CNOT cards
-        for _ in 0..<7 {
+        for _ in 0..<GameConstants.NUM_CNOT_CARDS {
             self.cards.append(EngineCard(.cnot))
         }
         
         // 5 X cards
-        for _ in 0..<5 {
+        for _ in 0..<GameConstants.NUM_X_CARDS {
             self.cards.append(EngineCard(.x))
         }
         
         // 3 SWAP cards
-        for _ in 0..<3 {
+        for _ in 0..<GameConstants.NUM_SWAP_CARDS {
             self.cards.append(EngineCard(.swap))
         }
         
@@ -173,6 +173,13 @@ struct QuantumEventCard: Card {
     
     init(_ cardType: CardType) {
         self.cardType = cardType
+    }
+}
+
+extension QuantumEventCard {
+    func isPlayable(inTurnPhase phase: TurnPhase) -> Bool {
+        // TODO
+        return true
     }
 }
 

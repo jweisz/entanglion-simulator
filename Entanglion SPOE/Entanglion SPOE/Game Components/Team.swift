@@ -13,7 +13,7 @@ import GameplayKit
 class Team: NSObject {
     enum Color: String {
         case redBlue
-        case yellowGreen
+        case greenYellow
     }
     
     var color: Color
@@ -32,7 +32,7 @@ class Team: NSObject {
         switch self.color {
         case .redBlue:
             return "Rubicon/Mercurial"
-        case .yellowGreen:
+        case .greenYellow:
             return "Yearling/Grenada"
         }
     }
@@ -42,8 +42,8 @@ class Team: NSObject {
         switch self.color {
         case .redBlue:
             return "🔴🔵"
-        case .yellowGreen:
-            return "🟡🟢"
+        case .greenYellow:
+            return "🟢🟡"
         }
     }
     
@@ -54,7 +54,7 @@ class Team: NSObject {
             self.shipOne = Spaceship(color: .red, onPlanet: planet)
             self.shipTwo = Spaceship(color: .blue, onPlanet: planet)
             break
-        case .yellowGreen:
+        case .greenYellow:
             self.shipOne = Spaceship(color: .yellow, onPlanet: planet)
             self.shipTwo = Spaceship(color: .green, onPlanet: planet)
             break
@@ -79,7 +79,7 @@ class Team: NSObject {
     }
     
     override public var description: String {
-        var description = """
+        let description = """
 \(self.emoji) Team \(self.name)
     \(self.shipOne.name) is on \(self.shipOne.currentPlanet)
     \(self.shipTwo.name) is on \(self.shipTwo.currentPlanet)
@@ -101,7 +101,7 @@ extension Team: GKGameModelPlayer {
         switch self.color {
         case .redBlue:
             return 0
-        case .yellowGreen:
+        case .greenYellow:
             return 1
         }
     }
@@ -115,11 +115,29 @@ extension Team: NSCopying {
     }
 }
 
-// MARK: - Planet Transitions
+// MARK: - Planets & Transitions
 
 extension Team {
+    var currentPlanets: (Planet, Planet) {
+        return (self.shipOne.currentPlanet, self.shipTwo.currentPlanet)
+    }
+    
+    var isInEntanglion: Bool {
+        return self.currentPlanets.0.galaxy == .entanglion && self.currentPlanets.1.galaxy == .entanglion
+    }
+    
     func shipWithOrientation(_ orientation: EngineCardTrack.Orientation) -> Spaceship {
         return (orientation == .top) ? self.shipOne : self.shipTwo
+    }
+    
+    func isValidTransition(via card: EngineCard, onShip ship: Spaceship) -> Bool {
+        if ship == self.shipOne {
+            return self.shipOne.isValidTransition(via: card, otherShipPlanet: self.shipTwo.currentPlanet)
+        } else if ship == self.shipTwo {
+            return self.shipTwo.isValidTransition(via: card, otherShipPlanet: self.shipOne.currentPlanet)
+        } else {
+            return false
+        }
     }
     
     func transition(via card: EngineCard, onShip ship: Spaceship) -> (Planet, Planet) {
@@ -136,9 +154,12 @@ extension Team {
 // MARK: - Resource Management
 
 extension Team {
-    func acquireResources(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) {
+    /// Take as many resources from rhs subject to the availability of items in the QuantumDepot.
+    /// Returns the remainder of the resources not taken.
+    func acquireResources(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) -> ResourceStack {
         if self.resources.count + rhs.count <= self.resourceLimit {
             self.resources.receive(amount: rhs)
+            return ResourceStack()
         } else {
             // oh boy, what to take? figure out what's in the quantum depot
             // and how close we are to each item
@@ -159,19 +180,35 @@ extension Team {
                 resourcePriorities[.he3] = resourcesNeeded.he3
                 resourcePriorities[.niodium] = resourcesNeeded.niodium
                 let sortedResourcePriorities = resourcePriorities.sorted { $0.value < $1.value }.map { $0.0 }
-                self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: sortedResourcePriorities)
+                return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: sortedResourcePriorities)
             } else {
                 // i guess there isn't a free component available? then just take the most valuable
-                self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: [.niodium, .he3, .copper])
+                return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: [.niodium, .he3, .copper])
             }
         }
     }
     
-    func hirePirate(pirate: PirateCard) {
+    func hirePirate(_ pirate: PirateCard) {
         if self.pirateCards.count < 3 {
             self.pirateCards.insert(pirate)
         } else {
             // TBD space a pirate?
         }
+    }
+    
+    func purchase(_ component: QuantumComponent) {
+        self.quantumComponents.insert(component)
+    }
+}
+
+// MARK: - Quantum Power
+
+extension Team {
+    var quantumPower: Int {
+        var qp: Int = 0
+        for c in self.quantumComponents {
+            qp = qp + c.quantumPower
+        }
+        return qp
     }
 }
