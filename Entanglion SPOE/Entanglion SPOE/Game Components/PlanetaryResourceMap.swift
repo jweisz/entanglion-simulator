@@ -51,7 +51,7 @@ extension PlanetaryResourceMap: CustomStringConvertible {
         var description = ""
         
         for (p, r) in self.resourceMap {
-            description = description + "\(p) has these resources: \(r)\n"
+            description = description + "\(p) has \(r)\n"
         }
         
         return description

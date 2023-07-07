@@ -33,7 +33,7 @@ class Team: NSObject {
         case .redBlue:
             return "Rubicon/Mercurial"
         case .greenYellow:
-            return "Yearling/Grenada"
+            return "Grenada/Yearling"
         }
     }
     
@@ -55,8 +55,8 @@ class Team: NSObject {
             self.shipTwo = Spaceship(color: .blue, onPlanet: planet)
             break
         case .greenYellow:
-            self.shipOne = Spaceship(color: .yellow, onPlanet: planet)
-            self.shipTwo = Spaceship(color: .green, onPlanet: planet)
+            self.shipOne = Spaceship(color: .green, onPlanet: planet)
+            self.shipTwo = Spaceship(color: .yellow, onPlanet: planet)
             break
         }
         

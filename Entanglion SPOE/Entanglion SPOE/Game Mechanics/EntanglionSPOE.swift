@@ -156,9 +156,10 @@ class EntanglionSPOE: NSObject {
     
     override public var description: String {
         var description: String = ""
-        description += "~~~ round \(self.roundNumber) [\(self.turnPhase)] ~~~\n"
+        description += "~~~ Round \(self.roundNumber) [\(self.turnPhase)] ~~~\n"
         description += "\(self.redBlueTeam.emoji): \(self.redBlueEngineCardTrack) | Quantum Event\n"
         description += "\(self.greenYellowTeam.emoji): \(self.greenYellowEngineCardTrack) | Quantum Event\n"
+        description += "\n"
         
         switch self.activeTeamColor {
         case .redBlue:
@@ -173,8 +174,9 @@ class EntanglionSPOE: NSObject {
         description += "Depot Map:\n\(self.depotMap)\n"
         description += "Resource Map:\n\(self.resourceMap)\n"
         description += "Quantum Depot:\n\(self.quantumDepot)\n"
+        description += "Pirate Outposts:\n\(self.pirateOutpost)\n"
         description += "Engine Card Stack:\n\(self.engineCardStack)\n"
-        description += "Event Card Stack: \n\(self.eventCardStack)\n"
+        description += "Event Card Stack:\n\(self.eventCardStack)\n"
         description += "~~~~~~~~~~~~~~~"
         return description
     }
@@ -247,7 +249,7 @@ extension EntanglionSPOE {
         switch action {
         case .pass:
             // no-op
-            return
+            break
         case .navigate(let engineCard, let ship):
             self.performNavigate(engineCard, on: ship)
         case .resolve(let engineTrack):
@@ -464,6 +466,15 @@ extension EntanglionSPOE {
             self.performWormhole()
         }
     }
+    
+    func swapActivePlayer() {
+        switch self.activeTeamColor {
+        case .redBlue:
+            self.activeTeamColor = .greenYellow
+        case .greenYellow:
+            self.activeTeamColor = .redBlue
+        }
+    }
 
     func transitionToNextTurnPhaseIfNeeded() {
         var doTransition = false
@@ -537,14 +548,6 @@ extension EntanglionSPOE {
     func nextTurn() {
         // move to a new round
         self.roundNumber = self.roundNumber + 1
-        
-        // switch the active player
-        switch self.activeTeamColor {
-        case .redBlue:
-            self.activeTeamColor = .greenYellow
-        case .greenYellow:
-            self.activeTeamColor = .redBlue
-        }
         
         // add resources to discovered planets
         for p in self.depotMap.discoveredPlanets {
@@ -899,6 +902,9 @@ extension EntanglionSPOE: GKGameModel {
         
         // perform the action
         self.performTurnAction(turn.action)
+        
+        // swap the active player
+        self.swapActivePlayer()
         
         // move to the next phase of the turn
         self.transitionToNextTurnPhaseIfNeeded()

@@ -39,6 +39,12 @@ extension PlanetaryDepot: Hashable {
     }
 }
 
+extension PlanetaryDepot: CustomStringConvertible {
+    var description: String {
+        return self.depotType.description
+    }
+}
+
 extension PlanetaryDepot.DepotType {
     var isPirateOutpost: Bool {
         switch self {
@@ -78,5 +84,30 @@ extension PlanetaryDepot.DepotType {
     
     var isMine: Bool {
         return self.isCopperMine || self.isHe3Mine || self.isNiodiumMine
+    }
+}
+
+extension PlanetaryDepot.DepotType: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .copperMineAlpha:
+            return "Copper Mine (Alpha)"
+        case .copperMineBeta:
+            return "Copper Mine (Beta)"
+        case .he3MineAlpha:
+            return "He3 Mine (Alpha)"
+        case .he3MineBeta:
+            return "He3 Mine (Beta)"
+        case .niodiumMine:
+            return "Niodium Mine"
+        case .outpostAlpha:
+            return "Pirate Outpost (Alpha)"
+        case .outpostOmega:
+            return "Pirate Outpost (Omega)"
+        case .quantumDepot:
+            return "Quantum Depot"
+        case .nilDepot:
+            return "Nil Depot"
+        }
     }
 }

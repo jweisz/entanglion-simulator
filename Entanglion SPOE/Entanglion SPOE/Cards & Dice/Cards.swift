@@ -57,7 +57,7 @@ extension CardStack {
     
     public var description: String {
         let stackType = String(describing: type(of: self))
-        return "\(stackType) has \(self.cards.count) cards and \(self.discardPile.count) discarded cards"
+        return "\(stackType) has \(self.cards.count) cards and \(self.discardPile.count) discarded cards\n"
     }
 }
 

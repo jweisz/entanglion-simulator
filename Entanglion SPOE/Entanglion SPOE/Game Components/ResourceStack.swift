@@ -104,7 +104,7 @@ extension ResourceStack: Hashable {
 
 extension ResourceStack: CustomStringConvertible {
     public var description: String {
-        return "Resource stack with \(self.copper) copper, \(self.he3) He3, \(self.niodium) niodium"
+        return "[\(self.copper) copper, \(self.he3) He3, \(self.niodium) niodium]"
     }
 }
 
