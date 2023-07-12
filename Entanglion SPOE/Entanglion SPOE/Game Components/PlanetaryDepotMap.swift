@@ -44,10 +44,8 @@ struct PlanetaryDepotMap {
         let centariousDie = CentariousDie()
         if centariousDie.roll() == 0 {
             self.depotLocations[quantumDepot] = .superiousPlus
-            self.discovered[.superiousPlus] = true
         } else {
             self.depotLocations[quantumDepot] = .superiousMinus
-            self.discovered[.superiousMinus] = true
         }
     }
     
@@ -60,7 +58,8 @@ struct PlanetaryDepotMap {
 
 extension PlanetaryDepotMap {
     var discoveredPlanets: [Planet] {
-        return self.discovered.filter() { $0.value == true }.map() { $0.key }
+        let planets = self.discovered.filter() { $0.value == true }.map() { $0.key }
+        return planets
     }
     
     func location(of depot: PlanetaryDepot.DepotType) -> Planet? {
@@ -76,7 +75,7 @@ extension PlanetaryDepotMap {
         if let discovered = self.discovered[planet] {
             return discovered
         } else {
-            // anything we aren't tracking is already discovered (like Centarious)
+            // anything we aren't tracking is already discovered (Centarious or Superious)
             return true
         }
     }

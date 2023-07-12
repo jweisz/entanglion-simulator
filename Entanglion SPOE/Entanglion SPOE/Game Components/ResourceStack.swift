@@ -15,8 +15,6 @@ struct ResourceStack {
         case niodium
     }
     
-    let uuid = UUID()
-    
     var copper: Int = 0
     var he3: Int = 0
     var niodium: Int = 0
@@ -53,6 +51,7 @@ extension ResourceStack {
     
     /// Take as many resources from rhs as possible to the given resource limit, subject to the priorities of which resources are most important.
     /// Returns the remainder of the resources not taken.
+    @discardableResult
     mutating func saturatingReceive(amount rhs: ResourceStack, toLimit limit: Int, withPriorities priorities: [ResourceType]) -> ResourceStack {
         // take it all
         if self.count + rhs.count < limit {
@@ -94,11 +93,9 @@ extension ResourceStack {
 
 extension ResourceStack: Hashable {
     func hash(into hasher: inout Hasher) {
-        hasher.combine(self.uuid)
-    }
-    
-    static func ==(lhs: ResourceStack, rhs: ResourceStack) -> Bool {
-        return lhs.uuid == rhs.uuid
+        hasher.combine(self.copper)
+        hasher.combine(self.he3)
+        hasher.combine(self.niodium)
     }
 }
 
@@ -111,9 +108,9 @@ extension ResourceStack: CustomStringConvertible {
 extension ResourceStack {
     static func +(lhs: ResourceStack, rhs: ResourceStack) -> ResourceStack {
         var add = ResourceStack()
-        add.copper = min(lhs.copper + rhs.copper, 0)
-        add.he3 = min(lhs.he3 + rhs.he3, 0)
-        add.niodium = min(lhs.niodium + rhs.niodium, 0)
+        add.copper = max(lhs.copper + rhs.copper, 0)
+        add.he3 = max(lhs.he3 + rhs.he3, 0)
+        add.niodium = max(lhs.niodium + rhs.niodium, 0)
         return add
     }
     
@@ -123,5 +120,11 @@ extension ResourceStack {
         sub.he3 = max(lhs.he3 - rhs.he3, 0)
         sub.niodium = max(lhs.niodium - rhs.niodium, 0)
         return sub
+    }
+    
+    static func ==(lhs: ResourceStack, rhs:ResourceStack) -> Bool {
+        return lhs.copper == rhs.copper &&
+        lhs.he3 == rhs.he3 &&
+        lhs.niodium == rhs.niodium
     }
 }

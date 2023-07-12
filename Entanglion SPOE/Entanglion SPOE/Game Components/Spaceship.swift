@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct Spaceship {
+class Spaceship: NSObject {
     enum Color: String {
         case red
         case blue
@@ -16,7 +16,6 @@ struct Spaceship {
         case yellow
     }
     
-    let uuid = UUID()
     var color: Color
     var currentPlanet: Planet
     
@@ -45,23 +44,25 @@ struct Spaceship {
         // choose a random planet in Centarious
         self.currentPlanet = planet
     }
-}
-
-extension Spaceship: Hashable {
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(self.uuid)
-    }
     
-    static func ==(lhs: Spaceship, rhs: Spaceship) -> Bool {
-        return lhs.uuid == rhs.uuid
-    }
-}
-
-extension Spaceship: CustomStringConvertible {
-    public var description: String {
+    override public var description: String {
         return self.name
     }
 }
+
+//extension Spaceship: Hashable {
+//    func hash(into hasher: inout Hasher) {
+//        hasher.combine(self.uuid)
+//    }
+//
+//    static func ==(lhs: Spaceship, rhs: Spaceship) -> Bool {
+//        return lhs.uuid == rhs.uuid
+//    }
+//}
+
+//extension Spaceship: CustomStringConvertible {
+//
+//}
 
 extension Spaceship {
     func isValidTransition(via card: EngineCard, otherShipPlanet: Planet) -> Bool {

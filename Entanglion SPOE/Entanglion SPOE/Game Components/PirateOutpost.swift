@@ -16,14 +16,17 @@ struct PirateOutpost {
     
     var logger: EventLogger?
     
-    init() {
+    init(withPiratesPerOutpost pirateCount: Int = GameConstants.NUM_PIRATES_PER_OUTPOST) {
         var pirates: [PirateCard] = []
         for p in PirateCard.CardType.allCases {
             pirates.append(PirateCard(p))
         }
         pirates.shuffle()
         
-        for i in 0..<pirates.count {
+        // place up to pirateCount pirates, unless
+        // we don't actually have that many (which should
+        // never happen)
+        for i in 0..<min(2 * pirateCount, pirates.count) {
             let pirate = pirates[i]
             if i % 2 == 0 {
                 self.alphaPirates.insert(pirate)

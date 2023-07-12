@@ -276,9 +276,9 @@ extension EntanglionSPOE {
         
         // add it to the engine card track
         switch ship.color {
-        case .red, .yellow:
+        case .blue, .yellow:
             self.activeEngineTrack.play(card: card, oriented: .top)
-        case .blue, .green:
+        case .red, .green:
             self.activeEngineTrack.play(card: card, oriented: .bottom)
         }
         
@@ -297,6 +297,38 @@ extension EntanglionSPOE {
     }
     
     func performResolve(_ track: EngineCardTrack) {
+        /// Choose a pirate from the given depot and hire them
+        func chooseAndHirePirate(fromDepot depot: PlanetaryDepot) {
+            var pirates: Set<PirateCard> = []
+            switch depot.depotType {
+            case .outpostAlpha:
+                pirates = self.pirateOutpost.alphaPirates
+            case .outpostOmega:
+                pirates = self.pirateOutpost.alphaPirates
+            default:
+                break
+            }
+            
+            if pirates.count > 0 {
+                // pick randomly 😈
+                let p = pirates.randomElement()
+                self.performHire(p)
+            }
+        }
+        
+        /// Choose the best quantum component we can afford and buy it
+        func chooseAndBuyQuantumComponent() {
+            let purchasableComponents = self.quantumDepot.purchasableComponents(givenResources: self.activeTeam.resources)
+            
+            // pick the one with the highest QP
+            let sorted = purchasableComponents.sorted { $0.quantumPower > $1.quantumPower }
+            if let c = sorted.first {
+                self.performBuy(c)
+            }
+        }
+        
+        // ---
+        
         // pop off the first item in the engine card track
         guard let (card, orientation) = track.pop() else {
             fatalError("☠️ attempted to resolve an empty EngineCardTrack!")
@@ -306,11 +338,37 @@ extension EntanglionSPOE {
         self.discardEngineCard(card)
         
         // the ship this card was played on is designated "shipA"
-        var shipA = self.activeTeam.shipWithOrientation(orientation)
-        var shipB = (shipA == self.activeTeam.shipOne) ? self.activeTeam.shipTwo : self.activeTeam.shipOne
+        let shipA = self.activeTeam.shipWithOrientation(orientation)
+        let shipB = (shipA == self.activeTeam.shipOne) ? self.activeTeam.shipTwo : self.activeTeam.shipOne
         let (oldAPlanet, oldBPlanet) = (shipA.currentPlanet, shipB.currentPlanet)
         
-        if self.activeTeam.isValidTransition(via: card, onShip: shipA) {
+        // if this was a PROBE, oh boy
+        if case.probe = card.cardType {
+            if !self.depotMap.isDiscovered(shipA.currentPlanet) {
+                // if the planet is undiscovered, discover it
+                self.performDiscover(shipA.currentPlanet)
+                
+            } else if self.resourceMap.resources(on: shipA.currentPlanet).count > 0 {
+                // if the planet has resouces, mine them
+                self.performMine(shipA.currentPlanet)
+                
+            } else if let d = self.depotMap.depot(on: shipA.currentPlanet) {
+                // if the planet has a pirate depot, hire a pirate
+                if d.depotType.isPirateOutpost {
+                    chooseAndHirePirate(fromDepot: d)
+                }
+                
+            } else if let dA = self.depotMap.depot(on: shipA.currentPlanet)?.depotType, let dB = self.depotMap.depot(on: shipB.currentPlanet)?.depotType {
+                // if the planet has the quantum depot, buy a component
+                if dA.isQuantumDepot || dB.isQuantumDepot {
+                    chooseAndBuyQuantumComponent()
+                }
+            }
+            
+            // log the action
+            self.gameLog?.log("resolved \(card) to perform an action")
+            
+        } else if self.activeTeam.isValidTransition(via: card, onShip: shipA) {
             // figure out which planets to transition to
             let (newAPlanet, newBPlanet) = self.activeTeam.transition(via: card, onShip: shipA)
             
@@ -320,6 +378,7 @@ extension EntanglionSPOE {
             
             // log the action
             self.gameLog?.log("resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
+            
         } else {
             // tried to play an invalid card, discard all the cards from the engine track
             let discard = self.activeEngineTrack.empty()
@@ -407,14 +466,14 @@ extension EntanglionSPOE {
         self.gameLog?.log("\(self.activeTeam.emoji) bought \(component)")
     }
     
-    func performJettison(_ resources: ResourceStack) {
-        // we always jettison from shipOne :(
-        let _ = self.activeTeam.resources.pay(cost: resources)
-        let planet = self.activeTeam.shipOne.currentPlanet
-        self.resourceMap.addResources(resources, to: planet)
-        
-        self.gameLog?.log("\(self.activeTeam.emoji) jettisoned \(resources) on \(planet)")
-    }
+//    func performJettison(_ resources: ResourceStack) {
+//        // we always jettison from shipOne :(
+//        let _ = self.activeTeam.resources.pay(cost: resources)
+//        let planet = self.activeTeam.shipOne.currentPlanet
+//        self.resourceMap.addResources(resources, to: planet)
+//
+//        self.gameLog?.log("\(self.activeTeam.emoji) jettisoned \(resources) on \(planet)")
+//    }
     
     func performEventCard(_ card: QuantumEventCard) {
         // remove card from hand
@@ -467,7 +526,7 @@ extension EntanglionSPOE {
         }
     }
     
-    func swapActivePlayer() {
+    func swapActiveTeam() {
         switch self.activeTeamColor {
         case .redBlue:
             self.activeTeamColor = .greenYellow
@@ -811,6 +870,9 @@ extension EntanglionSPOE: GKGameModel {
             // may RESOLVE if there is something left to resolve
             if !self.activeEngineTrack.isEmpty {
                 allTurns.append(Turn(.resolve(self.activeEngineTrack)))
+            } else {
+                // may PASS otherwise
+                allTurns.append(Turn(.pass))
             }
             
             // may EVENTCARD
@@ -904,7 +966,7 @@ extension EntanglionSPOE: GKGameModel {
         self.performTurnAction(turn.action)
         
         // swap the active player
-        self.swapActivePlayer()
+        self.swapActiveTeam()
         
         // move to the next phase of the turn
         self.transitionToNextTurnPhaseIfNeeded()

@@ -44,6 +44,9 @@ class GameConstants {
     static let QC_QUANTUM_ERROR_CORRECTION_QP: Int = 5
     static let QC_QUANTUM_ERROR_CORRECTION_COST    = ResourceStack(copper: 1, he3: 1, niodium: 4)
     
+    // number of hireable pirates at each outpost
+    static let NUM_PIRATES_PER_OUTPOST: Int = 3
+    
     // simulation directories & files
     static let SIMULATION_DIR = "entanglion_spoe_ai"
     static let GAME_STATE_LOG = "state_log.txt"

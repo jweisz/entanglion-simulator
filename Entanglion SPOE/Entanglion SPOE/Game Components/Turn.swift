@@ -47,7 +47,7 @@ extension TurnPhase: CustomStringConvertible {
  
  • navigate → navigate | eventCard | pass
  
- • resolve → resolve | eventCard
+ • resolve → resolve | eventCard | pass
  
  • preAction → eventCard | pass
  
@@ -56,7 +56,7 @@ extension TurnPhase: CustomStringConvertible {
  • cleanup → eventCard | pass
  */
 enum TurnAction {
-    // start, navigate, preAction, action, cleanup
+    // start, navigate, resolve, preAction, action, cleanup
     case pass
     
     // navigate

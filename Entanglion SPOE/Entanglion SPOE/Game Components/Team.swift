@@ -127,7 +127,7 @@ extension Team {
     }
     
     func shipWithOrientation(_ orientation: EngineCardTrack.Orientation) -> Spaceship {
-        return (orientation == .top) ? self.shipOne : self.shipTwo
+        return (orientation == .bottom) ? self.shipOne : self.shipTwo
     }
     
     func isValidTransition(via card: EngineCard, onShip ship: Spaceship) -> Bool {

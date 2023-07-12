@@ -27,6 +27,26 @@
 		CCEBD3412A55C8D50088886D /* EngineCardTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */; };
 		CCEBD3442A55D3800088886D /* QuantumDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3432A55D3800088886D /* QuantumDepot.swift */; };
 		CCEBD3482A575E680088886D /* GameConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3472A575E680088886D /* GameConstants.swift */; };
+		CCEBD3532A59DC410088886D /* EntanglionSPOETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3522A59DC410088886D /* EntanglionSPOETests.swift */; };
+		CCEBD3572A59DC940088886D /* EntanglionSPOE.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31E2A5245E10088886D /* EntanglionSPOE.swift */; };
+		CCEBD3582A59DCED0088886D /* EventLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31A2A5245E10088886D /* EventLogger.swift */; };
+		CCEBD3592A59DCED0088886D /* Dice.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3262A5245E10088886D /* Dice.swift */; };
+		CCEBD35A2A59DCED0088886D /* Planet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3212A5245E10088886D /* Planet.swift */; };
+		CCEBD35B2A59DCED0088886D /* PlanetaryDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33A2A52581B0088886D /* PlanetaryDepot.swift */; };
+		CCEBD35C2A59DCED0088886D /* QuantumDepot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3432A55D3800088886D /* QuantumDepot.swift */; };
+		CCEBD35D2A59DCED0088886D /* PirateOutpost.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3382A5251750088886D /* PirateOutpost.swift */; };
+		CCEBD35E2A59DCED0088886D /* PlanetaryDepotMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31F2A5245E10088886D /* PlanetaryDepotMap.swift */; };
+		CCEBD35F2A59DCED0088886D /* GameConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3472A575E680088886D /* GameConstants.swift */; };
+		CCEBD3602A59DCED0088886D /* CollectionExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31B2A5245E10088886D /* CollectionExtensions.swift */; };
+		CCEBD3612A59DCED0088886D /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3272A5245E10088886D /* Cards.swift */; };
+		CCEBD3622A59DCED0088886D /* QuantumComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3222A5245E10088886D /* QuantumComponent.swift */; };
+		CCEBD3632A59DCED0088886D /* Spaceship.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33C2A55B36E0088886D /* Spaceship.swift */; };
+		CCEBD3642A59DCED0088886D /* Team.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3232A5245E10088886D /* Team.swift */; };
+		CCEBD3652A59DCED0088886D /* ResourceStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3362A524F7A0088886D /* ResourceStack.swift */; };
+		CCEBD3662A59DCED0088886D /* GameStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3202A5245E10088886D /* GameStatistics.swift */; };
+		CCEBD3672A59DCED0088886D /* PlanetaryResourceMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD33E2A55C2740088886D /* PlanetaryResourceMap.swift */; };
+		CCEBD3682A59DCED0088886D /* EngineCardTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */; };
+		CCEBD3692A59DCED0088886D /* Turn.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEBD31D2A5245E10088886D /* Turn.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -63,10 +83,19 @@
 		CCEBD3402A55C8D50088886D /* EngineCardTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineCardTrack.swift; sourceTree = "<group>"; };
 		CCEBD3432A55D3800088886D /* QuantumDepot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumDepot.swift; sourceTree = "<group>"; };
 		CCEBD3472A575E680088886D /* GameConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameConstants.swift; sourceTree = "<group>"; };
+		CCEBD3502A59DC410088886D /* EntanglionSPOETests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EntanglionSPOETests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CCEBD3522A59DC410088886D /* EntanglionSPOETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntanglionSPOETests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		CCEBD30C2A52459F0088886D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCEBD34D2A59DC410088886D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -80,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				CCEBD3112A52459F0088886D /* Entanglion SPOE */,
+				CCEBD3512A59DC410088886D /* EntanglionSPOETests */,
 				CCEBD3102A52459F0088886D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				CCEBD30F2A52459F0088886D /* Entanglion SPOE */,
+				CCEBD3502A59DC410088886D /* EntanglionSPOETests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -151,6 +182,14 @@
 			path = "Game Components";
 			sourceTree = "<group>";
 		};
+		CCEBD3512A59DC410088886D /* EntanglionSPOETests */ = {
+			isa = PBXGroup;
+			children = (
+				CCEBD3522A59DC410088886D /* EntanglionSPOETests.swift */,
+			);
+			path = EntanglionSPOETests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -171,6 +210,23 @@
 			productReference = CCEBD30F2A52459F0088886D /* Entanglion SPOE */;
 			productType = "com.apple.product-type.tool";
 		};
+		CCEBD34F2A59DC410088886D /* EntanglionSPOETests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCEBD3542A59DC410088886D /* Build configuration list for PBXNativeTarget "EntanglionSPOETests" */;
+			buildPhases = (
+				CCEBD34C2A59DC410088886D /* Sources */,
+				CCEBD34D2A59DC410088886D /* Frameworks */,
+				CCEBD34E2A59DC410088886D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EntanglionSPOETests;
+			productName = EntanglionSPOETests;
+			productReference = CCEBD3502A59DC410088886D /* EntanglionSPOETests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -182,6 +238,9 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					CCEBD30E2A52459F0088886D = {
+						CreatedOnToolsVersion = 14.3.1;
+					};
+					CCEBD34F2A59DC410088886D = {
 						CreatedOnToolsVersion = 14.3.1;
 					};
 				};
@@ -200,9 +259,20 @@
 			projectRoot = "";
 			targets = (
 				CCEBD30E2A52459F0088886D /* Entanglion SPOE */,
+				CCEBD34F2A59DC410088886D /* EntanglionSPOETests */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CCEBD34E2A59DC410088886D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		CCEBD30B2A52459F0088886D /* Sources */ = {
@@ -229,6 +299,33 @@
 				CCEBD3372A524F7A0088886D /* ResourceStack.swift in Sources */,
 				CCEBD32D2A5245E10088886D /* GameStatistics.swift in Sources */,
 				CCEBD3412A55C8D50088886D /* EngineCardTrack.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCEBD34C2A59DC410088886D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CCEBD3532A59DC410088886D /* EntanglionSPOETests.swift in Sources */,
+				CCEBD35D2A59DCED0088886D /* PirateOutpost.swift in Sources */,
+				CCEBD3622A59DCED0088886D /* QuantumComponent.swift in Sources */,
+				CCEBD3642A59DCED0088886D /* Team.swift in Sources */,
+				CCEBD3572A59DC940088886D /* EntanglionSPOE.swift in Sources */,
+				CCEBD3612A59DCED0088886D /* Cards.swift in Sources */,
+				CCEBD35C2A59DCED0088886D /* QuantumDepot.swift in Sources */,
+				CCEBD3592A59DCED0088886D /* Dice.swift in Sources */,
+				CCEBD35B2A59DCED0088886D /* PlanetaryDepot.swift in Sources */,
+				CCEBD3582A59DCED0088886D /* EventLogger.swift in Sources */,
+				CCEBD3692A59DCED0088886D /* Turn.swift in Sources */,
+				CCEBD35A2A59DCED0088886D /* Planet.swift in Sources */,
+				CCEBD3632A59DCED0088886D /* Spaceship.swift in Sources */,
+				CCEBD3662A59DCED0088886D /* GameStatistics.swift in Sources */,
+				CCEBD3682A59DCED0088886D /* EngineCardTrack.swift in Sources */,
+				CCEBD3652A59DCED0088886D /* ResourceStack.swift in Sources */,
+				CCEBD3602A59DCED0088886D /* CollectionExtensions.swift in Sources */,
+				CCEBD3672A59DCED0088886D /* PlanetaryResourceMap.swift in Sources */,
+				CCEBD35E2A59DCED0088886D /* PlanetaryDepotMap.swift in Sources */,
+				CCEBD35F2A59DCED0088886D /* GameConstants.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -366,6 +463,34 @@
 			};
 			name = Release;
 		};
+		CCEBD3552A59DC410088886D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibm.research.EntanglionSPOETests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		CCEBD3562A59DC410088886D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibm.research.EntanglionSPOETests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -383,6 +508,15 @@
 			buildConfigurations = (
 				CCEBD3172A52459F0088886D /* Debug */,
 				CCEBD3182A52459F0088886D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CCEBD3542A59DC410088886D /* Build configuration list for PBXNativeTarget "EntanglionSPOETests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCEBD3552A59DC410088886D /* Debug */,
+				CCEBD3562A59DC410088886D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -24,13 +24,27 @@ struct QuantumDepot {
         self.init()
         self.logger = logger
     }
-    
+}
+
+extension QuantumDepot {
     mutating func purchase(_ component: QuantumComponent) {
         self.quantumComponents.remove(component)
     }
     
     mutating func refund(_ component: QuantumComponent) {
         self.quantumComponents.insert(component)
+    }
+    
+    func purchasableComponents(givenResources resources: ResourceStack) -> Set<QuantumComponent> {
+        var purchasable: Set<QuantumComponent> = []
+        
+        for component in self.quantumComponents {
+            if resources.satisfies(cost: component.resourceCost) {
+                purchasable.insert(component)
+            }
+        }
+        
+        return purchasable
     }
 }
 

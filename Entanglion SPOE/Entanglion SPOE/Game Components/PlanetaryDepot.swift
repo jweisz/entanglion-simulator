@@ -85,6 +85,15 @@ extension PlanetaryDepot.DepotType {
     var isMine: Bool {
         return self.isCopperMine || self.isHe3Mine || self.isNiodiumMine
     }
+    
+    var isQuantumDepot: Bool {
+        switch self {
+        case .quantumDepot:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 extension PlanetaryDepot.DepotType: CustomStringConvertible {
