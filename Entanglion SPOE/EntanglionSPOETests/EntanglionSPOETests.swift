@@ -160,6 +160,7 @@ final class GameMechanicsTests: XCTestCase {
         XCTAssertTrue(game.greenYellowTeam.shipOne.currentPlanet == .superiousMinus)
         XCTAssertTrue(game.greenYellowTeam.shipTwo.currentPlanet == .centariousOne)
     }
+    
 }
 
 // MARK: - PirateOutpost tests

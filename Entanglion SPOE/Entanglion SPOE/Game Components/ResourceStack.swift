@@ -25,6 +25,20 @@ struct ResourceStack {
 }
 
 extension ResourceStack {
+    var possessedResourceTypes: Set<ResourceType> {
+        var possessed: Set<ResourceType> = []
+        if self.copper > 0 {
+            possessed.insert(.copper)
+        }
+        if self.he3 > 0 {
+            possessed.insert(.he3)
+        }
+        if self.niodium > 0 {
+            possessed.insert(.niodium)
+        }
+        return possessed
+    }
+    
     func satisfies(cost c: ResourceStack) -> Bool {
         return self.copper >= c.copper &&
                self.he3 >= c.he3 &&

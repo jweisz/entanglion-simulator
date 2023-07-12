@@ -154,6 +154,36 @@ extension Team {
 // MARK: - Resource Management
 
 extension Team {
+    /// Choose one resource to take (from an encounter) based on the availability of items in the QuantumDepot.
+    func chooseEncounterResourceType(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) -> ResourceStack.ResourceType? {
+        let availableResourceTypes: Set<ResourceStack.ResourceType> = rhs.possessedResourceTypes
+        var priorities: [ResourceStack.ResourceType : Int] = [:]
+        
+        // if we gain one resource, how many quantum components does it let us buy?
+        for resourceType in availableResourceTypes {
+            var newStack = ResourceStack(copper: self.resources.copper, he3: self.resources.he3, niodium: self.resources.niodium)
+            
+            switch resourceType {
+            case .copper:
+                newStack.saturatingReceive(amount: ResourceStack(copper: 1), toLimit: self.resourceLimit, withPriorities: [.copper])
+            case .he3:
+                newStack.saturatingReceive(amount: ResourceStack(he3: 1), toLimit: self.resourceLimit, withPriorities: [.he3])
+            case .niodium:
+                newStack.saturatingReceive(amount: ResourceStack(niodium: 1), toLimit: self.resourceLimit, withPriorities: [.niodium])
+            }
+            
+            let purchasable = depot.purchasableComponents(givenResources: newStack)
+            priorities[resourceType] = purchasable.count
+        }
+        
+        // take the resource that gets us the most number of purchasable compoents
+        let sortedPriorities = priorities.sorted { $0.value > $1.value }
+        guard let topPriority = sortedPriorities.first else {
+            return availableResourceTypes.first
+        }
+        return topPriority.key
+    }
+    
     /// Take as many resources from rhs subject to the availability of items in the QuantumDepot.
     /// Returns the remainder of the resources not taken.
     func acquireResources(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) -> ResourceStack {

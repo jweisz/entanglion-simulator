@@ -8,22 +8,28 @@
 import Foundation
 
 class GameConstants {
-    // number of rounds in the game
+    /// Number of rounds in the game
     static let NUM_ROUNDS: Int = 6
     
-    // maximum number of resources a planet can carry (ignoring jettison)
+    /// Maximum number of resources a planet can carry (ignoring jettison)
     static let MAX_PLANET_RESOURCES: Int = 3
     
-    // number of engine cards in the deck
+    /// Number of H cards in the deck
     static let NUM_H_CARDS: Int = 8
+    
+    /// Number of CNOT cards in the deck
     static let NUM_CNOT_CARDS: Int = 7
+    
+    /// Number of X cards in the deck
     static let NUM_X_CARDS: Int = 5
+    
+    /// Number of SWAP cards in the deck
     static let NUM_SWAP_CARDS: Int = 3
     
-    // number of engine cards in the hand
+    /// Number of engine cards in the hand
     static let NUM_ENGINE_CARDS_IN_HAND: Int = 3
     
-    // number of slots on the engine card tracks
+    /// Number of slots on the engine card tracks
     static let ENGINE_CARD_TRACK_SLOTS: Int = 6
     
     // quantum component QP & resource costs
@@ -44,10 +50,13 @@ class GameConstants {
     static let QC_QUANTUM_ERROR_CORRECTION_QP: Int = 5
     static let QC_QUANTUM_ERROR_CORRECTION_COST    = ResourceStack(copper: 1, he3: 1, niodium: 4)
     
-    // number of hireable pirates at each outpost
+    /// Number of hireable pirates at each outpost
     static let NUM_PIRATES_PER_OUTPOST: Int = 3
     
-    // simulation directories & files
+    /// Number of resources received when a planet is discovered
+    static let NUM_DISCOVERED_RESOURCES: Int = 2
+    
+    /// Directory to store simulation files
     static let SIMULATION_DIR = "entanglion_spoe_ai"
     static let GAME_STATE_LOG = "state_log.txt"
 }

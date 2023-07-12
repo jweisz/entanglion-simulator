@@ -327,6 +327,76 @@ extension EntanglionSPOE {
             }
         }
         
+        func handleEncounterIfNeeded() {
+            let bothTeamsInEntanglion = self.activeTeam.isInEntanglion && self.otherTeam.isInEntanglion
+            let bothTeamsSamePlanet =
+                (self.activeTeam.shipOne.currentPlanet == self.activeTeam.shipTwo.currentPlanet) &&
+                (self.activeTeam.shipTwo.currentPlanet == self.otherTeam.shipOne.currentPlanet) &&
+                (self.otherTeam.shipOne.currentPlanet == self.otherTeam.shipTwo.currentPlanet)
+            let encounter = bothTeamsInEntanglion && bothTeamsSamePlanet
+            
+            if !encounter {
+                return
+            }
+            
+            // encounter! each team rolls the Entanglion die
+            let activeTeamRoll = self.entanglionDie.roll(withBias: self.activeTeam.quantumPower)
+            let otherTeamRoll = self.entanglionDie.roll(withBias: self.activeTeam.quantumPower)
+            
+            self.gameLog?.log("spaceship encounter! \(self.activeTeam) team rolled \(activeTeamRoll) and \(self.otherTeam) rolled \(otherTeamRoll)")
+            
+            if activeTeamRoll > otherTeamRoll {
+                // active team won -- take one resource
+                if let resourceType = self.activeTeam.chooseEncounterResourceType(self.otherTeam.resources, subjectTo: self.quantumDepot) {
+                    var loot = ResourceStack()
+                    
+                    switch resourceType {
+                    case .copper:
+                        loot = ResourceStack(copper: 1)
+                    case .he3:
+                        loot = ResourceStack(he3: 1)
+                    case .niodium:
+                        loot = ResourceStack(niodium: 1)
+                    }
+                    
+                    // transfer!
+                    self.activeTeam.resources.saturatingReceive(amount: loot, toLimit: self.activeTeam.resourceLimit, withPriorities: [.copper, .he3, .niodium])
+                    let _ = self.otherTeam.resources.pay(cost: loot)
+                    
+                    self.gameLog?.log("\(self.activeTeam) won the encounter and took \(loot)")
+                } else {
+                    self.gameLog?.log("\(self.activeTeam) won the encounter but didn't loot a resource (\(self.otherTeam)'s resources: \(self.otherTeam.resources)")
+                }
+                
+            } else if activeTeamRoll == otherTeamRoll {
+                // no effect
+                self.gameLog?.log("encounter was a tie, no loot transferred")
+                
+            } else {
+                // active team lost -- lose one resource
+                if let resourceType = self.otherTeam.chooseEncounterResourceType(self.activeTeam.resources, subjectTo: self.quantumDepot) {
+                    var loot = ResourceStack()
+                    
+                    switch resourceType {
+                    case .copper:
+                        loot = ResourceStack(copper: 1)
+                    case .he3:
+                        loot = ResourceStack(he3: 1)
+                    case .niodium:
+                        loot = ResourceStack(niodium: 1)
+                    }
+                    
+                    // transfer!
+                    self.otherTeam.resources.saturatingReceive(amount: loot, toLimit: self.otherTeam.resourceLimit, withPriorities: [.copper, .he3, .niodium])
+                    let _ = self.activeTeam.resources.pay(cost: loot)
+                    
+                    self.gameLog?.log("\(self.activeTeam) lost the encounter, \(self.otherTeam) looted \(loot)")
+                } else {
+                    self.gameLog?.log("\(self.activeTeam) lost the encounter but no resource was looted (\(self.activeTeam)'s resources: \(self.activeTeam.resources)")
+                }
+            }
+        }
+        
         // ---
         
         // pop off the first item in the engine card track
@@ -376,6 +446,9 @@ extension EntanglionSPOE {
             shipA.currentPlanet = newAPlanet
             shipB.currentPlanet = newBPlanet
             
+            // handle encounter
+            self.handleEncounterIfNeeded()
+            
             // log the action
             self.gameLog?.log("resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
             
@@ -401,14 +474,14 @@ extension EntanglionSPOE {
         self.gameLog?.log("\(self.activeTeam.emoji) discovered \(depot) on \(planet)")
         
         if depot.depotType.isMine {
-            // gain 2 resources
+            // gain resources
             var resources = ResourceStack()
             if depot.depotType.isCopperMine {
-                resources.copper = 2
+                resources.copper = GameConstants.NUM_DISCOVERED_RESOURCES
             } else if depot.depotType.isHe3Mine {
-                resources.he3 = 2
+                resources.he3 = GameConstants.NUM_DISCOVERED_RESOURCES
             } else if depot.depotType.isNiodiumMine {
-                resources.niodium = 2
+                resources.niodium = GameConstants.NUM_DISCOVERED_RESOURCES
             }
             
             // put the remainder back on the planet
