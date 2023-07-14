@@ -50,6 +50,6 @@ extension QuantumDepot {
 
 extension QuantumDepot: CustomStringConvertible {
     var description: String {
-        return self.quantumComponents.map({ $0.description + "\n" }).reduce("") { (a,b) in a + b }
+        return self.quantumComponents.description + "\n"
     }
 }

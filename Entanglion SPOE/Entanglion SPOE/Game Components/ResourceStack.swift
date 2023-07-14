@@ -91,7 +91,7 @@ extension ResourceStack {
                         numToTake = numToTake - take
                         break
                     case .niodium:
-                        let take = min(numToTake, rhs.he3)
+                        let take = min(numToTake, rhs.niodium)
                         self.niodium = self.niodium + take
                         remaining.niodium = remaining.niodium - take
                         numToTake = numToTake - take

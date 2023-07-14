@@ -80,19 +80,19 @@ extension TurnAction: CustomStringConvertible {
         switch self {
         case .pass: return "Pass"
         case .navigate(let card, let ship):
-            return "Plan Navigation [\(card) on \(ship.color)]"
+            return "Navigate [\(card) on \(ship.color)]"
         case .resolve(let track):
-            return "Resolve Navigation [\(track)]"
+            return "Resolve [\(track)]"
         case .discover(let planet):
             return "Discover [\(planet)]"
         case .mine(let planet):
             return "Mine [\(planet)]"
         case .hire(let pirate):
-            return "Hire Pirate [\(pirate)]"
+            return "Hire [\(pirate)]"
         case .buy(let component):
-            return "Buy Component [\(component)]"
+            return "Buy [\(component)]"
         case .eventCard(let card):
-            return "Play Event Card [\(card)]"
+            return "Event [\(card)]"
         }
     }
 }
@@ -101,7 +101,7 @@ extension TurnAction {
     func isValid(for phase: TurnPhase) -> Bool {
         switch self {
         case .pass:
-            return [.start, .navigate, .preAction, .action, .cleanup].contains(phase)
+            return [.start, .navigate, .resolve, .preAction, .action, .cleanup].contains(phase)
         case .navigate(_, _):
             return [.navigate].contains(phase)
         case .resolve(_):

@@ -27,11 +27,17 @@ class EntanglionSPOE: NSObject {
     
     var redBlueTeam: Team
     var greenYellowTeam: Team
-    var activeTeamColor: Team.Color
-    var redBlueEngineCardTrack = EngineCardTrack()
-    var greenYellowEngineCardTrack = EngineCardTrack()
+    var redBlueEngineCardTrack: EngineCardTrack
+    var greenYellowEngineCardTrack: EngineCardTrack
     
     var roundNumber: Int = 1
+    
+    /// Color of the team that is active during the current turn phase
+    var activeTeamColor: Team.Color
+    
+    /// Color of the team that goes first this round
+    var firstTeamColor: Team.Color
+    
     var turnPhase: TurnPhase = .start
     var turnActions: [Team.Color : [TurnAction]] = [:]
     
@@ -75,6 +81,9 @@ class EntanglionSPOE: NSObject {
             fatalError("☠️ Centarious die produced a planet not in Centarious!")
         }
         
+        self.redBlueEngineCardTrack = EngineCardTrack()
+        self.greenYellowEngineCardTrack = EngineCardTrack()
+        
         // roll dice to determine current player
         var redBlueRoll = self.firstTurnDie.roll()
         var yellowGreenRoll = self.firstTurnDie.roll()
@@ -85,9 +94,11 @@ class EntanglionSPOE: NSObject {
         }
         
         if redBlueRoll > yellowGreenRoll {
+            self.firstTeamColor = .redBlue
             self.activeTeamColor = .redBlue
             self.gameLog?.log("\(self.redBlueTeam.emoji) goes first")
         } else {
+            self.firstTeamColor = .greenYellow
             self.activeTeamColor = .greenYellow
             self.gameLog?.log("\(self.greenYellowTeam.emoji) goes first")
         }
@@ -114,6 +125,8 @@ class EntanglionSPOE: NSObject {
     }
     
     required init(_ model: EntanglionSPOE) {
+        // TBD why do we copy() the Team but just assign everything else? there might be some crazy memory issues here
+        
         // make new dice so they don't show up as part of the game log
         self.centariousDie = CentariousDie()
         self.firstTurnDie = FirstTurnDie()
@@ -132,9 +145,6 @@ class EntanglionSPOE: NSObject {
         self.quantumDepot = model.quantumDepot
         self.pirateOutpost = model.pirateOutpost
         
-        self.redBlueEngineCardTrack = model.redBlueEngineCardTrack
-        self.greenYellowEngineCardTrack = model.greenYellowEngineCardTrack
-        
         guard let redBlueTeamCopy = model.redBlueTeam.copy() as? Team else {
             fatalError("☠️ could not copy() a Team")
         }
@@ -145,8 +155,21 @@ class EntanglionSPOE: NSObject {
         self.redBlueTeam = redBlueTeamCopy
         self.greenYellowTeam = yellowGreenTeamCopy
         
+        guard let redBlueEngineCardTrackCopy = model.redBlueEngineCardTrack.copy() as? EngineCardTrack else {
+            fatalError("☠️ could not copy() an EngineCardTrack")
+        }
+        guard let greenYellowEngineCardTrackCopy = model.redBlueEngineCardTrack.copy() as? EngineCardTrack else {
+            fatalError("☠️ could not copy() an EngineCardTrack")
+        }
+        
+        self.redBlueEngineCardTrack = redBlueEngineCardTrackCopy
+        self.greenYellowEngineCardTrack = greenYellowEngineCardTrackCopy
+        
+        self.roundNumber = model.roundNumber
         self.activeTeamColor = model.activeTeamColor
+        self.firstTeamColor = model.firstTeamColor
         self.turnPhase = model.turnPhase
+        self.turnActions = model.turnActions
         
         self.stats = model.stats
         self.gameLog = ConsoleEventLogger() // don't copy the console log
@@ -156,7 +179,7 @@ class EntanglionSPOE: NSObject {
     
     override public var description: String {
         var description: String = ""
-        description += "~~~ Round \(self.roundNumber) [\(self.turnPhase)] ~~~\n"
+        description += "~~~ Round \(self.roundNumber) [\(self.turnPhase)] [First: \(self.firstTeamColor)] ~~~\n"
         description += "\(self.redBlueTeam.emoji): \(self.redBlueEngineCardTrack) | Quantum Event\n"
         description += "\(self.greenYellowTeam.emoji): \(self.greenYellowEngineCardTrack) | Quantum Event\n"
         description += "\n"
@@ -171,12 +194,12 @@ class EntanglionSPOE: NSObject {
         }
         description += "\n"
         
-        description += "Depot Map:\n\(self.depotMap)\n"
-        description += "Resource Map:\n\(self.resourceMap)\n"
-        description += "Quantum Depot:\n\(self.quantumDepot)\n"
-        description += "Pirate Outposts:\n\(self.pirateOutpost)\n"
-        description += "Engine Card Stack:\n\(self.engineCardStack)\n"
-        description += "Event Card Stack:\n\(self.eventCardStack)\n"
+        description += "🪐 Depot Map:\n\(self.depotMap)\n"
+        description += "⛏️ Resource Map:\n\(self.resourceMap)\n"
+        description += "🏗️ Quantum Depot:\n\(self.quantumDepot)\n"
+        description += "🏴‍☠️ Pirate Outposts:\n\(self.pirateOutpost)\n"
+        description += "🃏 Engine Card Stack:\n\(self.engineCardStack)\n"
+        description += "⚡️ Event Card Stack:\n\(self.eventCardStack)\n"
         description += "~~~~~~~~~~~~~~~"
         return description
     }
@@ -290,6 +313,7 @@ extension EntanglionSPOE {
         if self.activeEngineTrack.isFull {
             let newEvent = self.drawEventCard()
             self.activeTeam.eventCards.insert(newEvent)
+            self.gameLog?.log("\(self.activeTeam.emoji) filled their engine track and drew a quantum event card: \(newEvent)")
         }
         
         // log the action
@@ -447,7 +471,7 @@ extension EntanglionSPOE {
             shipB.currentPlanet = newBPlanet
             
             // handle encounter
-            self.handleEncounterIfNeeded()
+            handleEncounterIfNeeded()
             
             // log the action
             self.gameLog?.log("resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
@@ -599,12 +623,30 @@ extension EntanglionSPOE {
         }
     }
     
-    func swapActiveTeam() {
-        switch self.activeTeamColor {
-        case .redBlue:
-            self.activeTeamColor = .greenYellow
-        case .greenYellow:
-            self.activeTeamColor = .redBlue
+    func swapActiveTeamIfNeeded() {
+        var swapNeeded = true
+        
+        self.gameLog?.log("checking if we need to swap the turn from \(self.activeTeam.emoji) to \(self.otherTeam.emoji)")
+        
+        // we swap from the active team to the other team as long as the other team hadn't already passed
+        if let otherTeamLastAction = self.turnActions[self.otherTeam.color]?.last {
+            // if the other team passed, don't let them have another turn
+            if case .pass = otherTeamLastAction {
+                swapNeeded = false
+            }
+        }
+        
+        if swapNeeded {
+            self.gameLog?.log("yes we do, \(self.otherTeam.emoji) has not passed yet so they get to take another action this turn")
+            
+            switch self.activeTeamColor {
+            case .redBlue:
+                self.activeTeamColor = .greenYellow
+            case .greenYellow:
+                self.activeTeamColor = .redBlue
+            }
+        } else {
+            self.gameLog?.log("no we don't, \(self.otherTeam.emoji) passed so they do not get to take another action this turn")
         }
     }
 
@@ -674,6 +716,9 @@ extension EntanglionSPOE {
             case .cleanup:
                 self.nextTurn()
             }
+            
+            // set the active team to the team that goes first this round
+            self.activeTeamColor = self.firstTeamColor
         }
     }
     
@@ -707,6 +752,17 @@ extension EntanglionSPOE {
         // return discarded engine cards to the pile
         self.engineCardStack.shuffle()
         
+        // swap first team
+        switch self.firstTeamColor {
+        case .redBlue:
+            self.firstTeamColor = .greenYellow
+            self.activeTeamColor = .greenYellow
+        case .greenYellow:
+            self.firstTeamColor = .redBlue
+            self.activeTeamColor = .redBlue
+        }
+        
+        // new turn
         self.gameLog?.log("\(self.activeTeam.emoji) team's turn")
         
         // move to the beginning of the next turn
@@ -1022,6 +1078,8 @@ extension EntanglionSPOE: GKGameModel {
             allTurns.append(Turn(.pass))
         }
         
+        self.gameLog?.log("🪄 possible moves: \(allTurns)")
+        
         return allTurns
     }
     
@@ -1038,10 +1096,10 @@ extension EntanglionSPOE: GKGameModel {
         // perform the action
         self.performTurnAction(turn.action)
         
-        // swap the active player
-        self.swapActiveTeam()
+        // swap the active team?
+        self.swapActiveTeamIfNeeded()
         
-        // move to the next phase of the turn
+        // move to the next phase of the turn?
         self.transitionToNextTurnPhaseIfNeeded()
         
         // save some stats

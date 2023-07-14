@@ -106,7 +106,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     var gameOver = false
     
     // emit the log after init() has happened
-    game.gameLog?.log("\(game)")
+    game.gameLog?.log("\n\(game)\n")
     game.gameLog?.emitLog()
     
     while !gameOver {
@@ -124,7 +124,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.apply(move)
             
             // print out the state of the game after the move
-            game.gameLog?.log("\(game)")
+            game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
             continue
         }
@@ -182,12 +182,12 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.apply(move)
             
             // print out the state of the game after the move
-            game.gameLog?.log("\(game)")
+            game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
         } else {
             gameOver = true
             game.gameLog?.log("😲 strategist didn't find a best move, so its game over")
-            game.gameLog?.log("\(game)")
+            game.gameLog?.log("\n\(game)\n")
         }
         
 //        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
@@ -234,15 +234,8 @@ func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStati
     return game.stats
 }
 
-//let start = DispatchTime.now()
-//runGameWithAIStrategist()
-//let end = DispatchTime.now()
-//let nanoTime = end.uptimeNanoseconds - start.uptimeNanoseconds
-//let timeInterval = Double(nanoTime) / 1_000_000_000
-//print("simulation time: \(timeInterval) seconds")
 
-//testEventCardStack()
-//testDetectionRate()
+// MARK: - Main code
 
 var n: Int = 3
 
@@ -256,10 +249,24 @@ for i in 0..<CommandLine.arguments.count {
     }
 }
 
-print("🤖 running \(n) AI simulations…")
-
-guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
-    fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
+if n == 1 {
+    print("🤖 running one AI simulation on the console…")
+    let logger = ConsoleEventLogger()
+    
+    let start = DispatchTime.now()
+    let _ = runGameWithAIStrategist(loggingWith: logger)
+    let end = DispatchTime.now()
+    
+    let nanoTime = end.uptimeNanoseconds - start.uptimeNanoseconds
+    let timeInterval = Double(nanoTime) / 1_000_000_000
+    print("simulation time: \(timeInterval) seconds")
+    
+} else {
+    print("🤖 running \(n) AI simulations…")
+    
+    guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
+        fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
+    }
+    let simulationDir = desktop.appendingPathComponent("entanglion_ai", isDirectory: true)
+    simulateAIGames(n: n, loggingInDirectory: simulationDir)
 }
-let simulationDir = desktop.appendingPathComponent("entanglion_ai", isDirectory: true)
-simulateAIGames(n: n, loggingInDirectory: simulationDir)

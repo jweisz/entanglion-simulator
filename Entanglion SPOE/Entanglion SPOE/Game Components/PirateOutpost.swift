@@ -79,11 +79,8 @@ extension PirateOutpost {
 extension PirateOutpost: CustomStringConvertible {
     var description: String {
         return """
-Outpost Alpha:
-\(self.alphaPirates)
-
-Outpost Omega:
-\(self.omegaPirates)
+Alpha: \(self.alphaPirates)
+Omega: \(self.omegaPirates)
 
 """
     }

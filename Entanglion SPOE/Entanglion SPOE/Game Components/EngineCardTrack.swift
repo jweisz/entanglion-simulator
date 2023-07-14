@@ -7,7 +7,7 @@
 
 import Foundation
 
-class EngineCardTrack {
+class EngineCardTrack: NSObject {
     enum Orientation {
         case top
         case bottom
@@ -21,12 +21,23 @@ class EngineCardTrack {
     
     var logger: EventLogger?
     
-    init() {
+    override init() {
         self.numSlots = GameConstants.ENGINE_CARD_TRACK_SLOTS
     }
     
     init(withMaxSlots max: Int) {
         self.numSlots = max
+        super.init()
+    }
+    
+    required init(_ model: EngineCardTrack) {
+        self.numSlots = model.numSlots
+        self.track = model.track
+        self.visibility = model.visibility
+        self.orientation = model.orientation
+        self.logger = nil
+        
+        super.init()
     }
     
     convenience init(withLogger logger: EventLogger?) {
@@ -46,7 +57,7 @@ extension EngineCardTrack {
     }
     
     var isFull: Bool {
-        return self.track.count == self.numSlots - 1
+        return self.track.count == self.numSlots
     }
     
     func play(card: EngineCard, oriented orientation: Orientation, withVisibility v: Bool) {
@@ -85,8 +96,8 @@ extension EngineCardTrack {
     }
 }
 
-extension EngineCardTrack: CustomStringConvertible {
-    var description: String {
+extension EngineCardTrack {
+    override var description: String {
         var board = ""
         for i in 0...self.numSlots - 1 {
             if i < self.track.count {
@@ -105,5 +116,13 @@ extension EngineCardTrack: CustomStringConvertible {
         }
         
         return board
+    }
+}
+
+// MARK: NSCopying
+
+extension EngineCardTrack: NSCopying {
+    func copy(with zone: NSZone? = nil) -> Any {
+        return type(of:self).init(self)
     }
 }

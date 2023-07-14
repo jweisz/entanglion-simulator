@@ -107,7 +107,7 @@ extension PlanetaryDepotMap: CustomStringConvertible {
             if let discovered = self.discovered[p] {
                 description = description + "\(p) has \(d) [\(discovered ? "discovered" : "undiscovered")]\n"
             } else {
-                description = description + "\(p) has \(d) [⚠️ UNKNOWN DISCOVERY STATE ⚠️]\n"
+                description = description + "\(p) has \(d)\n"
             }
         }
         
