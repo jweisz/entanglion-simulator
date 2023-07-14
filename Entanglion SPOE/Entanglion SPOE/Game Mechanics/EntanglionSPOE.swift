@@ -114,18 +114,20 @@ class EntanglionSPOE: NSObject {
         // first player draws engine cards
         for _ in 0..<GameConstants.NUM_ENGINE_CARDS_IN_HAND {
             let card: EngineCard = self.drawEngineCard()
-            self.activeTeam.engineCards.insert(card)
+            self.activeTeam.take(engineCard: card)
         }
         
         // second player draws engine cards
         for _ in 0..<GameConstants.NUM_ENGINE_CARDS_IN_HAND {
             let card: EngineCard = self.drawEngineCard()
-            self.otherTeam.engineCards.insert(card)
+            self.otherTeam.take(engineCard: card)
         }
     }
     
     required init(_ model: EntanglionSPOE) {
-        // TBD why do we copy() the Team but just assign everything else? there might be some crazy memory issues here
+        // this method is called when the AI player wants to create simulated future
+        // game states, so any EntanglionSPOE models created here are only speculative
+        // and not authoritative -- they should not emit anything into a game log
         
         // make new dice so they don't show up as part of the game log
         self.centariousDie = CentariousDie()
@@ -172,7 +174,7 @@ class EntanglionSPOE: NSObject {
         self.turnActions = model.turnActions
         
         self.stats = model.stats
-        self.gameLog = ConsoleEventLogger() // don't copy the console log
+        self.gameLog = nil
         
         super.init()
     }
@@ -260,7 +262,7 @@ extension EntanglionSPOE {
     
     func discardEngineCard(_ card: EngineCard) {
         // remove the card from the hand
-        self.activeTeam.engineCards.remove(card)
+        self.activeTeam.discard(engineCard: card)
         
         // put it in the discard pile if it's not a team-specific PROBE
         if card.uuid != self.activeTeam.probeCard.uuid {
@@ -295,7 +297,7 @@ extension EntanglionSPOE {
     
     func performNavigate(_ card: EngineCard, on ship: Spaceship) {
         // remove the card from hand
-        self.activeTeam.engineCards.remove(card)
+        self.activeTeam.discard(engineCard: card)
         
         // add it to the engine card track
         switch ship.color {
@@ -305,19 +307,25 @@ extension EntanglionSPOE {
             self.activeEngineTrack.play(card: card, oriented: .bottom)
         }
         
-        // draw a replacement
-        let newCard = self.drawEngineCard()
-        self.activeTeam.engineCards.insert(newCard)
+        // log the action
+        self.gameLog?.log("\(self.activeTeam.emoji) played \(card)")
+        
+        // draw a replacement as long as this wasn't the team-specific probe
+        if card != self.activeTeam.probeCard {
+            let newCard = self.drawEngineCard()
+            self.activeTeam.take(engineCard: newCard)
+            
+            self.gameLog?.log("🃏 drew \(newCard) as a replacement")
+        } else {
+            self.gameLog?.log("🛰️ team-specific PROBE played, not drawing a replacement engine card")
+        }
         
         // draw an event card if the engine track is full
         if self.activeEngineTrack.isFull {
             let newEvent = self.drawEventCard()
-            self.activeTeam.eventCards.insert(newEvent)
+            self.activeTeam.take(eventCard: newEvent)
             self.gameLog?.log("\(self.activeTeam.emoji) filled their engine track and drew a quantum event card: \(newEvent)")
         }
-        
-        // log the action
-        self.gameLog?.log("\(self.activeTeam.emoji) played \(card) and drew \(newCard) as a replacement")
     }
     
     func performResolve(_ track: EngineCardTrack) {
@@ -575,7 +583,7 @@ extension EntanglionSPOE {
     func performEventCard(_ card: QuantumEventCard) {
         // remove card from hand
         self.gameLog?.log("🃏 playing event card \(card)")
-        self.activeTeam.eventCards.remove(card)
+        self.activeTeam.discard(eventCard: card)
         self.eventCardStack.discard(card)
         
         // do the card's action
@@ -623,7 +631,7 @@ extension EntanglionSPOE {
         }
     }
     
-    func swapActiveTeamIfNeeded() {
+    func swapActiveTeamIfNeeded() -> Bool {
         var swapNeeded = true
         
         self.gameLog?.log("checking if we need to swap the turn from \(self.activeTeam.emoji) to \(self.otherTeam.emoji)")
@@ -648,6 +656,8 @@ extension EntanglionSPOE {
         } else {
             self.gameLog?.log("no we don't, \(self.otherTeam.emoji) passed so they do not get to take another action this turn")
         }
+        
+        return swapNeeded
     }
 
     func transitionToNextTurnPhaseIfNeeded() {
@@ -746,8 +756,8 @@ extension EntanglionSPOE {
         // return team PROBE cards to teams' hands
         // engineCards is a Set so if the PROBE is already in there,
         // this should have no effect
-        self.redBlueTeam.engineCards.insert(self.redBlueTeam.probeCard)
-        self.greenYellowTeam.engineCards.insert(self.greenYellowTeam.probeCard)
+        self.redBlueTeam.take(engineCard: self.redBlueTeam.probeCard)
+        self.greenYellowTeam.take(engineCard: self.greenYellowTeam.probeCard)
         
         // return discarded engine cards to the pile
         self.engineCardStack.shuffle()
@@ -946,8 +956,14 @@ extension EntanglionSPOE: GKGameModel {
         func generateEventCardTurns() -> [Turn] {
             var turns: [Turn] = []
             
+            var usedEventTypes: Set<QuantumEventCard.CardType> = []
+            
             for card in self.activeTeam.eventCards {
-                turns.append(Turn(.eventCard(card)))
+                // no need to generate redundant turns if we're holding multiple of the same cardType
+                if !usedEventTypes.contains(card.cardType) {
+                    turns.append(Turn(.eventCard(card)))
+                    usedEventTypes.insert(card.cardType)
+                }
             }
             
             return turns
@@ -979,13 +995,20 @@ extension EntanglionSPOE: GKGameModel {
         
         case .navigate:
             // may NAVIGATE on either ship
+            
+            // only consider turns for one of each different card type in our hand
+            // no need to generate redundant turns if we're holding, e.g., multiple H cards
+            var usedCardTypes: Set<EngineCard.CardType> = []
             for card in self.activeTeam.engineCards {
-                // only consider the PROBE for shipOne since its redundant to consider it for shipTwo (it has the same effect)
-                if case .probe = card.cardType {
-                    allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
-                } else {
-                    allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
-                    allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+                if !usedCardTypes.contains(card.cardType) {
+                    // only consider the PROBE for shipOne since its redundant to consider it for shipTwo (it has the same effect)
+                    if case .probe = card.cardType {
+                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
+                    } else {
+                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
+                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+                    }
+                    usedCardTypes.insert(card.cardType)
                 }
             }
             
@@ -1063,7 +1086,10 @@ extension EntanglionSPOE: GKGameModel {
             let quantumDepotPlanet = self.depotMap.location(of: .quantumDepot)
             if self.activeTeam.shipOne.currentPlanet == quantumDepotPlanet || self.activeTeam.shipTwo.currentPlanet == quantumDepotPlanet {
                 for c in self.quantumDepot.quantumComponents {
-                    allTurns.append(Turn(.buy(c)))
+                    // can only buy the components we can afford
+                    if self.activeTeam.resources.satisfies(cost: c.resourceCost) {
+                        allTurns.append(Turn(.buy(c)))
+                    }
                 }
             }
             
@@ -1078,7 +1104,7 @@ extension EntanglionSPOE: GKGameModel {
             allTurns.append(Turn(.pass))
         }
         
-        self.gameLog?.log("🪄 possible moves: \(allTurns)")
+//        self.gameLog?.log("🪄 possible moves: \(allTurns)")
         
         return allTurns
     }
@@ -1097,10 +1123,12 @@ extension EntanglionSPOE: GKGameModel {
         self.performTurnAction(turn.action)
         
         // swap the active team?
-        self.swapActiveTeamIfNeeded()
+        let swapped = self.swapActiveTeamIfNeeded()
         
-        // move to the next phase of the turn?
-        self.transitionToNextTurnPhaseIfNeeded()
+        // move to the next phase of the turn (if play didn't swap)
+        if !swapped {
+            self.transitionToNextTurnPhaseIfNeeded()
+        }
         
         // save some stats
         self.stats.gameEndTime = DispatchTime.now()
@@ -1113,7 +1141,7 @@ extension EntanglionSPOE: GKGameModel {
         }
         
         // must have completed N rounds
-        if self.roundNumber < GameConstants.NUM_ROUNDS {
+        if self.roundNumber <= GameConstants.NUM_ROUNDS {
             return false
         }
         
@@ -1148,6 +1176,10 @@ extension EntanglionSPOE: GKGameModel {
         }
         
         return team.quantumPower < otherTeam.quantumPower
+    }
+    
+    func isFinished() -> Bool {
+        return self.roundNumber > GameConstants.NUM_ROUNDS
     }
     
     func score(for player: GKGameModelPlayer) -> Int {

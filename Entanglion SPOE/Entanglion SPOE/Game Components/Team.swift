@@ -107,7 +107,7 @@ extension Team: GKGameModelPlayer {
     }
 }
 
-// MARK: NSCopying
+// MARK: - NSCopying
 
 extension Team: NSCopying {
     func copy(with zone: NSZone? = nil) -> Any {
@@ -148,6 +148,37 @@ extension Team {
         } else {
             fatalError("☠️ attempted transition for ship \(ship) that isn't on this team:\n\(self)")
         }
+    }
+}
+
+// MARK: - Hand Management
+
+extension Team {
+    func take(engineCard card: EngineCard) {
+        // this should technically not be necessary because
+        // its a set, but whatever…
+        if !self.engineCards.contains(card) {
+            self.engineCards.insert(card)
+        }
+        
+        // add one for team-specific PROBE
+        while self.engineCards.count > GameConstants.NUM_ENGINE_CARDS_IN_HAND + 1 {
+            // choose a random card to discard
+            let c = self.engineCards.randomElement()
+            self.discard(engineCard: c)
+        }
+    }
+    
+    func take(eventCard card: QuantumEventCard) {
+        self.eventCards.insert(card)
+    }
+    
+    func discard(engineCard card: EngineCard) {
+        self.engineCards.remove(card)
+    }
+    
+    func discard(eventCard card: QuantumEventCard) {
+        self.eventCards.remove(card)
     }
 }
 

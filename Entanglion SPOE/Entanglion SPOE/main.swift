@@ -109,14 +109,15 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     game.gameLog?.log("\n\(game)\n")
     game.gameLog?.emitLog()
     
-    while !gameOver {
-        game.gameLog?.log("🤔 strategist searching for the best move…")
+    repeat {
+        game.gameLog?.log("🤔 strategist searching for the best move for \(game.activeTeam.emoji)…")
         game.gameLog?.emitLog()
+        
+        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
+        let validMoves = game.gameModelUpdates(for: activePlayer)
         
         // if there is only one valid move, make it. this seems to save a lot of time
         // with the AI.
-        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
-        let validMoves = game.gameModelUpdates(for: activePlayer)
         if validMoves?.count == 1, let move = validMoves?.first {
             game.gameLog?.log("😏 strategist only has one move: \(move)")
             
@@ -175,6 +176,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         }*/
         
 //        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
+        
         if let move = strategist.bestMoveForActivePlayer() {
             game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
             
@@ -185,14 +187,14 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
         } else {
-            gameOver = true
-            game.gameLog?.log("😲 strategist didn't find a best move, so its game over")
-            game.gameLog?.log("\n\(game)\n")
+//            gameOver = true
+//            game.gameLog?.log("😲 strategist didn't find a best move, so its game over")
+//            game.gameLog?.log("\n\(game)\n")
+            fatalError("😱 strategist didn't find a best move, so its game over")
         }
         
-//        guard let activePlayer = game.activePlayer else { fatalError("☠️ game has no active player") }
-        gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
-    }
+        gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
+    } while !gameOver
     
     game.gameLog?.log("~~~ GAME OVER ~~~")
     game.gameLog?.log("\(game.stats)")
@@ -205,8 +207,8 @@ func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStati
     let game = EntanglionSPOE(loggingWith: logger)
     
     var gameOver = false
-    while !gameOver {
-        game.gameLog?.log("\(game)")
+    repeat {
+        game.gameLog?.log("\n\(game)\n")
         game.gameLog?.emitLog()
         
         guard let activePlayer = game.activePlayer else { fatalError("☠️ there is no active player") }
@@ -221,10 +223,10 @@ func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStati
             fatalError("☠️ player can't make any moves")
         }
         
-        gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer)
-    }
+        gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
+    } while !gameOver
     
-    game.gameLog?.log("\(game)")
+    game.gameLog?.log("\n\(game)\n")
     game.gameLog?.emitLog()
     
     game.gameLog?.log("~~~ GAME OVER ~~~")
@@ -255,6 +257,7 @@ if n == 1 {
     
     let start = DispatchTime.now()
     let _ = runGameWithAIStrategist(loggingWith: logger)
+//    let _ = runGameWithRandomMoves(loggingWith: logger)
     let end = DispatchTime.now()
     
     let nanoTime = end.uptimeNanoseconds - start.uptimeNanoseconds
