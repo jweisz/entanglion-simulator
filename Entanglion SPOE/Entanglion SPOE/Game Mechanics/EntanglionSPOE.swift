@@ -553,6 +553,8 @@ extension EntanglionSPOE {
     }
     
     func performHire(_ pirate: PirateCard) {
+        // TBD need to deduct resources to hire the pirate!
+        
         self.activeTeam.hirePirate(pirate)
         if self.pirateOutpost.disembark(pirate) == nil {
             fatalError("☠️ failed to disembark pirate from the pirate outpost")
@@ -1191,6 +1193,119 @@ extension EntanglionSPOE: GKGameModel {
         
         // this is very naive and won't help the AI figure out what to do
         return team.quantumPower
+    }
+    
+    func scoreV1(for player: GKGameModelPlayer) -> Int {
+        // bias winning states
+        if self.isWin(for: player) {
+            return GKGameModelMaxScore
+        }
+        
+        var score: Int = 0
+        
+        guard let team = player as? Team else {
+            fatalError("☠️ could not cast GKGameModelPlayer as a Team")
+        }
+        let otherTeam: Team = (team.color == .redBlue) ? self.greenYellowTeam : self.redBlueTeam
+        
+        // if we're in the navigate phase, our location needs to be computed
+        // based on what we have in the engine track
+        // if we're in any other phase, our location is where we actually are
+        var shipOnePlanet = team.shipOne.currentPlanet
+        var shipTwoPlanet = team.shipTwo.currentPlanet
+        
+        if self.turnPhase == .navigate {
+            var track: EngineCardTrack
+            
+            switch team.color {
+            case .redBlue:
+                track = self.redBlueEngineCardTrack.copy() as! EngineCardTrack
+            case .greenYellow:
+                track = self.greenYellowEngineCardTrack.copy() as! EngineCardTrack
+            }
+            
+            // simulate the nagivation
+            repeat {
+                guard let (card, orientation) = track.pop() else {
+                    fatalError("☠️ couldn't pop() from EngineCardTrack!")
+                }
+                
+                let ship = team.shipWithOrientation(orientation)
+                if case .probe = card.cardType {
+                    // ignore
+                } else {
+                    let (newAPlanet, newBPlanet) = team.transition(via: card, onShip: ship)
+                    if ship == team.shipOne {
+                        shipOnePlanet = newAPlanet
+                        shipTwoPlanet = newBPlanet
+                    } else {
+                        shipTwoPlanet = newAPlanet
+                        shipOnePlanet = newBPlanet
+                    }
+                }
+            } while !track.isEmpty
+        }
+        
+        // are we in a position to do any of these things?
+        
+        // be in entanglion
+        let isInEntanglion = shipOnePlanet.galaxy == .entanglion
+        
+        // afford a quantum component
+        let canAffordAnyQuantumComponent = self.quantumDepot.quantumComponents.map { team.resources.satisfies(cost: $0.resourceCost) }.reduce(false) { $0 || $1 }
+        
+        // purchase a quantum component
+        let quantumDepot = self.depotMap.location(of: .quantumDepot)
+        let canPurchaseQuantumComponent = canAffordAnyQuantumComponent && ((shipOnePlanet == quantumDepot) || (shipTwoPlanet == quantumDepot))
+        
+        // afford a pirate
+        let canAffordPirate = team.resources.count >= GameConstants.HIRE_PIRATE_COST
+        
+        // hire a pirate
+        let outpostAlpha = self.depotMap.location(of: .outpostAlpha)
+        let outpostOmega = self.depotMap.location(of: .outpostOmega)
+        let canHirePirate = canAffordPirate && ((shipOnePlanet == outpostAlpha) || (shipOnePlanet == outpostOmega) || (shipTwoPlanet == outpostAlpha) || (shipTwoPlanet == outpostOmega))
+        
+        // mine some resources
+        let canMineResources = self.resourceMap.resources(on: shipOnePlanet).count > 0
+        
+        // discover an undiscovered planet
+        let canDiscoverPlanet = isInEntanglion && !self.depotMap.isDiscovered(shipOnePlanet)
+        
+        // encounter the other team
+        let canEncounter = isInEntanglion && shipOnePlanet == otherTeam.shipOne.currentPlanet
+        
+        
+        // score it up
+        
+        // quantum power reigns supreme
+        score += 10_000 * team.quantumPower
+        
+        // purchase a quantum component
+        score += 1_000 * (canPurchaseQuantumComponent ? 1 : 0)
+        
+        // hire a pirate
+        score += 800 * (canHirePirate ? 1 : 0)
+        
+        // afford a quantum component
+        score += 700 * (canAffordAnyQuantumComponent ? 1 : 0)
+        
+        // afford a pirate
+        score += 600 * (canAffordPirate ? 1 : 0)
+        
+        // mine some resources
+        score += 500 * (canMineResources ? 1 : 0)
+        
+        // discover an undiscovered planet
+        score += 400 * (canDiscoverPlanet ? 1 : 0)
+        
+        // encounter the other team
+        score += 100 * (team.quantumPower - otherTeam.quantumPower) * (canEncounter ? 1 : 0)
+        
+        // be in entanglion
+        score += 300 * (isInEntanglion ? 1 : 0)
+        
+        return score
     }
     
 //    func scoreV2(for player: GKGameModelPlayer) -> Int {
