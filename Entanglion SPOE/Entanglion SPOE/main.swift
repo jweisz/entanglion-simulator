@@ -129,6 +129,12 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
             continue
+        } else {
+            if let moves = validMoves {
+                for m in moves {
+                    game.gameLog?.log("  👉 move \(m) has a score of \(m.value)")
+                }
+            }
         }
         
         // reduce look-ahead depth when a mechanic card is in play as it tends to

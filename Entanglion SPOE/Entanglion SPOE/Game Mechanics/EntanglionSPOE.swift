@@ -1183,7 +1183,8 @@ extension EntanglionSPOE: GKGameModel {
     }
     
     func score(for player: GKGameModelPlayer) -> Int {
-        return self.scoreNaive(for: player)
+//        return self.scoreNaive(for: player)
+        return self.scoreV1(for: player)
     }
     
     func scoreNaive(for player: GKGameModelPlayer) -> Int {
@@ -1213,6 +1214,7 @@ extension EntanglionSPOE: GKGameModel {
         // if we're in any other phase, our location is where we actually are
         var shipOnePlanet = team.shipOne.currentPlanet
         var shipTwoPlanet = team.shipTwo.currentPlanet
+        var playedEngineCards: Int = 0
         
         if self.turnPhase == .navigate {
             var track: EngineCardTrack
@@ -1243,10 +1245,15 @@ extension EntanglionSPOE: GKGameModel {
                         shipOnePlanet = newBPlanet
                     }
                 }
+                
+                playedEngineCards = playedEngineCards + 1
             } while !track.isEmpty
         }
         
         // are we in a position to do any of these things?
+        
+        // be pre-entanglion
+        let isPreEntanglion = (shipOnePlanet.galaxy == .centarious && shipTwoPlanet.galaxy == .superious) || (shipOnePlanet.galaxy == .superious && shipTwoPlanet.galaxy == .centarious)
         
         // be in entanglion
         let isInEntanglion = shipOnePlanet.galaxy == .entanglion
@@ -1304,6 +1311,17 @@ extension EntanglionSPOE: GKGameModel {
         
         // be in entanglion
         score += 300 * (isInEntanglion ? 1 : 0)
+        
+        // have quantum event cards
+        score += 100 * team.eventCards.count
+        
+        // be pre-entanglion
+        score += 100 * (isPreEntanglion ? 1 : 0)
+        
+        // play navigation cards
+        if self.turnPhase == .navigate {
+            score += 10 * playedEngineCards
+        }
         
         return score
     }
