@@ -94,11 +94,11 @@ final class GameMechanicsTests: XCTestCase {
         
         game.redBlueTeam.shipOne.currentPlanet = .centariousZero
         game.redBlueTeam.shipTwo.currentPlanet = .centariousZero
-        game.redBlueTeam.engineCards = [EngineCard(.h), EngineCard(.h), EngineCard(.x)]
+        game.redBlueTeam.engineCards = [EngineCard(.h), EngineCard(.h), EngineCard(.x), game.redBlueTeam.probeCard]
         
         game.greenYellowTeam.shipOne.currentPlanet = .centariousOne
         game.greenYellowTeam.shipTwo.currentPlanet = .centariousOne
-        game.greenYellowTeam.engineCards = [EngineCard(.h), EngineCard(.h), EngineCard(.x)]
+        game.greenYellowTeam.engineCards = [EngineCard(.h), EngineCard(.h), EngineCard(.x), game.greenYellowTeam.probeCard]
     }
 
     override func tearDownWithError() throws {
@@ -119,7 +119,7 @@ final class GameMechanicsTests: XCTestCase {
     func testNavigateAndResolve() throws {
         // pass the start phase
         game.performTurnAction(.pass)
-        game.swapActiveTeam()
+        XCTAssertTrue(game.swapActiveTeamIfNeeded())
         game.performTurnAction(.pass)
         
         // transition to navigate
@@ -134,7 +134,7 @@ final class GameMechanicsTests: XCTestCase {
         game.performTurnAction(.pass)
         
         // swap active team
-        game.swapActiveTeam()
+        XCTAssertTrue(game.swapActiveTeamIfNeeded())
         
         // do some navigation -- second team
         // H -> H -> X
@@ -151,7 +151,7 @@ final class GameMechanicsTests: XCTestCase {
         
         // resolve first team
         game.performTurnAction(.resolve(game.activeEngineTrack))
-        game.swapActiveTeam()
+        XCTAssertTrue(game.swapActiveTeamIfNeeded())
         game.performTurnAction(.resolve(game.activeEngineTrack))
         
         // make sure the ships are in the right place
@@ -161,6 +161,67 @@ final class GameMechanicsTests: XCTestCase {
         XCTAssertTrue(game.greenYellowTeam.shipTwo.currentPlanet == .centariousOne)
     }
     
+    func testCopyState() throws {
+        func copyAndAssert(_ game: EntanglionSPOE) throws {
+            guard let gameCopy = game.copy() as? EntanglionSPOE else {
+                XCTFail("could not create a copy of the game")
+                return
+            }
+            
+            // no quantum components should have been bought
+            XCTAssertTrue(game.redBlueTeam.quantumComponents.count == 0)
+            XCTAssertTrue(game.greenYellowTeam.quantumComponents.count == 0)
+            XCTAssertTrue(gameCopy.redBlueTeam.quantumComponents.count == 0)
+            XCTAssertTrue(gameCopy.greenYellowTeam.quantumComponents.count == 0)
+            
+            // no resources should have been acquired
+            XCTAssertTrue(game.redBlueTeam.resources.count == 0)
+            XCTAssertTrue(game.greenYellowTeam.resources.count == 0)
+            XCTAssertTrue(gameCopy.redBlueTeam.resources.count == 0)
+            XCTAssertTrue(gameCopy.greenYellowTeam.resources.count == 0)
+            
+            // everyone should have at least 3 engine cards
+            XCTAssertTrue(game.redBlueTeam.engineCards.count >= 3)
+            XCTAssertTrue(game.greenYellowTeam.engineCards.count >= 3)
+            XCTAssertTrue(gameCopy.redBlueTeam.engineCards.count >= 3)
+            XCTAssertTrue(gameCopy.greenYellowTeam.engineCards.count >= 3)
+        }
+        
+        // set up some game state
+        game.performTurnAction(.pass)
+        XCTAssertTrue(game.swapActiveTeamIfNeeded())
+        game.performTurnAction(.pass)
+        game.transitionToNextTurnPhaseIfNeeded()
+        XCTAssertTrue(game.turnPhase == .navigate)
+        
+        // start of navigate phase
+        try copyAndAssert(game)
+        
+        // try a single navigate action
+        guard let c = game.activeTeam.engineCards.first else {
+            XCTFail("could not get an engine card")
+            return
+        }
+        
+        game.performTurnAction(.navigate(c, game.activeTeam.shipOne))
+        
+        // now copy again
+        try copyAndAssert(game)
+        
+        // flip the player
+        XCTAssertTrue(game.swapActiveTeamIfNeeded())
+        
+        // try another navigate action
+        guard let c = game.activeTeam.engineCards.first else {
+            XCTFail("could not get an engine card")
+            return
+        }
+        
+        game.performTurnAction(.navigate(c, game.activeTeam.shipOne))
+        
+        // now copy again
+        try copyAndAssert(game)
+    }
 }
 
 // MARK: - PirateOutpost tests

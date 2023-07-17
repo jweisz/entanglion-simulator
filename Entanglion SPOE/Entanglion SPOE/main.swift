@@ -95,13 +95,14 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     let game = EntanglionSPOE(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
-    let strategist = GKMinmaxStrategist()
-    //let strategist = GKMonteCarloStrategist()
+    let strategist = GKMonteCarloStrategist()
     strategist.gameModel = game
     strategist.randomSource = randomSource
     
-    // each full turn has a depth of 3: START (other player passes) ACTION
-    strategist.maxLookAheadDepth = 9 // this will be set for real below
+//    let strategist = GKMinmaxStrategist()
+//    strategist.gameModel = game
+//    strategist.randomSource = randomSource
+//    strategist.maxLookAheadDepth = 1
     
     var gameOver = false
     
@@ -239,7 +240,7 @@ func runGameWithRandomMoves(loggingWith logger: EventLogger? = nil) -> GameStati
 
 // MARK: - Main code
 
-var n: Int = 3
+var n: Int = 1
 
 for i in 0..<CommandLine.arguments.count {
     if CommandLine.arguments[i] == "-n" {

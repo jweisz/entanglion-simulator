@@ -261,11 +261,8 @@ extension EntanglionSPOE {
     }
     
     func discardEngineCard(_ card: EngineCard) {
-        // remove the card from the hand
-        self.activeTeam.discard(engineCard: card)
-        
-        // put it in the discard pile if it's not a team-specific PROBE
-        if card.uuid != self.activeTeam.probeCard.uuid {
+        // put the card in the discard pile if it's not a team-specific PROBE
+        if card.uuid != self.activeTeam.probeCard.uuid && card.uuid != self.otherTeam.probeCard.uuid {
             self.engineCardStack.discard(card)
         }
     }
@@ -306,20 +303,20 @@ extension EntanglionSPOE {
         case .red, .green:
             self.activeEngineTrack.play(card: card, oriented: .bottom)
         }
-        
+
         // log the action
-        self.gameLog?.log("\(self.activeTeam.emoji) played \(card)")
-        
+        self.gameLog?.log("played \(card) on ship \(ship)")
+
         // draw a replacement as long as this wasn't the team-specific probe
         if card != self.activeTeam.probeCard {
             let newCard = self.drawEngineCard()
             self.activeTeam.take(engineCard: newCard)
-            
+
             self.gameLog?.log("🃏 drew \(newCard) as a replacement")
         } else {
             self.gameLog?.log("🛰️ team-specific PROBE played, not drawing a replacement engine card")
         }
-        
+
         // draw an event card if the engine track is full
         if self.activeEngineTrack.isFull {
             let newEvent = self.drawEventCard()
@@ -532,13 +529,13 @@ extension EntanglionSPOE {
                 pirateScores[p] = score
             }
             let sortedScores = pirateScores.sorted() { $0.value > $1.value }
-            guard let hiredPirateKV = sortedScores.first else {
-                fatalError("☠️ had a problem hiring a pirate")
+            if let hiredPirateKV = sortedScores.first {
+                // hire the pirate
+                let hiredPirate = hiredPirateKV.key
+                self.performHire(hiredPirate)
+            } else {
+                self.gameLog?.log("🏴‍☠️ can't hire a pirate on discover, no pirates available at \(depot)!")
             }
-            
-            // hire the pirate
-            let hiredPirate = hiredPirateKV.key
-            self.performHire(hiredPirate)
         }
     }
     
@@ -994,21 +991,22 @@ extension EntanglionSPOE: GKGameModel {
             allTurns.append(Turn(.pass))
         
         case .navigate:
-            // may NAVIGATE on either ship
-            
-            // only consider turns for one of each different card type in our hand
-            // no need to generate redundant turns if we're holding, e.g., multiple H cards
-            var usedCardTypes: Set<EngineCard.CardType> = []
-            for card in self.activeTeam.engineCards {
-                if !usedCardTypes.contains(card.cardType) {
-                    // only consider the PROBE for shipOne since its redundant to consider it for shipTwo (it has the same effect)
-                    if case .probe = card.cardType {
-                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
-                    } else {
-                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
-                        allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+            // may NAVIGATE on either ship as long as the engine card track isn't full
+            if !self.activeEngineTrack.isFull {
+                // only consider turns for one of each different card type in our hand
+                // no need to generate redundant turns if we're holding, e.g., multiple H cards
+                var usedCardTypes: Set<EngineCard.CardType> = []
+                for card in self.activeTeam.engineCards {
+                    if !usedCardTypes.contains(card.cardType) {
+                        // only consider the PROBE for shipOne since its redundant to consider it for shipTwo (it has the same effect)
+                        if case .probe = card.cardType {
+                            allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
+                        } else {
+                            allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
+                            allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+                        }
+                        usedCardTypes.insert(card.cardType)
                     }
-                    usedCardTypes.insert(card.cardType)
                 }
             }
             
