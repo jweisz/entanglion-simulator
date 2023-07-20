@@ -196,14 +196,14 @@ extension Team {
             
             switch resourceType {
             case .copper:
-                newStack.saturatingReceive(amount: ResourceStack(copper: 1), toLimit: self.resourceLimit, withPriorities: [.copper])
+                newStack.saturatingReceive(amount: ResourceStack(copper: 1), toLimit: self.resourceLimit, withResourcePriorities: [.copper])
             case .he3:
-                newStack.saturatingReceive(amount: ResourceStack(he3: 1), toLimit: self.resourceLimit, withPriorities: [.he3])
+                newStack.saturatingReceive(amount: ResourceStack(he3: 1), toLimit: self.resourceLimit, withResourcePriorities: [.he3])
             case .niodium:
-                newStack.saturatingReceive(amount: ResourceStack(niodium: 1), toLimit: self.resourceLimit, withPriorities: [.niodium])
+                newStack.saturatingReceive(amount: ResourceStack(niodium: 1), toLimit: self.resourceLimit, withResourcePriorities: [.niodium])
             }
             
-            let purchasable = depot.purchasableComponents(givenResources: newStack)
+            let purchasable = depot.purchasableComponents(given: newStack)
             priorities[resourceType] = purchasable.count
         }
         
@@ -217,47 +217,50 @@ extension Team {
     
     /// Take as many resources from rhs subject to the availability of items in the QuantumDepot.
     /// Returns the remainder of the resources not taken.
-    func acquireResources(_ rhs: ResourceStack, subjectTo depot: QuantumDepot) -> ResourceStack {
+    func acquireResources(_ rhs: ResourceStack, withResourcePriorities priorities: [ResourceStack.ResourceType]) -> ResourceStack {
         if self.resources.count + rhs.count <= self.resourceLimit {
             self.resources.receive(amount: rhs)
             return ResourceStack()
         } else {
-            // oh boy, what to take? figure out what's in the quantum depot
-            // and how close we are to each item
-            var componentResourcesNeeded: [QuantumComponent : ResourceStack] = [:]
-            for c in depot.quantumComponents {
-                componentResourcesNeeded[c] = self.resources - c.resourceCost
-            }
-            let sortedComponentResourcesNeeded = componentResourcesNeeded.sorted { $0.value.count < $1.value.count }
-            if let cheapestComponent = sortedComponentResourcesNeeded.first {
-                // the swift gorp is strong :)
-                // essentially, figure out which quantum component we are closest to buying
-                // and which resources we would need to buy it to determine which priorities we should
-                // take the resources in
-                let cheapestResources = cheapestComponent.1
-                let resourcesNeeded = self.resources - cheapestResources
-                var resourcePriorities: [ResourceStack.ResourceType : Int] = [:]
-                resourcePriorities[.copper] = resourcesNeeded.copper
-                resourcePriorities[.he3] = resourcesNeeded.he3
-                resourcePriorities[.niodium] = resourcesNeeded.niodium
-                let sortedResourcePriorities = resourcePriorities.sorted { $0.value < $1.value }.map { $0.0 }
-                return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: sortedResourcePriorities)
-            } else {
-                // i guess there isn't a free component available? then just take the most valuable
-                return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withPriorities: [.niodium, .he3, .copper])
-            }
+            return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withResourcePriorities: [.niodium, .he3, .copper])
         }
     }
     
-    func hirePirate(_ pirate: PirateCard) {
-        if self.pirateCards.count < 3 {
-            self.pirateCards.insert(pirate)
-        } else {
-            // TBD space a pirate?
+    var canEmbarkPirate: Bool {
+        return self.pirateCards.count < GameConstants.MAX_PIRATES_PER_TEAM
+    }
+    
+    var canHirePirate: Bool {
+        return self.resources.count >= GameConstants.HIRE_PIRATE_COST && self.canEmbarkPirate
+    }
+    
+    func embarkPirate(_ pirate: PirateCard) -> Bool {
+        if !self.canEmbarkPirate {
+            return false
         }
+        self.pirateCards.insert(pirate)
+        return true
+    }
+    
+    func hirePirate(_ pirate: PirateCard, withResourcePriorities priorities: [ResourceStack.ResourceType]) -> Bool {
+        // make sure we can make the hire
+        if !self.canHirePirate {
+            return false
+        }
+        
+        // deduct resources
+        if !self.resources.pay(amount: GameConstants.HIRE_PIRATE_COST, withResourcePriorities: priorities) {
+            fatalError("☠️ unable to pay \(GameConstants.HIRE_PIRATE_COST) resources to hire \(pirate)")
+        }
+        
+        // hire the pirate -- should always return true
+        // because canHirePirate takes into account
+        // canEmbarkPirate
+        return self.embarkPirate(pirate)
     }
     
     func purchase(_ component: QuantumComponent) {
+        // TBD deduct resources
         self.quantumComponents.insert(component)
     }
 }

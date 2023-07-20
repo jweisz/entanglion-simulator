@@ -59,6 +59,9 @@ class GameConstants {
     /// Number of resources to hire a pirate
     static let HIRE_PIRATE_COST: Int = 3
     
+    /// Number of pirates allowed per team
+    static let MAX_PIRATES_PER_TEAM: Int = 3
+    
     /// Directory to store simulation files
     static let SIMULATION_DIR = "entanglion_spoe_ai"
     static let GAME_STATE_LOG = "state_log.txt"

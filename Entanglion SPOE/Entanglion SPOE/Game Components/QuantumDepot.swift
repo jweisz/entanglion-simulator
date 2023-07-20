@@ -35,7 +35,7 @@ extension QuantumDepot {
         self.quantumComponents.insert(component)
     }
     
-    func purchasableComponents(givenResources resources: ResourceStack) -> Set<QuantumComponent> {
+    func purchasableComponents(given resources: ResourceStack) -> Set<QuantumComponent> {
         var purchasable: Set<QuantumComponent> = []
         
         for component in self.quantumComponents {
@@ -45,6 +45,37 @@ extension QuantumDepot {
         }
         
         return purchasable
+    }
+    
+    func resourcePriorities(given resources: ResourceStack) -> [ResourceStack.ResourceType] {
+        // figure out how close we are to each item in the depot
+        var componentResourcesNeeded: [QuantumComponent : ResourceStack] = [:]
+        
+        for c in self.quantumComponents {
+            componentResourcesNeeded[c] = resources - c.resourceCost
+        }
+        
+        let sortedComponentResourcesNeeded = componentResourcesNeeded.sorted { $0.value.count < $1.value.count }
+        
+        if let cheapestComponent = sortedComponentResourcesNeeded.first {
+            // the swift gorp is strong :)
+            // essentially, figure out which quantum component we are closest to buying
+            // and which resources we would need to buy it to determine which priorities we should
+            // take the resources in
+            let cheapestResources = cheapestComponent.value
+            let resourcesNeeded = resources - cheapestResources
+            var resourcePriorities: [ResourceStack.ResourceType : Int] = [:]
+            resourcePriorities[.copper] = resourcesNeeded.copper
+            resourcePriorities[.he3] = resourcesNeeded.he3
+            resourcePriorities[.niodium] = resourcesNeeded.niodium
+            
+            let sortedResourcePriorities = resourcePriorities.sorted { $0.value < $1.value }.map { $0.0 }
+            
+            return sortedResourcePriorities
+        } else {
+            // maybe everything was purchased?
+            return [.niodium, .he3, .copper]
+        }
     }
 }
 

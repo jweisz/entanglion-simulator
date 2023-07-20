@@ -95,14 +95,14 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     let game = EntanglionSPOE(loggingWith: logger)
     let randomSource = GKARC4RandomSource()
     
-    let strategist = GKMonteCarloStrategist()
-    strategist.gameModel = game
-    strategist.randomSource = randomSource
-    
-//    let strategist = GKMinmaxStrategist()
+//    let strategist = GKMonteCarloStrategist()
 //    strategist.gameModel = game
 //    strategist.randomSource = randomSource
-//    strategist.maxLookAheadDepth = 1
+    
+    let strategist = GKMinmaxStrategist()
+    strategist.gameModel = game
+    strategist.randomSource = randomSource
+    strategist.maxLookAheadDepth = 1
     
     var gameOver = false
     
@@ -129,12 +129,6 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
             continue
-        } else {
-            if let moves = validMoves {
-                for m in moves {
-                    game.gameLog?.log("  👉 move \(m) has a score of \(m.value)")
-                }
-            }
         }
         
         // reduce look-ahead depth when a mechanic card is in play as it tends to

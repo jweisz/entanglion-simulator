@@ -81,8 +81,8 @@ class EntanglionSPOE: NSObject {
             fatalError("☠️ Centarious die produced a planet not in Centarious!")
         }
         
-        self.redBlueEngineCardTrack = EngineCardTrack()
-        self.greenYellowEngineCardTrack = EngineCardTrack()
+        self.redBlueEngineCardTrack = EngineCardTrack(withLogger: self.gameLog)
+        self.greenYellowEngineCardTrack = EngineCardTrack(withLogger: self.gameLog)
         
         // roll dice to determine current player
         var redBlueRoll = self.firstTurnDie.roll()
@@ -150,17 +150,17 @@ class EntanglionSPOE: NSObject {
         guard let redBlueTeamCopy = model.redBlueTeam.copy() as? Team else {
             fatalError("☠️ could not copy() a Team")
         }
-        guard let yellowGreenTeamCopy = model.greenYellowTeam.copy() as? Team else {
+        guard let greenYellowTeamCopy = model.greenYellowTeam.copy() as? Team else {
             fatalError("☠️ could not copy() a Team")
         }
         
         self.redBlueTeam = redBlueTeamCopy
-        self.greenYellowTeam = yellowGreenTeamCopy
+        self.greenYellowTeam = greenYellowTeamCopy
         
         guard let redBlueEngineCardTrackCopy = model.redBlueEngineCardTrack.copy() as? EngineCardTrack else {
             fatalError("☠️ could not copy() an EngineCardTrack")
         }
-        guard let greenYellowEngineCardTrackCopy = model.redBlueEngineCardTrack.copy() as? EngineCardTrack else {
+        guard let greenYellowEngineCardTrackCopy = model.greenYellowEngineCardTrack.copy() as? EngineCardTrack else {
             fatalError("☠️ could not copy() an EngineCardTrack")
         }
         
@@ -305,7 +305,7 @@ extension EntanglionSPOE {
         }
 
         // log the action
-        self.gameLog?.log("played \(card) on ship \(ship)")
+        self.gameLog?.log("🪐 played \(card) on ship \(ship)")
 
         // draw a replacement as long as this wasn't the team-specific probe
         if card != self.activeTeam.probeCard {
@@ -347,7 +347,7 @@ extension EntanglionSPOE {
         
         /// Choose the best quantum component we can afford and buy it
         func chooseAndBuyQuantumComponent() {
-            let purchasableComponents = self.quantumDepot.purchasableComponents(givenResources: self.activeTeam.resources)
+            let purchasableComponents = self.quantumDepot.purchasableComponents(given: self.activeTeam.resources)
             
             // pick the one with the highest QP
             let sorted = purchasableComponents.sorted { $0.quantumPower > $1.quantumPower }
@@ -389,7 +389,7 @@ extension EntanglionSPOE {
                     }
                     
                     // transfer!
-                    self.activeTeam.resources.saturatingReceive(amount: loot, toLimit: self.activeTeam.resourceLimit, withPriorities: [.copper, .he3, .niodium])
+                    self.activeTeam.resources.saturatingReceive(amount: loot, toLimit: self.activeTeam.resourceLimit, withResourcePriorities: [.copper, .he3, .niodium])
                     let _ = self.otherTeam.resources.pay(cost: loot)
                     
                     self.gameLog?.log("\(self.activeTeam) won the encounter and took \(loot)")
@@ -416,7 +416,7 @@ extension EntanglionSPOE {
                     }
                     
                     // transfer!
-                    self.otherTeam.resources.saturatingReceive(amount: loot, toLimit: self.otherTeam.resourceLimit, withPriorities: [.copper, .he3, .niodium])
+                    self.otherTeam.resources.saturatingReceive(amount: loot, toLimit: self.otherTeam.resourceLimit, withResourcePriorities: [.copper, .he3, .niodium])
                     let _ = self.activeTeam.resources.pay(cost: loot)
                     
                     self.gameLog?.log("\(self.activeTeam) lost the encounter, \(self.otherTeam) looted \(loot)")
@@ -465,7 +465,7 @@ extension EntanglionSPOE {
             }
             
             // log the action
-            self.gameLog?.log("resolved \(card) to perform an action")
+            self.gameLog?.log("✅ resolved \(card)")
             
         } else if self.activeTeam.isValidTransition(via: card, onShip: shipA) {
             // figure out which planets to transition to
@@ -479,7 +479,7 @@ extension EntanglionSPOE {
             handleEncounterIfNeeded()
             
             // log the action
-            self.gameLog?.log("resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
+            self.gameLog?.log("✅ resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
             
         } else {
             // tried to play an invalid card, discard all the cards from the engine track
@@ -489,7 +489,7 @@ extension EntanglionSPOE {
             }
             
             // log the action
-            self.gameLog?.log("resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] but the transition was invalid so the resolve phase has ended")
+            self.gameLog?.log("✅ resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] but the transition was invalid so the resolve phase has ended")
         }
     }
     
@@ -514,7 +514,8 @@ extension EntanglionSPOE {
             }
             
             // put the remainder back on the planet
-            let remainder = self.activeTeam.acquireResources(resources, subjectTo: self.quantumDepot)
+            let priorities = self.quantumDepot.resourcePriorities(given: self.activeTeam.resources)
+            let remainder = self.activeTeam.acquireResources(resources, withResourcePriorities: priorities)
             self.resourceMap.addResources(remainder, to: planet)
             
         } else if depot.depotType.isPirateOutpost {
@@ -524,15 +525,17 @@ extension EntanglionSPOE {
             var pirateScores: [PirateCard : Int] = [:]
             for p in availablePirates {
                 let newState = EntanglionSPOE(self)
-                newState.activeTeam.hirePirate(p)
+                let priorities = newState.quantumDepot.resourcePriorities(given: newState.activeTeam.resources)
+                let _ = newState.activeTeam.hirePirate(p, withResourcePriorities: priorities)
                 let score = newState.score(for: newState.activeTeam)
                 pirateScores[p] = score
             }
+            
             let sortedScores = pirateScores.sorted() { $0.value > $1.value }
             if let hiredPirateKV = sortedScores.first {
                 // hire the pirate
                 let hiredPirate = hiredPirateKV.key
-                self.performHire(hiredPirate)
+                self.performHire(hiredPirate, wasDiscovered: true)
             } else {
                 self.gameLog?.log("🏴‍☠️ can't hire a pirate on discover, no pirates available at \(depot)!")
             }
@@ -545,29 +548,52 @@ extension EntanglionSPOE {
         }
         
         let minedResources = self.resourceMap.resources(on: planet)
-        let remaining = self.activeTeam.acquireResources(minedResources, subjectTo: self.quantumDepot)
+        let priorities = self.quantumDepot.resourcePriorities(given: self.activeTeam.resources)
+        let remaining = self.activeTeam.acquireResources(minedResources, withResourcePriorities: priorities)
         let taken = minedResources - remaining
         self.resourceMap.updateResources(on: planet, to: remaining)
         
         self.gameLog?.log("\(self.activeTeam.emoji) mined \(planet) and found \(minedResources). \(taken) were taken, \(remaining) remain")
     }
     
-    func performHire(_ pirate: PirateCard) {
-        // TBD need to deduct resources to hire the pirate!
-        
-        self.activeTeam.hirePirate(pirate)
-        if self.pirateOutpost.disembark(pirate) == nil {
-            fatalError("☠️ failed to disembark pirate from the pirate outpost")
+    func performHire(_ pirate: PirateCard, wasDiscovered discovered: Bool = false) {
+        // if this is a discovered pirate, we don't need to pay the resource cost
+        if discovered {
+            // make sure the pirate fits
+            if self.activeTeam.embarkPirate(pirate) {
+                self.gameLog?.log("👨‍🚀 discovered pirate \(pirate) and brought them on board!")
+            } else {
+                self.gameLog?.log("👨‍🚀 discovered pirate \(pirate) but spacing them because we don't have room on board!")
+            }
+        } else {
+            // make sure we can pay the resource cost
+            if self.activeTeam.canHirePirate {
+                if self.pirateOutpost.disembark(pirate) == nil {
+                    fatalError("☠️ failed to disembark pirate from the pirate outpost")
+                }
+                
+                let priorities = self.quantumDepot.resourcePriorities(given: self.activeTeam.resources)
+                if self.activeTeam.hirePirate(pirate, withResourcePriorities: priorities) {
+                    self.gameLog?.log("\(self.activeTeam.emoji) hired \(pirate)")
+                } else {
+                    self.gameLog?.log("\(self.activeTeam.emoji) failed to hire \(pirate)")
+                }
+                
+            } else {
+                fatalError("☠️ tried to hire a pirate without having adequate resources: \(self.activeTeam.resources)")
+            }
         }
-        
-        self.gameLog?.log("\(self.activeTeam.emoji) hired \(pirate)")
     }
     
     func performBuy(_ component: QuantumComponent) {
-        self.activeTeam.purchase(component)
-        self.quantumDepot.purchase(component)
-        
-        self.gameLog?.log("\(self.activeTeam.emoji) bought \(component)")
+        if self.activeTeam.resources.satisfies(cost: component.resourceCost) {
+            self.activeTeam.purchase(component)
+            self.quantumDepot.purchase(component)
+            
+            self.gameLog?.log("\(self.activeTeam.emoji) bought \(component)")
+        } else {
+            fatalError("💰 tried to buy \(component) without having adequate resources. cost: \(component.resourceCost), have: \(self.activeTeam.resources)")
+        }
     }
     
 //    func performJettison(_ resources: ResourceStack) {
@@ -644,7 +670,7 @@ extension EntanglionSPOE {
         }
         
         if swapNeeded {
-            self.gameLog?.log("yes we do, \(self.otherTeam.emoji) has not passed yet so they get to take another action this turn")
+            self.gameLog?.log("yes we do, \(self.otherTeam.emoji) has not passed yet")
             
             switch self.activeTeamColor {
             case .redBlue:
@@ -935,13 +961,29 @@ extension EntanglionSPOE: GKGameModel {
         self.quantumDepot = gameModel.quantumDepot
         self.pirateOutpost = gameModel.pirateOutpost
         
-        self.redBlueTeam = gameModel.redBlueTeam
-        self.greenYellowTeam = gameModel.greenYellowTeam
-        self.activeTeamColor = gameModel.activeTeamColor
-        self.redBlueEngineCardTrack = gameModel.redBlueEngineCardTrack
-        self.greenYellowEngineCardTrack = gameModel.greenYellowEngineCardTrack
+        guard let redBlueTeamCopy = gameModel.redBlueTeam.copy() as? Team else {
+            fatalError("☠️ could not copy() a Team")
+        }
+        guard let greenYellowTeamCopy = gameModel.greenYellowTeam.copy() as? Team else {
+            fatalError("☠️ could not copy() a Team")
+        }
+        
+        self.redBlueTeam = redBlueTeamCopy
+        self.greenYellowTeam = greenYellowTeamCopy
+        
+        guard let redBlueEngineCardTrackCopy = gameModel.redBlueEngineCardTrack.copy() as? EngineCardTrack else {
+            fatalError("☠️ could not copy() an EngineCardTrack")
+        }
+        guard let greenYellowEngineCardTrackCopy = gameModel.greenYellowEngineCardTrack.copy() as? EngineCardTrack else {
+            fatalError("☠️ could not copy() an EngineCardTrack")
+        }
+        
+        self.redBlueEngineCardTrack = redBlueEngineCardTrackCopy
+        self.greenYellowEngineCardTrack = greenYellowEngineCardTrackCopy
         
         self.roundNumber = gameModel.roundNumber
+        self.activeTeamColor = gameModel.activeTeamColor
+        self.firstTeamColor = gameModel.firstTeamColor
         self.turnPhase = gameModel.turnPhase
         self.turnActions = gameModel.turnActions
         
@@ -1004,9 +1046,15 @@ extension EntanglionSPOE: GKGameModel {
                         if case .probe = card.cardType {
                             allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
                         } else {
-                            allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
-                            allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+                            if self.activeTeam.shipOne.isValidTransition(via: card, otherShipPlanet: self.activeTeam.shipTwo.currentPlanet) {
+                                allTurns.append(Turn(.navigate(card, self.activeTeam.shipOne)))
+                            }
+                            
+                            if self.activeTeam.shipTwo.isValidTransition(via: card, otherShipPlanet: self.activeTeam.shipOne.currentPlanet) {
+                                allTurns.append(Turn(.navigate(card, self.activeTeam.shipTwo)))
+                            }
                         }
+                        
                         usedCardTypes.insert(card.cardType)
                     }
                 }
@@ -1021,6 +1069,7 @@ extension EntanglionSPOE: GKGameModel {
         case .resolve:
             // may RESOLVE if there is something left to resolve
             if !self.activeEngineTrack.isEmpty {
+                self.gameLog?.log("👉 resolve is possible,  \(self.activeEngineTrack.track.count) cards remain in the engine card track")
                 allTurns.append(Turn(.resolve(self.activeEngineTrack)))
             } else {
                 // may PASS otherwise
@@ -1227,7 +1276,7 @@ extension EntanglionSPOE: GKGameModel {
             }
             
             // simulate the nagivation
-            repeat {
+            while !track.isEmpty {
                 guard let (card, orientation) = track.pop() else {
                     fatalError("☠️ couldn't pop() from EngineCardTrack!")
                 }
@@ -1247,7 +1296,7 @@ extension EntanglionSPOE: GKGameModel {
                 }
                 
                 playedEngineCards = playedEngineCards + 1
-            } while !track.isEmpty
+            }
         }
         
         // are we in a position to do any of these things?

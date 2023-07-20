@@ -57,6 +57,35 @@ extension ResourceStack {
         return true
     }
     
+    mutating func pay(amount: Int, withResourcePriorities priorities: [ResourceType]) -> Bool {
+        var remaining = amount
+        
+        if amount > self.count {
+            return false
+        }
+        
+        for resource in priorities {
+            if remaining > 0 {
+                switch resource {
+                case .copper:
+                    let taken = min(self.copper, remaining)
+                    remaining = remaining - taken
+                    self.copper = self.copper - taken
+                case .he3:
+                    let taken = min(self.he3, remaining)
+                    remaining = remaining - taken
+                    self.he3 = self.he3 - taken
+                case .niodium:
+                    let taken = min(self.niodium, remaining)
+                    remaining = remaining - taken
+                    self.niodium = self.niodium - taken
+                }
+            }
+        }
+        
+        return true
+    }
+    
     mutating func receive(amount rhs: ResourceStack) {
         self.copper = self.copper + rhs.copper
         self.he3 = self.he3 + rhs.he3
@@ -66,7 +95,7 @@ extension ResourceStack {
     /// Take as many resources from rhs as possible to the given resource limit, subject to the priorities of which resources are most important.
     /// Returns the remainder of the resources not taken.
     @discardableResult
-    mutating func saturatingReceive(amount rhs: ResourceStack, toLimit limit: Int, withPriorities priorities: [ResourceType]) -> ResourceStack {
+    mutating func saturatingReceive(amount rhs: ResourceStack, toLimit limit: Int, withResourcePriorities priorities: [ResourceType]) -> ResourceStack {
         // take it all
         if self.count + rhs.count < limit {
             self.receive(amount: rhs)
