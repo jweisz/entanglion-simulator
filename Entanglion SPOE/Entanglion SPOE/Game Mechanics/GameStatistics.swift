@@ -14,22 +14,25 @@ struct TeamStatistics {
     // team
     var team: String
     
-    // score
+    // these are captured at the end of the game
     var quantumPower: Int = 0
+    var quantumComponents: Set<QuantumComponent> = []
+    var pirates: Set<PirateCard> = []
     
+    // these are tracked as they happen
     // resources
     var resourcesMined = ResourceStack()
     var resourcesAcquired = ResourceStack()
     var resourcesSpent = ResourceStack()
     
-    // pirates
-    var piratesHired: Int = 0
-    
     // mechanics
-    var engineCardsPlayed: Int = 0
-    var engineCardsResolved: Int = 0
-    var eventCardsDrawn: Int = 0
-    var eventCardsPlayed: Int = 0
+    var numNavigate: Int = 0
+    var numResolve: Int = 0
+    var numDiscover: Int = 0
+    var numMine: Int = 0
+    var numHire: Int = 0
+    var numBuy: Int = 0
+    var numEventCard: Int = 0
 }
 
 extension TeamStatistics: CustomStringConvertible {
@@ -38,12 +41,19 @@ extension TeamStatistics: CustomStringConvertible {
         Team \(self.team)
         
                 Quantum Power: \(self.quantumPower)
+            Quant. Components: \(self.quantumComponents.count) \(self.quantumComponents)
+                      Pirates: \(self.pirates.count) \(self.pirates)
               Resources Mined: \(self.resourcesMined.count) \(self.resourcesMined)
            Resources Acquired: \(self.resourcesAcquired.count) \(self.resourcesAcquired)
               Resources Spent: \(self.resourcesSpent.count) \(self.resourcesSpent)
-                Pirates Hired: \(self.piratesHired)
-          Engine Cards Played: \(self.engineCardsPlayed)
-        Engine Cards Resolved: \(self.engineCardsResolved)
+               Event counters:
+                  🚀 Navigate: \(self.numNavigate)
+                   👉 Resolve: \(self.numResolve)
+                  🪐 Discover: \(self.numDiscover)
+                      ⛏️ Mine: \(self.numMine)
+                      🏴‍☠️ Hire: \(self.numHire)
+                       💰 Buy: \(self.numBuy)
+                ⚡️ Event Card: \(self.numEventCard)
         
         """
     }
@@ -55,6 +65,9 @@ struct GameStatistics {
     // overall stats
     var winner: Team?
     
+    // AI moves available
+    var moveCountsPerPhase: [TurnPhase : [Int]] = [:]
+    
     // time
     var gameStartTime: DispatchTime = DispatchTime.now()
     var gameEndTime: DispatchTime = DispatchTime.now()
@@ -64,6 +77,36 @@ struct GameStatistics {
     }
     var gameDurationMin: TimeInterval {
         return self.gameDurationSec / 60
+    }
+    
+    mutating func recordAvailableMoves(n: Int, for phase: TurnPhase) {
+        if self.moveCountsPerPhase[phase] == nil {
+            self.moveCountsPerPhase[phase] = []
+        }
+        
+        guard var moveCounts = self.moveCountsPerPhase[phase] else {
+            fatalError("☠️ cannot retrieve from moveCountsPerPhase")
+        }
+        
+        moveCounts.append(n)
+        self.moveCountsPerPhase[phase] = moveCounts
+    }
+    
+    func averageAvailableMoves(for phase: TurnPhase) -> Float {
+        guard let moveCounts = self.moveCountsPerPhase[phase] else {
+            return 0.0
+        }
+        let sum = moveCounts.reduce(0) { $0 + $1 }
+        return moveCounts.count > 0 ? Float(sum / moveCounts.count) : Float(0.0)
+    }
+    
+    var moveStats: String {
+        var stats = ""
+        for phase in self.moveCountsPerPhase.keys.sorted { $0.description < $1.description } {
+            let avg = self.averageAvailableMoves(for: phase)
+            stats = stats + "  \(phase): \(avg)\n"
+        }
+        return stats
     }
 }
 
@@ -84,6 +127,8 @@ extension GameStatistics: CustomStringConvertible {
           CPU seconds: \(self.gameDurationSec)
           CPU minutes: \(self.gameDurationMin)
         
+        Available Move Stats
+        \(self.moveStats)
         """
 
 //Overall Stats

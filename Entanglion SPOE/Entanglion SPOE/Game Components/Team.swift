@@ -226,9 +226,14 @@ extension Team {
     func acquireResources(_ rhs: ResourceStack, withResourcePriorities priorities: [ResourceStack.ResourceType]) -> ResourceStack {
         if self.resources.count + rhs.count <= self.resourceLimit {
             self.resources.receive(amount: rhs)
+            self.stats.resourcesAcquired = self.stats.resourcesAcquired + rhs
             return ResourceStack()
         } else {
-            return self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withResourcePriorities: [.niodium, .he3, .copper])
+            let before = self.resources
+            let remainder = self.resources.saturatingReceive(amount: rhs, toLimit: self.resourceLimit, withResourcePriorities: [.niodium, .he3, .copper])
+            let acquired = self.resources - before
+            self.stats.resourcesAcquired = self.stats.resourcesAcquired + acquired
+            return remainder
         }
     }
     

@@ -293,6 +293,9 @@ extension EntanglionSPOE {
     }
     
     func performNavigate(_ card: EngineCard, on ship: Spaceship) {
+        // stats
+        self.activeTeam.stats.numNavigate = self.activeTeam.stats.numNavigate + 1
+        
         // remove the card from hand
         self.activeTeam.discard(engineCard: card)
         
@@ -428,6 +431,9 @@ extension EntanglionSPOE {
         
         // ---
         
+        // stats
+        self.activeTeam.stats.numResolve = self.activeTeam.stats.numResolve + 1
+        
         // pop off the first item in the engine card track
         guard let (card, orientation) = track.next() else {
             fatalError("☠️ attempted to resolve an empty EngineCardTrack!")
@@ -505,6 +511,9 @@ extension EntanglionSPOE {
             fatalError("☠️ attempted to discover a planet not in Entanglion!")
         }
         
+        // stats
+        self.activeTeam.stats.numDiscover = self.activeTeam.stats.numDiscover + 1
+        
         let depot: PlanetaryDepot = self.depotMap.discover(planet)
         
         self.gameLog?.log("\(self.activeTeam.emoji) discovered \(depot) on \(planet)")
@@ -554,6 +563,9 @@ extension EntanglionSPOE {
             fatalError("☠️ attempted to mine a planet not in Entanglion!")
         }
         
+        // stats
+        self.activeTeam.stats.numMine = self.activeTeam.stats.numMine + 1
+        
         let minedResources = self.resourceMap.resources(on: planet)
         let priorities = self.quantumDepot.resourcePriorities(given: self.activeTeam.resources)
         let remaining = self.activeTeam.acquireResources(minedResources, withResourcePriorities: priorities)
@@ -564,6 +576,9 @@ extension EntanglionSPOE {
     }
     
     func performHire(_ pirate: PirateCard, wasDiscovered discovered: Bool = false) {
+        // stats
+        self.activeTeam.stats.numHire = self.activeTeam.stats.numHire + 1
+        
         // if this is a discovered pirate, we don't need to pay the resource cost
         if discovered {
             // remove the pirate from the outpost
@@ -598,6 +613,9 @@ extension EntanglionSPOE {
     }
     
     func performBuy(_ component: QuantumComponent) {
+        // stats
+        self.activeTeam.stats.numBuy = self.activeTeam.stats.numBuy + 1
+        
         if self.activeTeam.purchase(component) {
             self.quantumDepot.purchase(component)
             
@@ -617,6 +635,9 @@ extension EntanglionSPOE {
 //    }
     
     func performEventCard(_ card: QuantumEventCard) {
+        // stats
+        self.activeTeam.stats.numEventCard = self.activeTeam.stats.numEventCard + 1
+        
         // remove card from hand
         self.gameLog?.log("🃏 playing event card \(card)")
         self.activeTeam.discard(eventCard: card)
@@ -1170,6 +1191,9 @@ extension EntanglionSPOE: GKGameModel {
         
 //        self.gameLog?.log("🪄 possible moves: \(allTurns)")
         
+        // keep track of stats on how many moves are available at each phase of the turn
+        self.stats.recordAvailableMoves(n: allTurns.count, for: self.turnPhase)
+        
         return allTurns
     }
     
@@ -1186,6 +1210,12 @@ extension EntanglionSPOE: GKGameModel {
         // perform the action
         self.performTurnAction(turn.action)
         
+        // save some stats
+        self.stats.gameEndTime = DispatchTime.now()
+        self.activeTeam.stats.quantumPower = self.activeTeam.quantumPower
+        self.activeTeam.stats.quantumComponents = self.activeTeam.quantumComponents
+        self.activeTeam.stats.pirates = self.activeTeam.pirateCards
+        
         // swap the active team?
         let swapped = self.swapActiveTeamIfNeeded()
         
@@ -1193,9 +1223,6 @@ extension EntanglionSPOE: GKGameModel {
         if !swapped {
             self.transitionToNextTurnPhaseIfNeeded()
         }
-        
-        // save some stats
-        self.stats.gameEndTime = DispatchTime.now()
     }
     
     func isWin(for player: GKGameModelPlayer) -> Bool {
