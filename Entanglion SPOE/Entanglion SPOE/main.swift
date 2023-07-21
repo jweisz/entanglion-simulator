@@ -96,13 +96,15 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
     let randomSource = GKARC4RandomSource()
     
 //    let strategist = GKMonteCarloStrategist()
+//    strategist.budget = 5
+//    strategist.explorationParameter = 6
 //    strategist.gameModel = game
 //    strategist.randomSource = randomSource
     
     let strategist = GKMinmaxStrategist()
     strategist.gameModel = game
     strategist.randomSource = randomSource
-    strategist.maxLookAheadDepth = 1
+    strategist.maxLookAheadDepth = 9
     
     var gameOver = false
     

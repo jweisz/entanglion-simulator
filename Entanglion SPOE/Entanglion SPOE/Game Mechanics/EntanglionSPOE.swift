@@ -1346,7 +1346,6 @@ extension EntanglionSPOE: GKGameModel {
         // encounter the other team
         let canEncounter = isInEntanglion && shipOnePlanet == otherTeam.shipOne.currentPlanet
         
-        
         // score it up
         
         // quantum power reigns supreme
@@ -1384,7 +1383,7 @@ extension EntanglionSPOE: GKGameModel {
         
         // play navigation cards
         if self.turnPhase == .navigate {
-            score += 10 * playedEngineCards
+            score += 20 * playedEngineCards
         }
         
         return score
