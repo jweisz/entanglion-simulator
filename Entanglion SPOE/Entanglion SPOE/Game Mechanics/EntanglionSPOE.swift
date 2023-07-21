@@ -598,8 +598,7 @@ extension EntanglionSPOE {
     }
     
     func performBuy(_ component: QuantumComponent) {
-        if self.activeTeam.resources.satisfies(cost: component.resourceCost) {
-            self.activeTeam.purchase(component)
+        if self.activeTeam.purchase(component) {
             self.quantumDepot.purchase(component)
             
             self.gameLog?.log("\(self.activeTeam.emoji) bought \(component)")

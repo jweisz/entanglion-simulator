@@ -199,8 +199,21 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
     } while !gameOver
     
+    // who won?
+    if game.isWin(for: game.redBlueTeam) {
+        game.stats.winner = game.redBlueTeam
+    } else if game.isWin(for: game.greenYellowTeam) {
+        game.stats.winner = game.greenYellowTeam
+    }
+    
+    // QP
+    game.redBlueTeam.stats.quantumPower = game.redBlueTeam.quantumPower
+    game.greenYellowTeam.stats.quantumPower = game.greenYellowTeam.quantumPower
+    
     game.gameLog?.log("~~~ GAME OVER ~~~")
     game.gameLog?.log("\(game.stats)")
+    game.gameLog?.log("\(game.redBlueTeam.stats)")
+    game.gameLog?.log("\(game.greenYellowTeam.stats)")
     game.gameLog?.emitLog()
     
     return game.stats

@@ -8,42 +8,53 @@
 
 import Foundation
 
+// MARK: TeamStatistics
+
+struct TeamStatistics {
+    // team
+    var team: String
+    
+    // score
+    var quantumPower: Int = 0
+    
+    // resources
+    var resourcesMined = ResourceStack()
+    var resourcesAcquired = ResourceStack()
+    var resourcesSpent = ResourceStack()
+    
+    // pirates
+    var piratesHired: Int = 0
+    
+    // mechanics
+    var engineCardsPlayed: Int = 0
+    var engineCardsResolved: Int = 0
+    var eventCardsDrawn: Int = 0
+    var eventCardsPlayed: Int = 0
+}
+
+extension TeamStatistics: CustomStringConvertible {
+    var description: String {
+        return """
+        Team \(self.team)
+        
+                Quantum Power: \(self.quantumPower)
+              Resources Mined: \(self.resourcesMined.count) \(self.resourcesMined)
+           Resources Acquired: \(self.resourcesAcquired.count) \(self.resourcesAcquired)
+              Resources Spent: \(self.resourcesSpent.count) \(self.resourcesSpent)
+                Pirates Hired: \(self.piratesHired)
+          Engine Cards Played: \(self.engineCardsPlayed)
+        Engine Cards Resolved: \(self.engineCardsResolved)
+        
+        """
+    }
+}
+
+// MARK: - GameStatistics
+
 struct GameStatistics {
     // overall stats
     var winner: Team?
-//    // gameplay
-//    var engineCardsPlayed: Int = 0
-//    var engineCardsExchanged: Int = 0
-//    // defenses
-//    var orbitalDefensesEncountered: Int = 0
-//    var orbitalDefensesEvaded: Int = 0
-//    var groundDefensesEncountered: Int = 0
-//    // probes
-//    var probesEncountered: Int = 0
-//    var probesEvaded: Int = 0
-//    // quantum events
-//    var quantumEventsTriggered: Int = 0
-//    var eventCardsPlayed: Int = 0
-//    var bennettDrawn: Int = 0
-//    var bennettPlayed: Int = 0
-//    var bitFlipErrorDrawn: Int = 0
-//    var bitFlipErrorPlayed: Int = 0
-//    var heisenbergDrawn: Int = 0
-//    var heisenbergPlayed: Int = 0
-//    var quantumShuffleDrawn: Int = 0
-//    var quantumTunnelDrawn: Int = 0
-//    var quantumTunnelPlayed: Int = 0
-//    var schrödingerDrawn: Int = 0
-//    var spookyActionDrawn: Int = 0
-//    var theMechanicDrawn: Int = 0
-//    var theMechanicPlayed: Int = 0
-//    var waveFunctionCollapseDrawn: Int = 0
-//    // quantum components
-//    var physicalQubitsPerformed: Int = 0
-//    var interconnectsPerformed: Int = 0
-//    var quantumGateExchanges: Int = 0
-//    var quantumProgrammingBypasses: Int = 0
-//    var magneticShieldingRerolls: Int = 0
+    
     // time
     var gameStartTime: DispatchTime = DispatchTime.now()
     var gameEndTime: DispatchTime = DispatchTime.now()
@@ -58,18 +69,22 @@ struct GameStatistics {
 
 extension GameStatistics: CustomStringConvertible {
     public var description: String {
-        var emoji = ""
-        if let w = self.winner {
-            emoji = w.emoji
+        var win: String = ""
+        
+        if let winner = self.winner {
+            win = "🏆 Team \(winner.emoji) won!"
+        } else {
+            win = "👔 Tie game!"
         }
         
         return """
-\(emoji) Team \(self.winner?.name ?? "UNKONWN") won!
-
-Game Duration
-  CPU seconds: \(self.gameDurationSec)
-  CPU minutes: \(self.gameDurationMin)
-"""
+        \(win)
+        
+        Game Duration
+          CPU seconds: \(self.gameDurationSec)
+          CPU minutes: \(self.gameDurationMin)
+        
+        """
 
 //Overall Stats
 //  Quantum components collected: \(self.componentsCollected)

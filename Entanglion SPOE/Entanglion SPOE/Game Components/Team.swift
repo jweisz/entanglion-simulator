@@ -26,6 +26,7 @@ class Team: NSObject {
     var eventCards: Set<QuantumEventCard> = []
     var pirateCards: Set<PirateCard> = []
     var quantumComponents: Set<QuantumComponent> = []
+    var stats: TeamStatistics = TeamStatistics(team: "")
     
     /// Returns the name of this team
     var name: String {
@@ -62,6 +63,11 @@ class Team: NSObject {
         
         // add the probe card to the hand
         self.engineCards.insert(self.probeCard)
+        
+        super.init()
+        
+        // set the team colors
+        self.stats.team = self.emoji
     }
     
     required init(_ model: Team) {
@@ -259,9 +265,14 @@ extension Team {
         return self.embarkPirate(pirate)
     }
     
-    func purchase(_ component: QuantumComponent) {
-        // TBD deduct resources
+    func purchase(_ component: QuantumComponent) -> Bool {
+        if !self.resources.pay(cost: component.resourceCost) {
+            return false
+        }
+        
         self.quantumComponents.insert(component)
+        
+        return true
     }
 }
 
