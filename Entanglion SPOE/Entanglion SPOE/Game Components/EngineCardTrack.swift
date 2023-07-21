@@ -18,6 +18,7 @@ class EngineCardTrack: NSObject {
     var track: [EngineCard] = []
     var visibility: [Bool] = []
     var orientation: [Orientation] = []
+    var nextIndex: Int = 0
     
     var logger: EventLogger?
     
@@ -51,9 +52,20 @@ class EngineCardTrack: NSObject {
     }
 }
 
+extension EngineCardTrack.Orientation: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .top:
+            return "↑"
+        case .bottom:
+            return "↓"
+        }
+    }
+}
+
 extension EngineCardTrack {
-    var isEmpty: Bool {
-        return self.track.count == 0
+    var hasNext: Bool {
+        return self.nextIndex < self.track.count
     }
     
     var isFull: Bool {
@@ -75,23 +87,33 @@ extension EngineCardTrack {
         self.play(card: card, oriented: orientation, withVisibility: false)
     }
     
-    func pop() -> (EngineCard, Orientation)? {
-        if let card = self.track.first,
-           let orientation = self.orientation.first {
-            self.track.remove(at: 0)
-            self.visibility.remove(at: 0)
-            self.orientation.remove(at: 0)
-            return (card, orientation)
-        } else {
+    func next() -> (EngineCard, Orientation)? {
+        if !self.hasNext {
             return nil
         }
+        
+        // get the next card and its orientation
+        let card = self.track[self.nextIndex]
+        let orientation = self.orientation[self.nextIndex]
+        
+        // flip its visibility
+        self.visibility[self.nextIndex] = true
+        
+        // move to the next index
+        self.nextIndex = self.nextIndex + 1
+            
+        // return
+        return (card, orientation)
     }
     
     func empty() -> [EngineCard] {
-        var cards: [EngineCard] = []
-        while let (card, _) = self.pop() {
-            cards.append(card)
-        }
+        let cards: [EngineCard] = self.track
+        
+        self.track = []
+        self.visibility = []
+        self.orientation = []
+        self.nextIndex = 0
+        
         return cards
     }
 }
@@ -102,10 +124,9 @@ extension EngineCardTrack {
         for i in 0...self.numSlots - 1 {
             if i < self.track.count {
                 if self.visibility[i] {
-                    let o = (self.orientation[i] == .top ? "↑" : "↓")
-                    board = board + "[ \(o)\(self.track[i]) ]"
+                    board = board + "[ \(self.orientation[i])\(self.track[i]) ]"
                 } else {
-                    board = board + "[ |\(self.track[i])| ]"
+                    board = board + "[ 🌑\(self.track[i]) ]"
                 }
             } else {
                 board = board + "[ ]"

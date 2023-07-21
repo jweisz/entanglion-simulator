@@ -45,6 +45,12 @@ extension CardStack {
         self.discardPile.append(card)
     }
     
+    mutating func discardAll(_ cards: [CardType]) {
+        for c in cards {
+            self.discard(c)
+        }
+    }
+    
     /// Moves any discarded cards back into the stack and then shuffles the stack.
     mutating func shuffle() {
         // put discarded cards back into the deck

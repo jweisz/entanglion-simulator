@@ -429,7 +429,7 @@ extension EntanglionSPOE {
         // ---
         
         // pop off the first item in the engine card track
-        guard let (card, orientation) = track.pop() else {
+        guard let (card, orientation) = track.next() else {
             fatalError("☠️ attempted to resolve an empty EngineCardTrack!")
         }
         
@@ -452,9 +452,14 @@ extension EntanglionSPOE {
                 self.performMine(shipA.currentPlanet)
                 
             } else if let d = self.depotMap.depot(on: shipA.currentPlanet) {
-                // if the planet has a pirate depot, hire a pirate
+                // if the planet has a pirate depot, and we can hire a pirate,
+                // then hire a pirate
                 if d.depotType.isPirateOutpost {
-                    chooseAndHirePirate(fromDepot: d)
+                    if self.activeTeam.canHirePirate {
+                        chooseAndHirePirate(fromDepot: d)
+                    } else {
+                        self.gameLog?.log("🏴‍☠️ arr, played a PROBE on a pirate outpost but didn't have the resources to hire!")
+                    }
                 }
                 
             } else if let dA = self.depotMap.depot(on: shipA.currentPlanet)?.depotType, let dB = self.depotMap.depot(on: shipB.currentPlanet)?.depotType {
@@ -465,7 +470,7 @@ extension EntanglionSPOE {
             }
             
             // log the action
-            self.gameLog?.log("✅ resolved \(card)")
+            self.gameLog?.log("✅ resolved \(orientation)\(card)")
             
         } else if self.activeTeam.isValidTransition(via: card, onShip: shipA) {
             // figure out which planets to transition to
@@ -479,17 +484,19 @@ extension EntanglionSPOE {
             handleEncounterIfNeeded()
             
             // log the action
-            self.gameLog?.log("✅ resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
+            self.gameLog?.log("✅ resolved \(orientation)\(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] to [\(newAPlanet), \(newBPlanet)]")
             
         } else {
             // tried to play an invalid card, discard all the cards from the engine track
-            let discard = self.activeEngineTrack.empty()
-            for d in discard {
-                self.discardEngineCard(d)
-            }
+//            let discard = self.activeEngineTrack.empty()
+//            for d in discard {
+//                self.discardEngineCard(d)
+//            }
+            // this should force execution of the engine track to stop
+            self.activeEngineTrack.nextIndex = self.activeEngineTrack.numSlots
             
             // log the action
-            self.gameLog?.log("✅ resolved \(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] but the transition was invalid so the resolve phase has ended")
+            self.gameLog?.log("✅ resolved \(orientation)\(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] but the transition was invalid so the resolve phase has ended")
         }
     }
     
@@ -559,6 +566,11 @@ extension EntanglionSPOE {
     func performHire(_ pirate: PirateCard, wasDiscovered discovered: Bool = false) {
         // if this is a discovered pirate, we don't need to pay the resource cost
         if discovered {
+            // remove the pirate from the outpost
+            if self.pirateOutpost.disembark(pirate) == nil {
+                fatalError("☠️ failed to disembark \(pirate) from the pirate outpost")
+            }
+            
             // make sure the pirate fits
             if self.activeTeam.embarkPirate(pirate) {
                 self.gameLog?.log("👨‍🚀 discovered pirate \(pirate) and brought them on board!")
@@ -569,7 +581,7 @@ extension EntanglionSPOE {
             // make sure we can pay the resource cost
             if self.activeTeam.canHirePirate {
                 if self.pirateOutpost.disembark(pirate) == nil {
-                    fatalError("☠️ failed to disembark pirate from the pirate outpost")
+                    fatalError("☠️ failed to disembark \(pirate) from the pirate outpost")
                 }
                 
                 let priorities = self.quantumDepot.resourcePriorities(given: self.activeTeam.resources)
@@ -714,7 +726,7 @@ extension EntanglionSPOE {
                            (yellowGreenTrackFull || yellowGreenPassed)
         case .resolve:
             // resolve → preAction: all navigation tracks are empty (e.g. they were all resolved or nav was aborted)
-            doTransition = self.redBlueEngineCardTrack.isEmpty && self.greenYellowEngineCardTrack.isEmpty
+            doTransition = !self.redBlueEngineCardTrack.hasNext && !self.greenYellowEngineCardTrack.hasNext
         case .preAction:
             // preAction → action: both players have passed
             if case .pass = self.turnActions[.redBlue]?.last,
@@ -783,6 +795,10 @@ extension EntanglionSPOE {
         // this should have no effect
         self.redBlueTeam.take(engineCard: self.redBlueTeam.probeCard)
         self.greenYellowTeam.take(engineCard: self.greenYellowTeam.probeCard)
+        
+        // clear out the players' engine tracks
+        self.engineCardStack.discardAll(self.redBlueEngineCardTrack.empty())
+        self.engineCardStack.discardAll(self.greenYellowEngineCardTrack.empty())
         
         // return discarded engine cards to the pile
         self.engineCardStack.shuffle()
@@ -1068,7 +1084,7 @@ extension EntanglionSPOE: GKGameModel {
             
         case .resolve:
             // may RESOLVE if there is something left to resolve
-            if !self.activeEngineTrack.isEmpty {
+            if self.activeEngineTrack.hasNext {
                 self.gameLog?.log("👉 resolve is possible,  \(self.activeEngineTrack.track.count) cards remain in the engine card track")
                 allTurns.append(Turn(.resolve(self.activeEngineTrack)))
             } else {
@@ -1107,12 +1123,12 @@ extension EntanglionSPOE: GKGameModel {
                 }
             }
             
-            // may HIRE if at a pirate depot
+            // may HIRE if at a pirate depot and can afford to hire
             if self.activeTeam.isInEntanglion {
                 let planet = self.activeTeam.currentPlanets.0
                 if self.depotMap.isDiscovered(planet) {
                     if let depot = self.depotMap.depot(on: planet) {
-                        if depot.depotType.isPirateOutpost {
+                        if depot.depotType.isPirateOutpost && self.activeTeam.canHirePirate {
                             var pirateList: Set<PirateCard> = []
                             switch depot.depotType {
                             case .outpostAlpha:
@@ -1276,9 +1292,9 @@ extension EntanglionSPOE: GKGameModel {
             }
             
             // simulate the nagivation
-            while !track.isEmpty {
-                guard let (card, orientation) = track.pop() else {
-                    fatalError("☠️ couldn't pop() from EngineCardTrack!")
+            while track.hasNext {
+                guard let (card, orientation) = track.next() else {
+                    fatalError("☠️ couldn't next() from EngineCardTrack!")
                 }
                 
                 let ship = team.shipWithOrientation(orientation)

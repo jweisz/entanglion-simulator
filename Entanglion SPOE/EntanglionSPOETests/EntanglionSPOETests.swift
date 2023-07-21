@@ -22,14 +22,14 @@ final class EngineCardTrackTests: XCTestCase {
     }
     
     func testZeroCard() throws {
-        XCTAssertTrue(self.track.isEmpty)
+        XCTAssertFalse(self.track.hasNext)
         XCTAssertFalse(self.track.isFull)
     }
     
     func testOneCard() throws {
         let card = EngineCard(.cnot)
         track.play(card: card, oriented: .top)
-        XCTAssertFalse(self.track.isEmpty)
+        XCTAssertTrue(self.track.hasNext)
         XCTAssertFalse(self.track.isFull)
     }
     
@@ -39,7 +39,7 @@ final class EngineCardTrackTests: XCTestCase {
             track.play(card: card, oriented: .bottom)
         }
         
-        XCTAssertFalse(self.track.isEmpty)
+        XCTAssertTrue(self.track.hasNext)
         XCTAssertTrue(self.track.isFull)
     }
     
@@ -49,19 +49,19 @@ final class EngineCardTrackTests: XCTestCase {
             track.play(card: card, oriented: .bottom)
         }
         
-        XCTAssertFalse(self.track.isEmpty)
+        XCTAssertTrue(self.track.hasNext)
         XCTAssertTrue(self.track.isFull)
     }
     
-    func testFillAndPop() throws {
+    func testFillAndNext() throws {
         for _ in 0...self.track.numSlots - 1 {
             let card = EngineCard(.h)
             track.play(card: card, oriented: .bottom)
         }
         for _ in 0...self.track.numSlots - 1 {
-            let _ = track.pop()
+            let _ = track.next()
         }
-        XCTAssertTrue(track.isEmpty)
+        XCTAssertFalse(track.hasNext)
     }
     
     func testFillAndEmpty() throws {
@@ -70,7 +70,8 @@ final class EngineCardTrackTests: XCTestCase {
             track.play(card: card, oriented: .bottom)
         }
         let cards = track.empty()
-        XCTAssert(cards.count == self.track.numSlots - 1)
+        XCTAssert(cards.count == self.track.numSlots)
+        XCTAssertFalse(track.hasNext)
     }
     
     func testVisibility() throws {
@@ -381,13 +382,13 @@ final class QuantumDepotTests: XCTestCase {
     
     func testPurchasableComponents() throws {
         // nothing
-        XCTAssertTrue(depot.purchasableComponents(givenResources: ResourceStack()).count == 0)
+        XCTAssertTrue(depot.purchasableComponents(given: ResourceStack()).count == 0)
         
         // physical qubits
-        XCTAssertTrue(depot.purchasableComponents(givenResources: GameConstants.QC_PHYSICAL_QUBITS_COST).count == 1)
+        XCTAssertTrue(depot.purchasableComponents(given: GameConstants.QC_PHYSICAL_QUBITS_COST).count == 1)
         
         // everything
-        XCTAssertTrue(depot.purchasableComponents(givenResources: ResourceStack(copper: 6, he3: 6, niodium: 6)).count == depot.quantumComponents.count)
+        XCTAssertTrue(depot.purchasableComponents(given: ResourceStack(copper: 6, he3: 6, niodium: 6)).count == depot.quantumComponents.count)
     }
 }
 
@@ -424,7 +425,7 @@ final class ResourceStackTests: XCTestCase {
     func testResourceSaturatingReceive1() {
         var lhs = ResourceStack(copper: 1, he3: 1, niodium: 1)
         let rhs = ResourceStack(copper: 2, he3: 2, niodium: 4)
-        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withPriorities: [.copper, .niodium, .he3])
+        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withResourcePriorities: [.copper, .niodium, .he3])
         XCTAssertTrue(lhs.copper == 3)
         XCTAssertTrue(lhs.he3 == 1)
         XCTAssertTrue(lhs.niodium == 2)
@@ -436,7 +437,7 @@ final class ResourceStackTests: XCTestCase {
     func testResourceSaturatingReceive2() {
         var lhs = ResourceStack(copper: 0, he3: 0, niodium: 0)
         let rhs = ResourceStack(copper: 6, he3: 6, niodium: 6)
-        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withPriorities: [.niodium, .copper, .he3])
+        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withResourcePriorities: [.niodium, .copper, .he3])
         XCTAssertTrue(lhs.copper == 0)
         XCTAssertTrue(lhs.he3 == 0)
         XCTAssertTrue(lhs.niodium == 6)
@@ -448,7 +449,7 @@ final class ResourceStackTests: XCTestCase {
     func testResourceSaturatingReceive3() {
         var lhs = ResourceStack(copper: 0, he3: 0, niodium: 0)
         let rhs = ResourceStack(copper: 1, he3: 2, niodium: 2)
-        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withPriorities: [.he3, .copper, .niodium])
+        let remainder = lhs.saturatingReceive(amount: rhs, toLimit: 6, withResourcePriorities: [.he3, .copper, .niodium])
         XCTAssertTrue(lhs.copper == 1)
         XCTAssertTrue(lhs.he3 == 2)
         XCTAssertTrue(lhs.niodium == 2)

@@ -128,6 +128,8 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
             // print out the state of the game after the move
             game.gameLog?.log("\n\(game)\n")
             game.gameLog?.emitLog()
+            
+            gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
             continue
         }
         
