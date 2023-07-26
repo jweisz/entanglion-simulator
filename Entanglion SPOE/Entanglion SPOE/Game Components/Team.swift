@@ -66,8 +66,9 @@ class Team: NSObject {
         
         super.init()
         
-        // set the team colors
+        // stats
         self.stats.team = self.emoji
+        self.stats.planetsVisited.insert(planet)
     }
     
     required init(_ model: Team) {
@@ -132,15 +133,28 @@ extension Team {
         return self.currentPlanets.0.galaxy == .entanglion && self.currentPlanets.1.galaxy == .entanglion
     }
     
+    var hasValidNavigationOption: Bool {
+        for c in self.engineCards {
+            if self.isValidTransition(via: c, onShip: self.shipOne) {
+                return true
+            }
+            if self.isValidTransition(via: c, onShip: self.shipTwo) {
+                return true
+            }
+        }
+        
+        return false
+    }
+    
     func shipWithOrientation(_ orientation: EngineCardTrack.Orientation) -> Spaceship {
         return (orientation == .bottom) ? self.shipOne : self.shipTwo
     }
     
     func isValidTransition(via card: EngineCard, onShip ship: Spaceship) -> Bool {
         if ship == self.shipOne {
-            return self.shipOne.isValidTransition(via: card, otherShipPlanet: self.shipTwo.currentPlanet)
+            return self.shipOne.isValidTransition(via: card, withOtherShipOn: self.shipTwo.currentPlanet)
         } else if ship == self.shipTwo {
-            return self.shipTwo.isValidTransition(via: card, otherShipPlanet: self.shipOne.currentPlanet)
+            return self.shipTwo.isValidTransition(via: card, withOtherShipOn: self.shipOne.currentPlanet)
         } else {
             return false
         }
@@ -148,12 +162,52 @@ extension Team {
     
     func transition(via card: EngineCard, onShip ship: Spaceship) -> (Planet, Planet) {
         if ship == self.shipOne {
-            return self.shipOne.transition(via: card, otherShipPlanet: self.shipTwo.currentPlanet)
+            return self.shipOne.transition(via: card, withOtherShipOn: self.shipTwo.currentPlanet)
         } else if ship == self.shipTwo {
-            return self.shipTwo.transition(via: card, otherShipPlanet: self.shipOne.currentPlanet)
+            return self.shipTwo.transition(via: card, withOtherShipOn: self.shipOne.currentPlanet)
         } else {
             fatalError("☠️ attempted transition for ship \(ship) that isn't on this team:\n\(self)")
         }
+    }
+    
+    func simulateNavigation(given engineCardTrack: EngineCardTrack) -> (Planet, Planet, Int) {
+        var simulatedCards: Int = 0
+        var shipOnePlanet: Planet = self.shipOne.currentPlanet
+        var shipTwoPlanet: Planet = self.shipTwo.currentPlanet
+        
+        // create a copy of the track so we don't destroy it when we next()
+        guard let track = engineCardTrack.copy() as? EngineCardTrack else {
+            fatalError("☠️ unable to copy() EngineCardTrack")
+        }
+        
+        while track.hasNext {
+            guard let (card, orientation) = track.next() else {
+                fatalError("☠️ couldn't next() from EngineCardTrack!")
+            }
+            
+            let ship = self.shipWithOrientation(orientation)
+            if case .probe = card.cardType {
+                continue
+            }
+            
+            if self.isValidTransition(via: card, onShip: ship) {
+                let (newAPlanet, newBPlanet) = self.transition(via: card, onShip: ship)
+                if ship == self.shipOne {
+                    shipOnePlanet = newAPlanet
+                    shipTwoPlanet = newBPlanet
+                } else {
+                    shipTwoPlanet = newAPlanet
+                    shipOnePlanet = newBPlanet
+                }
+                
+                simulatedCards = simulatedCards + 1
+            } else {
+                // invalid sequence, abort
+                break
+            }
+        }
+        
+        return (shipOnePlanet, shipTwoPlanet, simulatedCards)
     }
 }
 
@@ -161,17 +215,26 @@ extension Team {
 
 extension Team {
     func take(engineCard card: EngineCard) {
-        // this should technically not be necessary because
-        // its a set, but whatever…
-        if !self.engineCards.contains(card) {
-            self.engineCards.insert(card)
+        // add the card to my hand -- note that
+        // we might be re-adding the team-specific PROBE
+        // which is OK (and why we shouldn't test if the
+        // card is already in the hand
+        let preCount = self.engineCards.count
+        self.engineCards.insert(card)
+        let postCount = self.engineCards.count
+        
+        switch card.cardType {
+        case .cnot, .h, .x, .swap:
+            if preCount + 1 != postCount {
+                fatalError("☠️ tried to add \(card) to hand and hand count went from \(preCount) → \(postCount)")
+            }
+        default:
+            break
         }
         
-        // add one for team-specific PROBE
-        while self.engineCards.count > GameConstants.NUM_ENGINE_CARDS_IN_HAND + 1 {
-            // choose a random card to discard
-            let c = self.engineCards.randomElement()
-            self.discard(engineCard: c)
+        // sanity check that we don't have too many cards
+        if self.engineCards.count > GameConstants.NUM_ENGINE_CARDS_IN_HAND + 1 {
+            fatalError("☠️ i have \(self.engineCards.count) engine cards, but only \(GameConstants.NUM_ENGINE_CARDS_IN_HAND + 1) are allowed (including my PROBE)")
         }
     }
     

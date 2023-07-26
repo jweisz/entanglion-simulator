@@ -42,6 +42,15 @@ extension CardStack {
     }
     
     mutating func discard(_ card: CardType) {
+        if self.discardPile.contains(where: { $0.uuid == card.uuid }) {
+            fatalError("☠️ attempt to discard an already-discarded card")
+        }
+        for c in self.discardPile {
+            if c.uuid == card.uuid {
+                fatalError("☠️ attempt 2 to discard an already-discarded card")
+            }
+        }
+        
         self.discardPile.append(card)
     }
     
@@ -66,6 +75,30 @@ extension CardStack {
         return "\(stackType) has \(self.cards.count) cards and \(self.discardPile.count) discarded cards\n"
     }
 }
+
+//extension CardStack {
+//    /// Check that all the cards in the CardStack have a unique UUID
+//    func sanityCheck() {
+//        print("TOP OF SANITY CHECK")
+//        print("cards: \(self.cards)")
+//        print("discard: \(self.discardPile)")
+//
+//        // make sure all the cards are unique
+//        var uuids: Set<UUID> = []
+//        for card in self.cards {
+//            if uuids.contains(card.uuid) {
+//                fatalError("☠️ found a card \(card) with a duplicate UUID to the EngineCardStack: \(card.uuid)")
+//            }
+//            uuids.insert(card.uuid)
+//        }
+//        for card in self.discardPile {
+//            if uuids.contains(card.uuid) {
+//                fatalError("☠️ found a discarded card \(card) with a duplicate UUID as another card in the  EngineCardStack: \(card.uuid)")
+//            }
+//        }
+//        print("sanity check found these cards: \(uuids)")
+//    }
+//}
 
 // MARK: - Engine Cards
 

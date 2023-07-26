@@ -121,82 +121,60 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         
         // if there is only one valid move, make it. this seems to save a lot of time
         // with the AI.
-        if validMoves?.count == 1, let move = validMoves?.first {
-            game.gameLog?.log("😏 strategist only has one move: \(move)")
+        var move: GKGameModelUpdate?
+        
+        if validMoves?.count == 1 {
+            move = validMoves?.first ?? nil
+            game.gameLog?.log("😁 strategist only has one move available")
             
-            // apply the move
-            game.apply(move)
-            
-            // print out the state of the game after the move
-            game.gameLog?.log("\n\(game)\n")
-            game.gameLog?.emitLog()
-            
-            gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
-            continue
-        }
-        
-        // reduce look-ahead depth when a mechanic card is in play as it tends to
-        // explode the state space a bit
-//        if game.activeSpaceship.eventCards.containsCard(ofType: .theMechanic) ||
-//            game.otherSpaceship.eventCards.containsCard(ofType: .theMechanic) {
-//            strategist.maxLookAheadDepth = 6
-//        } else {
-//            // this looks ahead 2 full turns
-////            strategist.maxLookAheadDepth = 12
-//            strategist.maxLookAheadDepth = 8
-//        }
-        
-        // try to find the top 3 moves
-        /*var moves: [Turn: Int] = [:]
-        var actions: [String: Int] = [:]
-        for _ in 0..<3 {
-            guard let move = strategist.bestMoveForActivePlayer() else { break }
-            guard let turn = move as? Turn else { break }
-            if let count = actions[turn.action.description] {
-                actions[turn.action.description] = count + 1
-                moves[turn] = count + 1
-            } else {
-                actions[turn.action.description] = 1
-                moves[turn] = 1
-            }
-            game.gameLog?.log("🤔 strategist considering move: \(move) [value: \(move.value)]")
-        }
-        
-        var best: GKGameModelUpdate? = nil
-        
-        if actions.keys.count < 3 {
-            // pick the one with the most votes
-            let sorted = Array(moves.keys).sorted(by: {moves[$0] ?? 0 > moves[$1] ?? 0})
-            best = sorted.first
-            if let best = best {
-                game.gameLog?.log("😏 consensus says: \(best) [value: \(best.value)]")
-            }
-        } else {
-            // three different moves chosen, pick the one with the highest value
-            let sorted = moves.keys.sorted(by: {$0.value > $1.value})
-            best = sorted.first
-            if let best = best {
-                game.gameLog?.log("😏 no consensus, highest value says: \(best) [value: \(best.value)]")
-            }
-        }*/
-        
-//        if let move = strategist.randomMove(for: activePlayer, fromNumberOfBestMoves: 5) {
-        
-        if let move = strategist.bestMoveForActivePlayer() {
-            game.gameLog?.log("😏 strategist selected a move: \(move) [value: \(move.value)]")
-            
-            // apply the move
-            game.apply(move)
-            
-            // print out the state of the game after the move
-            game.gameLog?.log("\n\(game)\n")
-            game.gameLog?.emitLog()
-        } else {
-//            gameOver = true
-//            game.gameLog?.log("😲 strategist didn't find a best move, so its game over")
+//            // apply the move
+//            game.apply(move)
+//
+//            // print out the state of the game after the move
 //            game.gameLog?.log("\n\(game)\n")
+//            game.gameLog?.emitLog()
+//
+//            gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
+//            continue
+        } else {
+            // muck with the search depth based on the phase of the turn
+            switch game.turnPhase {
+            case .start:
+                strategist.maxLookAheadDepth = 1
+            case .navigate:
+                // only look ahead until the end of Navigate, assuming
+                // all engine card slots will be filled
+                let freeSlots = GameConstants.ENGINE_CARD_TRACK_SLOTS - game.activeEngineTrack.track.count
+                strategist.maxLookAheadDepth = max(freeSlots, 1)
+//                game.gameLog?.log("🌈 in Navigate phase, search depth is \(strategist.maxLookAheadDepth)")
+            case .resolve:
+                // there's only one choice, really, which is to flip the
+                // next card or play an event…
+                strategist.maxLookAheadDepth = 1
+            case .preAction:
+                strategist.maxLookAheadDepth = 1
+            case .action:
+                strategist.maxLookAheadDepth = 1
+            case .cleanup:
+                strategist.maxLookAheadDepth = 1
+            }
+            
+            game.gameLog?.log("🤔 more than one move available, searching for the best move [search depth = \(strategist.maxLookAheadDepth)]…")
+            move = strategist.bestMoveForActivePlayer()
+        }
+        
+        guard let m = move else {
             fatalError("😱 strategist didn't find a best move, so its game over")
         }
+        
+        game.gameLog?.log("😏 strategist selected a move: \(m) [value: \(m.value)]")
+            
+        // apply the move
+        game.apply(m)
+            
+        // print out the state of the game after the move
+        game.gameLog?.log("\n\(game)\n")
+        game.gameLog?.emitLog()
         
         gameOver = game.isWin(for: activePlayer) || game.isLoss(for: activePlayer) || game.isFinished()
     } while !gameOver
@@ -208,7 +186,7 @@ func runGameWithAIStrategist(loggingWith logger: EventLogger? = nil, stoppingAtT
         game.stats.winner = game.greenYellowTeam
     }
     
-    game.gameLog?.log("~~~ GAME OVER ~~~")
+    game.gameLog?.log("~~~ Game Statistics ~~~")
     game.gameLog?.log("\(game.stats)")
     game.gameLog?.log("\(game.redBlueTeam.stats)")
     game.gameLog?.log("\(game.greenYellowTeam.stats)")

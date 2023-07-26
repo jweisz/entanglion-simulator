@@ -25,6 +25,9 @@ struct TeamStatistics {
     var resourcesAcquired = ResourceStack()
     var resourcesSpent = ResourceStack()
     
+    // planets
+    var planetsVisited: Set<Planet> = []
+    
     // mechanics
     var numNavigate: Int = 0
     var numResolve: Int = 0
@@ -43,6 +46,7 @@ extension TeamStatistics: CustomStringConvertible {
                 Quantum Power: \(self.quantumPower)
             Quant. Components: \(self.quantumComponents.count) \(self.quantumComponents)
                       Pirates: \(self.pirates.count) \(self.pirates)
+              Planets Visited: \(self.planetsVisited.count) \(self.planetsVisited)
               Resources Mined: \(self.resourcesMined.count) \(self.resourcesMined)
            Resources Acquired: \(self.resourcesAcquired.count) \(self.resourcesAcquired)
               Resources Spent: \(self.resourcesSpent.count) \(self.resourcesSpent)
@@ -79,35 +83,35 @@ struct GameStatistics {
         return self.gameDurationSec / 60
     }
     
-    mutating func recordAvailableMoves(n: Int, for phase: TurnPhase) {
-        if self.moveCountsPerPhase[phase] == nil {
-            self.moveCountsPerPhase[phase] = []
-        }
-        
-        guard var moveCounts = self.moveCountsPerPhase[phase] else {
-            fatalError("☠️ cannot retrieve from moveCountsPerPhase")
-        }
-        
-        moveCounts.append(n)
-        self.moveCountsPerPhase[phase] = moveCounts
-    }
-    
-    func averageAvailableMoves(for phase: TurnPhase) -> Float {
-        guard let moveCounts = self.moveCountsPerPhase[phase] else {
-            return 0.0
-        }
-        let sum = moveCounts.reduce(0) { $0 + $1 }
-        return moveCounts.count > 0 ? Float(sum / moveCounts.count) : Float(0.0)
-    }
-    
-    var moveStats: String {
-        var stats = ""
-        for phase in self.moveCountsPerPhase.keys.sorted { $0.description < $1.description } {
-            let avg = self.averageAvailableMoves(for: phase)
-            stats = stats + "  \(phase): \(avg)\n"
-        }
-        return stats
-    }
+//    mutating func recordAvailableMoves(n: Int, for phase: TurnPhase) {
+//        if self.moveCountsPerPhase[phase] == nil {
+//            self.moveCountsPerPhase[phase] = []
+//        }
+//
+//        guard var moveCounts = self.moveCountsPerPhase[phase] else {
+//            fatalError("☠️ cannot retrieve from moveCountsPerPhase")
+//        }
+//
+//        moveCounts.append(n)
+//        self.moveCountsPerPhase[phase] = moveCounts
+//    }
+//
+//    func averageAvailableMoves(for phase: TurnPhase) -> Float {
+//        guard let moveCounts = self.moveCountsPerPhase[phase] else {
+//            return 0.0
+//        }
+//        let sum = moveCounts.reduce(0) { $0 + $1 }
+//        return moveCounts.count > 0 ? Float(sum / moveCounts.count) : Float(0.0)
+//    }
+//
+//    var moveStats: String {
+//        var stats = ""
+//        for phase in self.moveCountsPerPhase.keys.sorted(by: { $0.description < $1.description }) {
+//            let avg = self.averageAvailableMoves(for: phase)
+//            stats = stats + "  \(phase): \(avg)\n"
+//        }
+//        return stats
+//    }
 }
 
 extension GameStatistics: CustomStringConvertible {
@@ -127,8 +131,6 @@ extension GameStatistics: CustomStringConvertible {
           CPU seconds: \(self.gameDurationSec)
           CPU minutes: \(self.gameDurationMin)
         
-        Available Move Stats
-        \(self.moveStats)
         """
 
 //Overall Stats
