@@ -20,10 +20,10 @@ struct TeamStatistics {
     var pirates: Set<PirateCard> = []
     
     // these are tracked as they happen
+    
     // resources
     var resourcesMined = ResourceStack()
     var resourcesAcquired = ResourceStack()
-    var resourcesSpent = ResourceStack()
     
     // planets
     var planetsVisited: Set<Planet> = []
@@ -36,6 +36,8 @@ struct TeamStatistics {
     var numHire: Int = 0
     var numBuy: Int = 0
     var numEventCard: Int = 0
+    var numEncounters: Int = 0
+    var numEncountersWon: Int = 0
 }
 
 extension TeamStatistics: CustomStringConvertible {
@@ -43,21 +45,26 @@ extension TeamStatistics: CustomStringConvertible {
         return """
         Team \(self.team)
         
+        ⚡️ Quantum
                 Quantum Power: \(self.quantumPower)
             Quant. Components: \(self.quantumComponents.count) \(self.quantumComponents)
+        🏴‍☠️ Pirates
                       Pirates: \(self.pirates.count) \(self.pirates)
+        🪐 Planets & Resources
               Planets Visited: \(self.planetsVisited.count) \(self.planetsVisited)
               Resources Mined: \(self.resourcesMined.count) \(self.resourcesMined)
            Resources Acquired: \(self.resourcesAcquired.count) \(self.resourcesAcquired)
-              Resources Spent: \(self.resourcesSpent.count) \(self.resourcesSpent)
-               Event counters:
+        👾 Encounters
+                   Encounters: \(self.numEncounters)
+               Encounters Won: \(self.numEncountersWon)
+        🏁 Turn Actions
                   🚀 Navigate: \(self.numNavigate)
                    👉 Resolve: \(self.numResolve)
                   🪐 Discover: \(self.numDiscover)
                       ⛏️ Mine: \(self.numMine)
                       🏴‍☠️ Hire: \(self.numHire)
                        💰 Buy: \(self.numBuy)
-                ⚡️ Event Card: \(self.numEventCard)
+                🃏 Event Card: \(self.numEventCard)
         
         """
     }

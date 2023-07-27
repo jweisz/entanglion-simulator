@@ -388,7 +388,11 @@ extension EntanglionSPOE {
                 return
             }
             
-            // encounter! each team rolls the Entanglion die
+            // encounter!
+            self.activeTeam.stats.numEncounters += 1
+            self.otherTeam.stats.numEncounters += 1
+            
+            // each team rolls the Entanglion die
             let activeTeamRoll = self.entanglionDie.roll(withBias: self.activeTeam.quantumPower)
             let otherTeamRoll = self.entanglionDie.roll(withBias: self.activeTeam.quantumPower)
             
@@ -417,6 +421,9 @@ extension EntanglionSPOE {
                     self.gameLog?.log("\(self.activeTeam) won the encounter but didn't loot a resource (\(self.otherTeam)'s resources: \(self.otherTeam.resources)")
                 }
                 
+                // stats: active team won the encounter
+                self.activeTeam.stats.numEncountersWon += 1
+                
             } else if activeTeamRoll == otherTeamRoll {
                 // no effect
                 self.gameLog?.log("encounter was a tie, no loot transferred")
@@ -443,6 +450,9 @@ extension EntanglionSPOE {
                 } else {
                     self.gameLog?.log("\(self.activeTeam) lost the encounter but no resource was looted (\(self.activeTeam)'s resources: \(self.activeTeam.resources)")
                 }
+                
+                // stats: other team won the encounter
+                self.otherTeam.stats.numEncountersWon += 1
             }
         }
         
@@ -584,6 +594,8 @@ extension EntanglionSPOE {
         let remaining = self.activeTeam.acquireResources(minedResources, withResourcePriorities: priorities)
         let taken = minedResources - remaining
         self.resourceMap.updateResources(on: planet, to: remaining)
+        
+        self.activeTeam.stats.resourcesMined = self.activeTeam.stats.resourcesMined + taken
         
         self.gameLog?.log("\(self.activeTeam.emoji) mined \(planet) and found \(minedResources). \(taken) were taken, \(remaining) remain")
     }
@@ -1179,12 +1191,17 @@ extension EntanglionSPOE: GKGameModel {
                 }
             }
             
-            // may MINE if on a planet that has resources
-            if self.resourceMap.resources(on: self.activeTeam.shipOne.currentPlanet).count > 0 {
+            // may MINE if on a planet that has resources and
+            // they can be taken on board
+            if self.resourceMap.resources(on: self.activeTeam.shipOne.currentPlanet).count > 0 && self.activeTeam.resources.count < self.activeTeam.resourceLimit {
                 turns.append(Turn(.mine(self.activeTeam.shipOne.currentPlanet)))
             }
-            if self.resourceMap.resources(on: self.activeTeam.shipTwo.currentPlanet).count > 0 {
-                turns.append(Turn(.mine(self.activeTeam.shipTwo.currentPlanet)))
+            
+            // consider both ships if they are on different planets
+            if self.activeTeam.shipTwo.currentPlanet != self.activeTeam.shipOne.currentPlanet {
+                if self.resourceMap.resources(on: self.activeTeam.shipTwo.currentPlanet).count > 0 && self.activeTeam.resources.count < self.activeTeam.resourceLimit {
+                    turns.append(Turn(.mine(self.activeTeam.shipTwo.currentPlanet)))
+                }
             }
 //            if self.activeTeam.isInEntanglion {
 //                let planet = self.activeTeam.currentPlanets.0

@@ -22,7 +22,7 @@ class Team: NSObject {
     var engineCards: Set<EngineCard> = []
     var probeCard: EngineCard = EngineCard(.probe)
     var resources: ResourceStack = ResourceStack()
-    var resourceLimit: Int = 6
+    var resourceLimit: Int = GameConstants.MAX_RESOURCES_PER_TEAM
     var eventCards: Set<QuantumEventCard> = []
     var pirateCards: Set<PirateCard> = []
     var quantumComponents: Set<QuantumComponent> = []

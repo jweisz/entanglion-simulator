@@ -9,7 +9,7 @@ import Foundation
 
 class GameConstants {
     /// Number of rounds in the game
-    static let NUM_ROUNDS: Int = 6
+    static let NUM_ROUNDS: Int = 48
     
     /// Maximum number of resources a planet can carry (ignoring jettison)
     static let MAX_PLANET_RESOURCES: Int = 3
@@ -61,6 +61,9 @@ class GameConstants {
     
     /// Number of pirates allowed per team
     static let MAX_PIRATES_PER_TEAM: Int = 3
+    
+    /// Number of cargo bay slots per team
+    static let MAX_RESOURCES_PER_TEAM: Int = 6
     
     /// Directory to store simulation files
     static let SIMULATION_DIR = "entanglion_spoe_ai"
