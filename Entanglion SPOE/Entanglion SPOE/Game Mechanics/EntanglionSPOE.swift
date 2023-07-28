@@ -1375,38 +1375,83 @@ extension EntanglionSPOE: GKGameModel {
     }
     
     func isWin(for player: GKGameModelPlayer) -> Bool {
+        return isWin_FixedRounds(for: player)
+    }
+    
+    func isLoss(for player: GKGameModelPlayer) -> Bool {
+        return isLoss_FixedRounds(for: player)
+    }
+    
+    func isFinished() -> Bool {
+        return isFinished_FixedRounds()
+    }
+    
+    // these methods are used to end the game after a fixed number of rounds
+    func isWin_FixedRounds(for player: GKGameModelPlayer) -> Bool {
+        // it's a win when six rounds have been played and player has the higher score
+        guard let team = player as? Team else {
+            fatalError("☠️ could not cast GKGameModelPlayer as a Team")
+        }
+
+        // must have completed N rounds
+        if self.roundNumber <= GameConstants.NUM_ROUNDS {
+            return false
+        }
+
+        var otherTeam: Team
+        switch team.color {
+        case .redBlue:
+            otherTeam = self.greenYellowTeam
+        case .greenYellow:
+            otherTeam = self.redBlueTeam
+        }
+
+        return team.quantumPower > otherTeam.quantumPower
+    }
+
+    func isLoss_FixedRounds(for player: GKGameModelPlayer) -> Bool {
+        // it's a loss when six rounds have been played and player has the higher score
+        guard let team = player as? Team else {
+            fatalError("☠️ could not cast GKGameModelPlayer as a Team")
+        }
+
+        // must have completed N rounds
+        if self.roundNumber <= GameConstants.NUM_ROUNDS {
+            return false
+        }
+
+        var otherTeam: Team
+        switch team.color {
+        case .redBlue:
+            otherTeam = self.greenYellowTeam
+        case .greenYellow:
+            otherTeam = self.redBlueTeam
+        }
+
+        return team.quantumPower < otherTeam.quantumPower
+    }
+
+    func isFinished_FixedRounds() -> Bool {
+        return self.roundNumber > GameConstants.NUM_ROUNDS
+    }
+    
+    // these methods are used to end the game at a certain level of quantum power
+    
+    func isWin_QP(for player: GKGameModelPlayer) -> Bool {
         // it's a win when six rounds have been played and player has the higher score
         guard let team = player as? Team else {
             fatalError("☠️ could not cast GKGameModelPlayer as a Team")
         }
         
-        // must have completed N rounds
-        if self.roundNumber <= GameConstants.NUM_ROUNDS {
-            return false
-        }
-        
-        var otherTeam: Team
-        switch team.color {
-        case .redBlue:
-            otherTeam = self.greenYellowTeam
-        case .greenYellow:
-            otherTeam = self.redBlueTeam
-        }
-        
-        return team.quantumPower > otherTeam.quantumPower
+        return team.quantumPower >= GameConstants.QUANTUM_POWER_FOR_WIN
     }
     
-    func isLoss(for player: GKGameModelPlayer) -> Bool {
+    func isLoss_QP(for player: GKGameModelPlayer) -> Bool {
         // it's a loss when six rounds have been played and player has the higher score
         guard let team = player as? Team else {
             fatalError("☠️ could not cast GKGameModelPlayer as a Team")
         }
         
-        // must have completed N rounds
-        if self.roundNumber <= GameConstants.NUM_ROUNDS {
-            return false
-        }
-        
         var otherTeam: Team
         switch team.color {
         case .redBlue:
@@ -1415,11 +1460,12 @@ extension EntanglionSPOE: GKGameModel {
             otherTeam = self.redBlueTeam
         }
         
-        return team.quantumPower < otherTeam.quantumPower
+        return otherTeam.quantumPower >= GameConstants.QUANTUM_POWER_FOR_WIN
     }
     
-    func isFinished() -> Bool {
-        return self.roundNumber > GameConstants.NUM_ROUNDS
+    func isFinished_QP() -> Bool {
+        return self.redBlueTeam.quantumPower >= GameConstants.QUANTUM_POWER_FOR_WIN ||
+        self.greenYellowTeam.quantumPower >= GameConstants.QUANTUM_POWER_FOR_WIN
     }
     
     func score(for player: GKGameModelPlayer) -> Int {

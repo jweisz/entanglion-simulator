@@ -8,8 +8,11 @@
 import Foundation
 
 class GameConstants {
-    /// Number of rounds in the game
+    /// Number of rounds in the game -- this is exclusive of QUANTUM_POWER_FOR_WIN
     static let NUM_ROUNDS: Int = 12
+    
+    /// Quantum power needed for win -- this is exclusive of NUM_ROUNDS
+    static let QUANTUM_POWER_FOR_WIN: Int = 12
     
     /// Maximum number of resources a planet can carry (ignoring jettison)
     static let MAX_PLANET_RESOURCES: Int = 3
