@@ -262,6 +262,6 @@ if n == 1 {
     guard let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first else {
         fatalError("☠️ could not get reference to ~/Desktop from the FileManager")
     }
-    let simulationDir = desktop.appendingPathComponent("entanglion_ai", isDirectory: true)
+    let simulationDir = desktop.appendingPathComponent(GameConstants.SIMULATION_DIR, isDirectory: true)
     simulateAIGames(n: n, loggingInDirectory: simulationDir)
 }

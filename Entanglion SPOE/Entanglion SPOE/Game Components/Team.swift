@@ -87,15 +87,15 @@ class Team: NSObject {
     
     override public var description: String {
         let description = """
-\(self.emoji) Team \(self.name)
-    \(self.shipOne.name) is on \(self.shipOne.currentPlanet)
-    \(self.shipTwo.name) is on \(self.shipTwo.currentPlanet)
-    Engine cards: \(self.engineCards)
-    Resources: \(self.resources)
-    Event cards: \(self.eventCards)
-    Pirate cards: \(self.pirateCards)
-    Quantum components: \(self.quantumComponents)
-"""
+        \(self.emoji) Team \(self.name)
+            \(self.shipOne.name) is on \(self.shipOne.currentPlanet)
+            \(self.shipTwo.name) is on \(self.shipTwo.currentPlanet)
+            Engine cards: \(self.engineCards)
+            Resources: \(self.resources)
+            Event cards: \(self.eventCards)
+            Pirate cards: \(self.pirateCards)
+            Quantum components: \(self.quantumComponents)
+        """
         
         return description
     }

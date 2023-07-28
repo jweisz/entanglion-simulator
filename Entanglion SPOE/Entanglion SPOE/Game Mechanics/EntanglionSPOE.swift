@@ -335,6 +335,7 @@ extension EntanglionSPOE {
             self.gameLog?.log("🃏 drew \(newCard) as a replacement")
         } else {
             self.gameLog?.log("🛰️ team-specific PROBE played, not drawing a replacement engine card")
+            self.activeTeam.stats.numTeamProbe += 1
         }
 
         // draw an event card if the engine track is full
@@ -342,6 +343,7 @@ extension EntanglionSPOE {
             let newEvent = self.drawEventCard()
             self.activeTeam.take(eventCard: newEvent)
             self.gameLog?.log("\(self.activeTeam.emoji) filled their engine track and drew a quantum event card: \(newEvent)")
+            self.activeTeam.stats.numEventCardDrawn += 1
         }
     }
     
@@ -473,13 +475,18 @@ extension EntanglionSPOE {
         
         // if this was a PROBE, oh boy
         if case.probe = card.cardType {
+            var effectiveProbe: Bool = false
+            
+            // only one of these should be true, in this order
             if !self.depotMap.isDiscovered(shipA.currentPlanet) {
                 // if the planet is undiscovered, discover it
                 self.performDiscover(shipA.currentPlanet)
+                effectiveProbe = true
                 
             } else if self.resourceMap.resources(on: shipA.currentPlanet).count > 0 {
                 // if the planet has resouces, mine them
                 self.performMine(shipA.currentPlanet)
+                effectiveProbe = true
                 
             } else if let d = self.depotMap.depot(on: shipA.currentPlanet) {
                 // if the planet has a pirate depot, and we can hire a pirate,
@@ -487,6 +494,7 @@ extension EntanglionSPOE {
                 if d.depotType.isPirateOutpost {
                     if self.activeTeam.canHirePirate {
                         chooseAndHirePirate(fromDepot: d)
+                        effectiveProbe = true
                     } else {
                         self.gameLog?.log("🏴‍☠️ arr, played a PROBE on a pirate outpost but didn't have the resources to hire!")
                     }
@@ -496,11 +504,17 @@ extension EntanglionSPOE {
                 // if the planet has the quantum depot, buy a component
                 if dA.isQuantumDepot || dB.isQuantumDepot {
                     chooseAndBuyQuantumComponent()
+                    effectiveProbe = true
                 }
             }
             
             // log the action
             self.gameLog?.log("✅ resolved \(orientation)\(card)")
+            
+            // log whether the PROBE action was taken
+            if !effectiveProbe {
+                self.activeTeam.stats.numIneffectiveProbe += 1
+            }
             
         } else if self.activeTeam.isValidTransition(via: card, onShip: shipA) {
             // figure out which planets to transition to
@@ -526,6 +540,7 @@ extension EntanglionSPOE {
             
             // log the action
             self.gameLog?.log("🕳️ resolved \(orientation)\(card) to navigate ships from [\(oldAPlanet), \(oldBPlanet)] but the transition was invalid so the resolve phase has ended")
+            self.activeTeam.stats.numAbortedResolve += 1
         }
     }
     
@@ -576,7 +591,7 @@ extension EntanglionSPOE {
                 let hiredPirate = hiredPirateKV.key
                 self.performHire(hiredPirate, wasDiscovered: true)
             } else {
-                self.gameLog?.log("🏴‍☠️ can't hire a pirate on discover, no pirates available at \(depot)!")
+                fatalError("☠️ can't hire a pirate on Discover, no pirates available at \(depot)!")
             }
         }
     }
@@ -840,6 +855,7 @@ extension EntanglionSPOE {
         }
         
         func mulligan(_ team: Team) {
+            self.activeTeam.stats.numMulligan += 1
             self.gameLog?.log("🏌️ \(team.emoji) can't make any naviation actions, taking a mulligan (discarding \(team.engineCards))")
             
             // discard all the engine cards in the hand (except the team-specific PROBE)
@@ -1203,16 +1219,6 @@ extension EntanglionSPOE: GKGameModel {
                     turns.append(Turn(.mine(self.activeTeam.shipTwo.currentPlanet)))
                 }
             }
-//            if self.activeTeam.isInEntanglion {
-//                let planet = self.activeTeam.currentPlanets.0
-//                if self.depotMap.isDiscovered(planet) {
-//                    if let depot = self.depotMap.depot(on: planet) {
-//                        if depot.depotType.isMine {
-//                            turns.append(Turn(.mine(planet)))
-//                        }
-//                    }
-//                }
-//            }
             
             // may HIRE if at a pirate depot and can afford to hire
             if self.activeTeam.isInEntanglion {
@@ -1343,9 +1349,21 @@ extension EntanglionSPOE: GKGameModel {
         
         // save some stats
         self.stats.gameEndTime = DispatchTime.now()
+        self.stats.roundNumber = self.roundNumber
         self.activeTeam.stats.quantumPower = self.activeTeam.quantumPower
         self.activeTeam.stats.quantumComponents = self.activeTeam.quantumComponents
         self.activeTeam.stats.pirates = self.activeTeam.pirateCards
+        
+        // this is a little wonky but we need to keep track
+        // of stats inside the Team class because stuff
+        // happens in there too… but we also need those stats
+        // visible within our GameStatistics, so we copy them out
+        switch self.activeTeam.color {
+        case .redBlue:
+            self.stats.rbStats = self.activeTeam.stats
+        case .greenYellow:
+            self.stats.gyStats = self.activeTeam.stats
+        }
         
         // swap the active team?
         let swapped = self.swapActiveTeamIfNeeded()
@@ -1544,181 +1562,4 @@ extension EntanglionSPOE: GKGameModel {
         
         return score
     }
-    
-//    func scoreV2(for player: GKGameModelPlayer) -> Int {
-//        // bias winning states
-//        if self.isWin(for: player) {
-//            return GKGameModelMaxScore
-//        }
-//
-//        // one point for every quantum component collected -- max 8
-//        let componentCount = self.rubicon.quantumComponents.count + self.mercurial.quantumComponents.count
-//
-//        // minus one point for the detection rate value -- max 8
-//        let detectionRate = self.detectionRate.value
-//
-//        // one point for being in entanglion
-//        let entanglion: Int = self.rubicon.currentGalaxy == .entanglion ? 1 : 0
-//
-//        let score = (componentCount * 2) - detectionRate + entanglion
-//
-//        return score
-//    }
-//
-//    func scoreV1(for player: GKGameModelPlayer) -> Int {
-//        // we use the following heuristic to determine the goodness of a state:
-//        // let QC_i = w_i if quantum component i is collected by either player; 0 otherwise
-//        // let QC = \sum_i QC_i / |QC| = normalized sum of quantum component weights held by both players [0.0, 1.0]
-//        // let QCR = normalized sum of quantum component weights held by the current player [0.0, 1.0]
-//        // let DR = normalized detection rate [0.0, 1.0]
-//        // let CP = 1 if component present on current planet (in entanglion); 0 otherwise
-//        // let EC = normalized # of event cards held by both players [0.0, 0.99]
-//        // let CC = 1 if both ships are in Centarious; 0 otherwise [0.0, 1.0]
-//        // let CS = 1 if lead ship is in Centarious and the other in Superious; 0 otherwise [0.0, 1.0]
-//        // let SS = 1 if both players are in Superious; 0 otherwise [0.0, 1.0]
-//        // let EE = 1 if ships are in Entanglion; 0 otherwise
-//        //
-//        // let S(s) = the score of the state s
-//        //
-//        // S(s) = { GKGameModelMaxScore if s is a winning state
-//        //        { a_0 * QC + a_1 * DR + a_2 * CP + a_3 * EC + a_4 * CC + a_5 * CS + a_6 * SS + a_7 * EE otherwise
-//        //
-//        // note that we do NOT return GKGameModelMinScore for a losing state because
-//        // it forces the AI to pass every turn once the detection rate hits the second to last
-//        // level
-//
-//        if self.isWin(for: player) {
-//            //self.logStateEvaluation(to: self.stateLog, score: GKGameModelMaxScore, explanation: "GKGameModelMaxScore")
-//            return GKGameModelMaxScore
-//        }
-//
-//        // QC
-//        // not all components are as good as other components; while all of them are
-//        // necessary, not all of them are immediately useful
-//        let componentWeights: [QuantumComponent.ComponentType: Double] = [
-//            .physicalQubits: 1.0,         // class 2
-//            .qubitInterconnect: 1.0,      // class 2
-//            .dilationRefrigerator: 0.5,          // class 3
-//            .quantumGates: 1.0,           // class 2
-//            .quantumProgramming: 1.5,     // class 1
-//            .quantumErrorCorrection: 1.5, // class 1
-//            .controlInfrastructure: 0.5,  // class 3
-//            .magneticShielding: 1.5       // class 1
-//        ]
-//
-//        var sumQC: Double = 0.0
-//        var sumR: Double = 0.0
-//        var sumM: Double = 0.0
-//
-//        for component in self.rubicon.quantumComponents {
-//            guard let w_i = componentWeights[component.componentType] else {
-//                fatalError("☠️ could not find weight for quantum component \(component)")
-//            }
-//            sumQC = sumQC + w_i
-//            sumR = sumR + w_i
-//        }
-//
-//        for component in self.mercurial.quantumComponents {
-//            guard let w_i = componentWeights[component.componentType] else {
-//                fatalError("☠️ could not find weight for quantum component \(component)")
-//            }
-//            sumQC = sumQC + w_i
-//            sumM = sumM + w_i
-//        }
-//
-//        let QC: Double = sumQC / 8.5
-//
-//        // QCR
-//        var QCR: Double = 0.0
-//        if sumQC > 0 {
-//            switch player.playerId {
-//            case 0:
-//                QCR = sumR / sumQC
-//            case 1:
-//                QCR = sumM / sumQC
-//            default:
-//                break
-//            }
-//        }
-//
-//        // DR
-//        let drStep: Double = 1.0 / Double(DetectionRate.values.count)
-//        let DR: Double = Double(self.detectionRate.rate) * drStep
-//
-//        // CP
-//        // doesn't matter which ship this is, components only exist in entanglion
-//        let CP: Double = Double(self.quantumComponentMap.components(on: self.rubicon.currentPlanet).count)
-//
-//        // EC
-//        let EC: Double = Double(self.rubicon.eventCards.count + self.mercurial.eventCards.count)
-//
-//        // CC
-//        var CC: Double = 0.0
-//        if self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .centarious {
-//            CC = 1.0
-//        }
-//
-//        // CS
-//        var CS: Double = 0.0
-//        if player.playerId == self.rubicon.playerId {
-//            if self.rubicon.currentGalaxy == .centarious && self.mercurial.currentGalaxy == .superious {
-//                CS = 1.0
-//            }
-//        } else {
-//            if self.mercurial.currentGalaxy == .centarious && self.rubicon.currentGalaxy == .superious {
-//                CS = 1.0
-//            }
-//        }
-//
-//        // SS
-//        var SS: Double = 0.0
-//        if self.rubicon.currentGalaxy == .superious && self.mercurial.currentGalaxy == .superious {
-//            SS = 1.0
-//        }
-//
-//        // EE
-//        var EE: Double = 0.0
-//        if self.rubicon.currentGalaxy == .entanglion || self.mercurial.currentGalaxy == .entanglion {
-//            EE = 1.0
-//        }
-//
-//        // alphas
-////        let alpha0: Double = 8.0   // weight of total collected quantum components
-////        let alpha1: Double = 4.0   // weight of my collected components
-////        let alpha2: Double = -3.0  // weight of detection rate
-////        let alpha3: Double = 3.5   // weight of being on a planet with a component
-////        let alpha4: Double = 0.33  // weight of held event cards
-////        let alpha5: Double = 1.0   // weight of being in entanglion
-////        let alpha6: Double = 0.0   // weight of being pre-entanglion
-//
-//        let alpha0: Double = 12.0  // weight of total collected quantum components
-//        let alpha1: Double = 0.0   // weight of my collected components
-//        let alpha2: Double = 0.0   // weight of detection rate
-//        let alpha3: Double = 2.0   // weight of being on a planet with a component
-//        let alpha4: Double = 0.5   // weight of held event cards
-//        let alpha5: Double = -0.6  // weight of both ships in centarious
-//        let alpha6: Double = -0.8  // weight of both ships in superious
-//        let alpha7: Double = 1.5   // weight of both ships in entanglion
-//        let alpha8: Double = 0.8   // weight of being pre-entanglion (C + S)
-//
-//        // score!
-//        let score: Double = (alpha0 * QC) + (alpha1 * QCR) + (alpha2 * DR) + (alpha3 * CP) + (alpha4 * EC) + (alpha5 * CC) + (alpha6 * CS) + (alpha7 * SS) + (alpha8 * EE)
-////        var explanation = "(\(alpha0) * \(QC)[QC]) + (\(alpha1) * \(QCR)[QCR]) + (\(alpha2) * \(DR)[DR]) + (\(alpha3) * \(CP)[CP]) + (\(alpha4) * \(EC)[EC]) + (\(alpha5) * \(CC)[CC]) + (\(alpha6) * \(CS)[CS]) + (\(alpha7) * \(SS)[SS]) + (\(alpha8) * \(EE)[EE]"
-//
-//        // multiply by 100 to capture some additional decimal places
-//        var intScore = Int((score * 100).rounded())
-//
-//        // clip to the limits
-//        if intScore > GKGameModelMaxScore {
-//            intScore = GKGameModelMaxScore
-////            explanation = "GKGameModelMaxScore"
-//        } else if intScore < GKGameModelMinScore {
-//            intScore = GKGameModelMinScore
-////            explanation = "GKGameModelMinScore"
-//        }
-//
-////        self.logStateEvaluation(to: self.stateLog, score: intScore, explanation: explanation)
-//
-//        return intScore
-//    }
 }

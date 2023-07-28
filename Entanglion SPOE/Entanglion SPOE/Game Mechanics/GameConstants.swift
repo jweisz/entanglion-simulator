@@ -9,7 +9,7 @@ import Foundation
 
 class GameConstants {
     /// Number of rounds in the game
-    static let NUM_ROUNDS: Int = 6
+    static let NUM_ROUNDS: Int = 12
     
     /// Maximum number of resources a planet can carry (ignoring jettison)
     static let MAX_PLANET_RESOURCES: Int = 3
