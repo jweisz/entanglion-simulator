@@ -1375,15 +1375,30 @@ extension EntanglionSPOE: GKGameModel {
     }
     
     func isWin(for player: GKGameModelPlayer) -> Bool {
-        return isWin_FixedRounds(for: player)
+        switch GameConstants.WIN_CONDITION {
+        case .rounds:
+            return isWin_FixedRounds(for: player)
+        case .quantumPower:
+            return isWin_QP(for: player)
+        }
     }
     
     func isLoss(for player: GKGameModelPlayer) -> Bool {
-        return isLoss_FixedRounds(for: player)
+        switch GameConstants.WIN_CONDITION {
+        case .rounds:
+            return isLoss_FixedRounds(for: player)
+        case .quantumPower:
+            return isLoss_QP(for: player)
+        }
     }
     
     func isFinished() -> Bool {
-        return isFinished_FixedRounds()
+        switch GameConstants.WIN_CONDITION {
+        case .rounds:
+            return isFinished_FixedRounds()
+        case .quantumPower:
+            return isFinished_QP()
+        }
     }
     
     // these methods are used to end the game after a fixed number of rounds
